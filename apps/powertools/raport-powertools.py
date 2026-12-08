@@ -209,6 +209,67 @@ def kv_row(key, value, mono=False):
     return box
 
 
+def mode_preview(dark=True):
+    """Small drawn mock of the shell so the Dark/Light cards show what they do."""
+    da = Gtk.DrawingArea()
+    da.set_size_request(250, 104)
+
+    def rrect(cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -1.5708, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, 1.5708)
+        cr.arc(x + r, y + h - r, r, 1.5708, 3.1416)
+        cr.arc(x + r, y + r, r, 3.1416, 4.7124)
+        cr.close_path()
+
+    def draw(widget, cr):
+        ww, hh = widget.get_allocated_width(), widget.get_allocated_height()
+        bg = (0.10, 0.10, 0.13) if dark else (0.975, 0.977, 0.985)
+        bar = (0.17, 0.17, 0.21) if dark else (0.90, 0.91, 0.945)
+        panel = (0.14, 0.14, 0.18) if dark else (1.0, 1.0, 1.0)
+        ink = (0.62, 0.64, 0.70) if dark else (0.55, 0.57, 0.62)
+        accent = (0.31, 0.49, 1.0)
+
+        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, 9)
+        cr.set_source_rgb(*bg)
+        cr.fill()
+
+        # titlebar + caption buttons
+        rrect(cr, 0.5, 0.5, ww - 1, 24, 9)
+        cr.set_source_rgb(*bar)
+        cr.fill()
+        for i, rad in enumerate((2.6, 2.6, 2.6)):
+            cr.arc(ww - 15 - i * 13, 12.5, rad, 0, 6.2832)
+            cr.set_source_rgba(0.85, 0.86, 0.9, 0.85)
+            cr.fill()
+
+        # sidebar
+        cr.set_source_rgb(*panel)
+        cr.rectangle(0.5, 24, 74, hh - 24.5)
+        cr.fill()
+        rrect(cr, 8, 36, 58, 16, 4)
+        cr.set_source_rgba(*accent, 0.9)
+        cr.fill()
+        cr.set_source_rgb(*ink)
+        for y in (62, 78, 94):
+            rrect(cr, 10, y, 44, 6, 3)
+            cr.fill()
+
+        # content rows
+        for i, y in enumerate(range(40, hh - 16, 16)):
+            cr.set_source_rgba(*ink, 0.85 if i % 3 else 0.45)
+            rrect(cr, 90, y, (ww - 118) - (i % 3) * 34, 8, 4)
+            cr.fill()
+
+        cr.set_source_rgba(*accent, 0.55)
+        cr.set_line_width(1.0)
+        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, 9)
+        cr.stroke()
+
+    da.connect("draw", draw)
+    return da
+
+
 def scrollable(child):
     sc = Gtk.ScrolledWindow()
     sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -428,7 +489,7 @@ class PowerTools(Gtk.Window):
             btn = Gtk.Button()
             v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
             v.set_border_width(12)
-            v.pack_start(icon("preferences-desktop-theme", 48), False, False, 0)
+            v.pack_start(mode_preview(label == "Dark"), False, False, 0)
             v.pack_start(Gtk.Label(label=label), False, False, 0)
             btn.add(v)
             btn.connect("clicked", self.apply_theme, theme, wm)

@@ -230,7 +230,7 @@ mkdir -p "$DEMO/Media/Wallpapers" && cp -f "$BG"/*.png "$DEMO/Media/Wallpapers/"
 touch "$DEMO/Backups/workstation-2026-12-08.tar.zst"
 
 # ---------------------------------------------------------------- diagnostics
-decoration_matrix
+[ "${RAPORT_BTN_MATRIX:-0}" = 1 ] && decoration_matrix
 
 # ---------------------------------------------------------------- 1. desktop
 close_all
