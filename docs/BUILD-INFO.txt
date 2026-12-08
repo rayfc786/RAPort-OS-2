@@ -1,1 +1,1 @@
-RAPort OS 2.0.0 · build 20261208.0839 · Fedora Linux 45 (Container Image) · kernel 7.0.0-1020-azure
+RAPort OS 2.0.0 · build 20261208.0847 · Fedora Linux 45 (Container Image) · kernel 7.0.0-1020-azure
