@@ -216,7 +216,7 @@ sleep 6
 BG=/usr/share/backgrounds/raport
 [[ -d "$BG" ]] || BG="$HOME/.local/share/backgrounds/raport"
 [[ -d "$BG" ]] || BG="$ROOT/assets/wallpapers"
-set_wallpaper "$BG/raport-bloom-dark.png"
+set_wallpaper "$BG/raport-bloom-light.png"
 
 # demo folder so Thunar photographs like Explorer with real content
 DEMO="$HOME/RAPort-Workstation"
@@ -326,14 +326,14 @@ fi
 # ---------------------------------------------------------------- 13. light mode
 xfconf-query -c xsettings -p /Net/ThemeName -s RAPort-Win11 >>"$LOGF" 2>&1 || true
 xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-light >>"$LOGF" 2>&1 || true
-set_wallpaper "$BG/raport-bloom-light.png"
+set_wallpaper "$BG/raport-bloom-dark.png"
 powertools "personalization"
 shot 13-light-mode 2.5
 close_all
 
 xfconf-query -c xsettings -p /Net/ThemeName -s RAPort-Win11-Dark >>"$LOGF" 2>&1 || true
 xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-dark >>"$LOGF" 2>&1 || true
-set_wallpaper "$BG/raport-bloom-dark.png"
+set_wallpaper "$BG/raport-bloom-light.png"
 
 # ---------------------------------------------------------------- 14. final
 shot 14-desktop-final 2

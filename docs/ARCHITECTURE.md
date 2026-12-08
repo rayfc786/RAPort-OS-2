@@ -45,3 +45,21 @@ theme or xfconf profile are visible in the git diff.
 | `tools/gen-assets.py` | procedural artwork (no third-party assets) |
 | `iso/raport-os.ks` | Fedora respin kickstart |
 | `.github/workflows/build.yml` | builds, verifies, screenshots, publishes |
+
+## Decoration theming notes (learned the hard way)
+
+`xfwm4` resolves decoration artwork per state (`title-1..5`, `top-left`, `bottom`,
+`left`, `right`, plus `hide/maximize/close/menu` in `active`, `inactive`,
+`prelight`, `pressed` variants). Two rules matter:
+
+1. **Full titlebar height.** Caption-button images must be as tall as the titlebar
+   (38 px here) or they are silently not painted.
+2. **Ship XPM as well as PNG.** The Fedora build of xfwm4 resolves legacy `.xpm`
+   artwork first; a theme directory that mixes a stock `.xpm` set with our `.png`
+   set ends up drawing the stock (invisible-on-dark) glyphs. `gen-assets.py`
+   therefore emits both formats for every button state, and `apply-profile.sh`
+   installs the merged, complete set.
+
+The pipeline verifies this visually: `capture-inner.sh` counts bright pixels at the
+right end of a window titlebar (`BTN-MATRIX` diagnostics) plus a `FRAME-PROBE` of the
+titlebar colour, so a broken decoration theme shows up in the CI log immediately.
