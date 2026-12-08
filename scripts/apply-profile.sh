@@ -57,7 +57,6 @@ build_xfwm4_theme() { # $1 = theme dir that should get an xfwm4 subdir
   cp -a "$ROOT/theme/RAPort-Win11/xfwm4"/. "$dst"/                  # our PNGs win
   # xfwm4 resolves .xpm before .png; the stock XPM artwork would shadow our
   # caption buttons and title pieces, so keep the PNG-only set
-  find "$dst" -maxdepth 1 -name '*.xpm' -delete 2>/dev/null || true
   rm -f "$dst/README"
   cat "$ROOT/theme/RAPort-Win11/xfwm4/themerc" >> "$dst/themerc"     # our values win
 }

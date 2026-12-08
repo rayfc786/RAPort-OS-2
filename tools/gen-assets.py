@@ -171,56 +171,97 @@ def rrect(size, radius, fill, outline=None, ow=1):
 
 
 def xfwm4_buttons():
-    """Win11-style caption buttons (minimise / maximise / close / menu)."""
-    S = 28
+    """Win11-style caption buttons, full titlebar height, PNG + XPM.
+
+    xfwm4 theme resolution differs between builds/distros; shipping both the
+    PNG and the legacy XPM for every button state means the decoration renders
+    whichever loader the WM was built with.
+    """
+    W, H = 34, 38
     accent_close = hx("#e81123")
+    hover = (43, 43, 52)
 
     def glyph(kind, colour):
-        img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         w = 3
-        cx, cy, r = S // 2, S // 2, 6
-        if kind == "hide":                       # minimise: ─
-            d.line([(cx - r, cy + 1), (cx + r, cy + 1)], fill=colour, width=w)
-        elif kind == "maximize":                 # maximise: □
+        cx, cy, r = W // 2, H // 2, 7
+        if kind == "hide":
+            d.line([(cx - r, cy), (cx + r, cy)], fill=colour, width=w)
+        elif kind == "maximize":
             d.rectangle([cx - r, cy - r, cx + r, cy + r], outline=colour, width=w)
-        elif kind == "maximize-toggled":         # restore: two offset squares
-            d.rectangle([cx - r, cy - r + 1, cx + r - 2, cy + r - 1], outline=colour, width=w)
-            d.line([(cx - r + 2, cy - r + 1), (cx + r, cy - r + 1)], fill=colour, width=w)
-            d.line([(cx + r, cy - r + 1), (cx + r, cy + r - 1)], fill=colour, width=w)
-        elif kind == "close":                    # close: ✕
+        elif kind == "maximize-toggled":
+            d.rectangle([cx - r, cy - r + 2, cx + r - 3, cy + r], outline=colour, width=w)
+            d.line([(cx - r + 3, cy - r - 1), (cx + r, cy - r - 1)], fill=colour, width=w)
+            d.line([(cx + r, cy - r - 1), (cx + r, cy + r)], fill=colour, width=w)
+        elif kind == "close":
             d.line([(cx - r, cy - r), (cx + r, cy + r)], fill=colour, width=w)
             d.line([(cx - r, cy + r), (cx + r, cy - r)], fill=colour, width=w)
         elif kind == "shade":
-            d.polygon([(cx - r, cy + 2), (cx + r, cy + 2), (cx, cy - 3)], fill=colour)
+            d.polygon([(cx - r, cy + 3), (cx + r, cy + 3), (cx, cy - 4)], fill=colour)
         elif kind == "stick":
-            d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], outline=colour, width=w)
-        else:                                     # menu: ▤ app icon dot
-            d.rectangle([cx - r, cy - r, cx + r, cy + r], fill=colour)
+            d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], outline=colour, width=w)
+        else:  # menu / app icon
+            d.rounded_rectangle([cx - 6, cy - 6, cx + 6, cy + 6], radius=3, fill=colour)
         return img
 
-    def with_hover(kind, hover_colour=None):
-        base = glyph(kind, (255, 255, 255, 235)) if kind != "menu" else glyph(kind, (255, 255, 255, 90))
-        img = base.copy()
+    def render(kind, hover_colour=None):
+        base = glyph(kind, (255, 255, 255, 240) if kind != "menu" else (255, 255, 255, 120))
         if hover_colour:
-            bg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-            ImageDraw.Draw(bg).rounded_rectangle([1, 1, S - 2, S - 2], radius=7, fill=hover_colour)
+            bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(bg).rounded_rectangle([3, 3, W - 4, H - 4], radius=6,
+                                                 fill=hover_colour + (255,))
             bg.alpha_composite(base)
-            img = bg
-        return img
+            return bg
+        return base
+
+    def to_xpm(img, name, hot_colour=None):
+        """Write a legacy XPM so old/alternate xfwm4 image loaders work too."""
+        lines, rows = [], []
+        for y in range(H):
+            row = ""
+            for x in range(W):
+                r, g, b, a = img.getpixel((x, y))
+                if a < 60:
+                    row += " "
+                elif hot_colour and abs(r - hot_colour[0]) < 40 and abs(g - hot_colour[1]) < 40 \
+                        and abs(b - hot_colour[2]) < 40:
+                    row += "."
+                else:
+                    row += "X"
+            rows.append(row)
+        body = "\n".join(f'"{r}",' for r in rows).rstrip(",")
+        lines.append("/* XPM */")
+        lines.append(f"static char * {name}[] = {{")
+        lines.append(f'"{W} {H} 3 1",')
+        lines.append('" \tc None",')
+        lines.append('"X\tc #FFFFFF",')
+        lines.append('".\tc #%02X%02X%02X",' % (hot_colour or (43, 43, 52)))
+        lines.append(body)
+        lines.append("};")
+        return "\n".join(lines) + "\n"
 
     for kind in ("hide", "maximize", "maximize-toggled", "close", "menu", "shade", "stick"):
-        hover = accent_close if kind == "close" else (43, 43, 52, 255)
-        normal = with_hover(kind)
-        prelight = with_hover(kind, hover)
-        normal.save(os.path.join(XF, f"{kind}-active.png"))
-        normal.save(os.path.join(XF, f"{kind}-inactive.png"))
-        prelight.save(os.path.join(XF, f"{kind}-prelight.png"))
-        prelight.save(os.path.join(XF, f"{kind}-pressed.png"))
-        prelight.save(os.path.join(XF, f"{kind}-active-pressed.png"))
-        prelight.save(os.path.join(XF, f"{kind}-active-prelight.png"))
-        prelight.save(os.path.join(XF, f"{kind}-inactive-prelight.png"))
-    print("xfwm4 buttons ->", len([f for f in os.listdir(XF) if f.startswith(('hide', 'close', 'maximize'))]), "assets")
+        hot = accent_close if kind == "close" else hover
+        variants = {
+            "active": render(kind),
+            "inactive": render(kind),
+            "prelight": render(kind, hot),
+            "pressed": render(kind, hot),
+            "active-prelight": render(kind, hot),
+            "inactive-prelight": render(kind, hot),
+            "active-pressed": render(kind, hot),
+            "inactive-pressed": render(kind, hot),
+        }
+        for state, img in variants.items():
+            img.save(os.path.join(XF, f"{kind}-{state}.png"))
+            with open(os.path.join(XF, f"{kind}-{state}.xpm"), "w") as fh:
+                fh.write(to_xpm(img, f"{kind}_{state}".replace("-", "_"),
+                                hot if "-prelight" in f"-{state}" or state in ("prelight", "pressed",
+                                "active-pressed", "inactive-pressed") else None))
+    print("xfwm4 buttons ->", len([f for f in os.listdir(XF) if f.endswith(".xpm")]), "xpm +",
+          len([f for f in os.listdir(XF) if f.endswith(".png")]), "png assets")
+
 
 def xfwm4_assets():
     active_top, active_bot = hx("#2c2c34"), hx("#24242b")
