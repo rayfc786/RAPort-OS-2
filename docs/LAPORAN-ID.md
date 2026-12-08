@@ -3,7 +3,7 @@
 **Repository:** <https://github.com/rayfc786/RAPort-OS-2>
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
 **Referensi fitur:** Winux 11.25.12 LTS (Linuxfx / Wubuntu — Ubuntu 24.04 + KDE Plasma bergaya Windows 11)
-**Status build (final):** run **48051712049** di commit `a466659` — **16/16 langkah hijau**
+**Status build (final):** run **48054739920** di commit `64a03ea` — **16/16 langkah hijau**
 · `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **18 screenshot 1920×1080**
 · gate `tools/check-docs.py` = **28/28 lolos** · build `20261208.1140`
 
@@ -153,6 +153,49 @@ jujur: sisi tombol jendela (kiri untuk macOS) dikirim sebagai tema `…-LeftBtn`
 xfwm4 di sesi headless tidak memuat ulang tema dekorasi saat runtime — berlaku setelah
 sesi berikutnya.
 
+## 4d. Aktivasi semua fitur dengan SATU KLIK (`raport-full`)
+
+Permintaan "1 klik script full mengaktifkan semua fitur" sudah jadi satu perintah:
+
+```bash
+sudo raport-full                       # profil full = semua paket fitur
+```
+
+Skrip ada di `installer/raport-full.sh` dan dipasang sebagai `/usr/local/bin/raport-full`
+oleh `apply-profile.sh`. Tiga jalur memanggil mesin yang sama:
+
+1. **Terminal** — `sudo raport-full [--profile core|pro|creative|enterprise|full]`
+2. **Menu aplikasi → "RAPort Full Setup"** (`assets/apps/raport-full-setup.desktop`, via polkit)
+3. **PowerTools → Apps & Features → tombol "Activate everything"** (GUI, kartu paling atas)
+
+| Profil | Isi | Skala |
+|---|---|---|
+| `core` | shell + tema + 12 layout + PowerTools + browser + arsip + Wine dasar + Flatpak + phone link | ±15 paket |
+| `pro` | + LibreOffice/ONLYOFFICE, rclone (OneDrive), Steam/MangoHud/GameMode, codec, OBS/GIMP/Inkscape | ±35 paket |
+| `creative` | + suite produksi penuh (Kdenlive, Blender, Ardour, Inkscape, GIMP) & produktivitas (Planify, Xournal++, Deskflow, Network Displays) | ±45 paket |
+| `enterprise` | + AD/SSSD, firewalld, Timeshift/restic/borg, ZFS/snapper, xrdp/FreeRDP, SSH, WireGuard/OpenVPN, TPM/FIDO2, Cockpit | ±55 paket |
+| `full` (default) | gabungan semuanya | **66 paket dnf + 4 Flatpak** |
+
+Yang dilakukan skrip, berurutan: mengaktifkan **RPM Fusion** (bila belum) → satu transaksi
+`dnf install` (fallback satu-per-satu lalu melaporkan yang gagal) → `flatpak install` dari
+**Flathub** (ONLYOFFICE, Heroic, MissionCenter, Bottles) → memasang **shell RAPort**
+(`apply-profile.sh --system`) → menerapkan **layout win11** → menulis
+`features-state.json` sehingga PowerTools menandai fitur sebagai *Installed* → ringkasan
+dan notifikasi desktop. **Idempoten**: paket yang sudah ada dilewati, aman diulang.
+
+Resolusi paket dibaca dari `apps/powertools/features.json` (sumber kebenaran yang sama
+dipakai GUI), jadi tidak mungkin ada fitur yang "ada di dokumen tapi tidak di skrip".
+Pemisahan **paket RPM vs Flatpak** otomatis (ID berformat `org.vendor.App` → Flatpak).
+
+**Bukti di CI** (langkah *Dry-run the one-click installer*, run 48054739920):
+
+```
+profile    : full   (33 features · 66 dnf packages · 4 flatpaks)
+```
+
+Detail lengkap — tabel pemetaan per fitur, troubleshooting, dan catatan lisensi —
+ada di `docs/FULL-INSTALL.md`.
+
 ## 5. Keterbatasan yang jujur (bukan disembunyikan)
 
 * **Tanpa blur/acrylic asli.** Compositor xfwm4 hanya memberi bayangan + opacity, jadi
@@ -201,8 +244,8 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 
 | Yang diperiksa | Hasil |
 |---|---|
-| Commit `main` | `a466659` + auto-commit CI `9955275`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **48051712049** — **16/16 langkah sukses**, termasuk *Check documentation consistency* |
+| Commit `main` | `64a03ea` + auto-commit CI `53c45bf`, working tree bersih, sinkron dengan `origin` |
+| Workflow terakhir (repo ini) | run **48054739920** — **19/19 langkah sukses** (1 dilewati sesuai desain), termasuk *Check documentation consistency* dan *Dry-run the one-click installer* |
 | Verifikasi shell | `verify-report.md` regenerated `2026-12-08 11:40 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
 | Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`), `raport-os-2-diagnostics` |
@@ -210,7 +253,7 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
 | Konsistensi dokumen | `tools/check-docs.py` → **28/28 PASS** (angka di README/laporan diuji terhadap kode di setiap build) |
-| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 2.0.0 · build 20261208.1140 · Fedora Linux 45` |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 2.0.0 · build 20261208.1158 · Fedora Linux 45` |
 
 Gate dokumentasi bekerja dua arah: kalau nanti ada yang menambah screenshot, fitur, atau
 layout tanpa memperbarui laporan, **build akan gagal** dengan pesan yang menyebut angka
