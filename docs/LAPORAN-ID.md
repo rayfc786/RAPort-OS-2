@@ -3,7 +3,7 @@
 **Repository:** <https://github.com/rayfc786/RAPort-OS-2>
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
 **Referensi fitur:** Winux 11.25.12 LTS (Linuxfx / Wubuntu — Ubuntu 24.04 + KDE Plasma bergaya Windows 11)
-**Status build:** 12 run GitHub Actions berturut-turut hijau; `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan**
+**Status build:** `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **18 screenshot** · run terakhir hijau
 
 ---
 
@@ -49,7 +49,11 @@ ter-render — bukan sekadar skrip selesai.
 | 11 | `11-window-snapping.png` | Snap dua jendela bersebelahan (Win+←/→) |
 | 12 | `12-notification-center.png` | Notifikasi desktop (xfce4-notifyd) bertema |
 | 13 | `13-light-mode.png` | Mode **terang**: shell, taskbar, dan PowerTools ikut berubah |
-| 14 | `14-desktop-final.png` | Desktop akhir setelah semua scene |
+| 14 | `14-powertools-layouts.png` | Halaman **Layouts**: 12 preset dengan diagram mini |
+| 15 | `15-layout-win10.png` | Layout Windows-like (panel penuh di bawah) |
+| 16 | `16-layout-macos.png` | Layout macOS: top bar + **dock tengah** |
+| 17 | `17-layout-ubuntu.png` | Layout Ubuntu: top bar + **dock vertikal kiri** |
+| 18 | `18-desktop-final.png` | Desktop akhir setelah semua scene |
 
 Kontak sheet: `docs/gallery.png` (13 gambar) · banner: `docs/hero.png`.
 
@@ -113,6 +117,39 @@ sesudah `show_all()`, diverifikasi lewat log `POWERTOOLS-PAGE requested=… visi
 dengan format tanggal/jam Indonesia-friendly.
 
 ---
+
+## 4b. Fitur berbayar Winux ($35) & Zorin OS Pro ($49) — tersedia gratis di sini
+
+Pertanyaan Anda: bisakah fitur penuh didapat tanpa membayar lisensi? **Bisa, untuk
+fungsinya** — dan sudah dikerjakan:
+
+| Fitur berbayar | Edisi berbayar | Cara RAPort OS 2 menyediakannya gratis |
+|---|---|---|
+| Control Panel/Settings ala Windows | Winux **Pro $35** | **PowerTools**: 8 halaman + katalog **33 fitur** (dari 19), backend xfconf/dnf asli |
+| 8 "premium layout" (macOS, Win11, ChromeOS, Ubuntu, elementary, Cinnamon, Compact, Windows Classic) | Zorin OS **Pro $49** | `raport-layout` + PowerTools → **Layouts**: **12 preset** direkonstruksi dari spesifikasi publik |
+| Paket aplikasi kreatif & produktivitas | Zorin OS Pro | instal sekali-klik aplikasi FOSS yang sama (Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++, Deskflow, Network Displays) |
+| Wallpaper koleksi ekstra | Zorin OS Pro | 3 wallpaper bloom orisinal hasil render prosedural sendiri |
+
+**Yang tidak dilakukan (dan kenapa):** ISO berbayar Winux Pro / Zorin OS Pro — termasuk
+mirror pihak ketiga seperti `hclcdev12/Zorin-OS-Pro` — **tidak** diunduh, diekstrak, atau
+disebar ulang. Itu salinan produk berbayar: wallpaper, installer, dan layanan support-nya
+tetap milik vendor, dan repo mirror tidak memberi lisensi apa pun. Yang bisa dan sudah
+dilakukan adalah **merekayasa ulang perilakunya** (posisi panel, dock, menu, ukuran ikon,
+sisi tombol jendela) dari dokumentasi publik — konfigurasi fungsional seperti itu bukan
+objek hak cipta — plus memakai aplikasi sumber-terbuka dari repo resminya masing-masing.
+
+## 4c. 12 layout desktop (setara Zorin Appearance)
+
+`raport-layout` (CLI) dan **PowerTools → Layouts** (GUI):
+
+`win11` (default), `win10`, `winlist`, `touch`, `gnome`, `macos`, `winclassic`,
+`chromeos`, `ubuntu`, `elementary`, `cinnamon`, `compact`.
+
+Terverifikasi di CI lewat 4 screenshot: halaman Layouts, layout Windows (panel penuh di
+bawah), macOS (top bar + dock tengah), Ubuntu (top bar + dock vertikal kiri). Satu catatan
+jujur: sisi tombol jendela (kiri untuk macOS) dikirim sebagai tema `…-LeftBtn`, tetapi
+xfwm4 di sesi headless tidak memuat ulang tema dekorasi saat runtime — berlaku setelah
+sesi berikutnya.
 
 ## 5. Keterbatasan yang jujur (bukan disembunyikan)
 

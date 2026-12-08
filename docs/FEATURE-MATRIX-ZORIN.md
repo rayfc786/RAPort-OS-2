@@ -29,7 +29,7 @@ them. RAPort OS 2 therefore ships independently authored assets only.
 | 3 | Windows List-like | Core | `winlist` | 40 px panel, `tasklist show-labels=true` |
 | 4 | GNOME Shell-like | Core | `gnome` | top bar `p=11`, overview menu |
 | 5 | **Windows 11-like** | **Pro** | `win11` (default) | centred floating panel `p=12;x=960`, 46 px, 46 % length |
-| 6 | **macOS-like** | **Pro** | `macos` | 30 px top bar + centred dock (panel-2), buttons moved left (`CMH|O`) |
+| 6 | **macOS-like** | **Pro** | `macos` | 30 px top bar + centred dock (panel-2); a `RAPort-Win11-Dark-LeftBtn` theme with `CMH|O` ships for the left-side buttons (applies on the next session — xfwm4 does not hot-reload a decoration theme inside the headless CI session) |
 | 7 | **Windows Classic-like** | **Pro** | `winclassic` | 34 px bottom panel, labelled tasklist |
 | 8 | **ChromeOS-like** | **Pro** | `chromeos` | 56 % floating shelf, 48 px |
 | 9 | **Compact panel** | **Pro** | `compact` | 32 % panel, 30 px, autohide |
@@ -68,3 +68,18 @@ configuration**, not protected expression. What is protected is Zorin's *artwork
 (wallpapers, theme bitmaps) and their *ISO*; none of it is used here. Our themes are
 generated from scratch (`tools/gen-assets.py`), and every application offered in the
 catalogue is free software obtained from its own upstream repository.
+
+## Verified in CI
+
+The GitHub Actions run captures three layouts next to the default one, so the switcher
+is proven end-to-end rather than described:
+
+| Screenshot | Proves |
+|---|---|
+| `14-powertools-layouts.png` | the Layouts page renders all 12 presets with mini diagrams |
+| `15-layout-win10.png` | bottom full-width panel, labelled/centred icons change with the preset |
+| `16-layout-macos.png` | top bar + **centred floating dock** (second panel) appear |
+| `17-layout-ubuntu.png` | top bar + **vertical left dock** appear |
+
+Diagnostics in `_session.log`: `raport-layout: window manager theme: …`,
+`xfwm4 pid A -> B`, and `LAYOUT-APPLY <preset>` from the GUI path.

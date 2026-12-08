@@ -140,6 +140,10 @@ Presets: `win11` `win10` `winlist` `touch` `gnome` `macos` `winclassic` `chromeo
 `ubuntu` `elementary` `cinnamon` `compact` — all eight layouts that other distributions
 sell as a "Pro" upgrade are included, free, on Xfce 4.20.
 
+Layouts are rebuilt from published arrangement specs, not copied: see
+[docs/FEATURE-MATRIX-ZORIN.md](docs/FEATURE-MATRIX-ZORIN.md) for the parity table and the
+licensing reasoning (paid-tier functionality without paid-tier redistribution).
+
 ## Verification status
 
 Latest `verify-report.md` (regenerated and committed by CI on every push):
