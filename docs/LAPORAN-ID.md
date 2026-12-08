@@ -3,7 +3,9 @@
 **Repository:** <https://github.com/rayfc786/RAPort-OS-2>
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
 **Referensi fitur:** Winux 11.25.12 LTS (Linuxfx / Wubuntu — Ubuntu 24.04 + KDE Plasma bergaya Windows 11)
-**Status build:** `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **18 screenshot** · run terakhir hijau
+**Status build (final):** run **48050943035** di commit `2c8e107` — **16/16 langkah hijau**
+· `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **18 screenshot 1920×1080**
+· gate `tools/check-docs.py` = **28/28 lolos** · build `20261208.1134`
 
 ---
 
@@ -192,3 +194,24 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 * Karena itu RAPort OS 2 **tidak** memakai aset atau merek Microsoft/Winux: semua tema,
   wallpaper, ikon, dan logo dibuat ulang (`tools/gen-assets.py`), dan proyek tetap
   GPLv3 milik sendiri.
+
+---
+
+## 8. Status akhir & bukti (dicek ulang 8 Desember 2026)
+
+| Yang diperiksa | Hasil |
+|---|---|
+| Commit `main` | `2c8e107` + auto-commit CI `eb8557d`, working tree bersih, sinkron dengan `origin` |
+| Workflow terakhir (repo ini) | run **48050943035** — **16/16 langkah sukses**, termasuk *Check documentation consistency* |
+| Verifikasi shell | `verify-report.md` regenerated `2026-12-08 11:34 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
+| Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
+| Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`), `raport-os-2-diagnostics` |
+| Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
+| Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
+| Preset layout | **12** (`raport-layout --list`) |
+| Konsistensi dokumen | `tools/check-docs.py` → **28/28 PASS** (angka di README/laporan diuji terhadap kode di setiap build) |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 2.0.0 · build 20261208.1134 · Fedora Linux 45` |
+
+Gate dokumentasi bekerja dua arah: kalau nanti ada yang menambah screenshot, fitur, atau
+layout tanpa memperbarui laporan, **build akan gagal** dengan pesan yang menyebut angka
+yang salah — jadi laporan tidak mungkin tertinggal lagi.
