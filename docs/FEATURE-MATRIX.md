@@ -1,5 +1,7 @@
 # Winux → RAPort OS 2 · feature extraction & cross-check
 
+
+> Rincian per-fitur (38 Winux + 30 Zorin) beserta bukti: **docs/FEATURE-CATALOG-ID.md**.
 Reference: **Winux 11 / Linuxfx / Wubuntu** (Ubuntu 24.04 + KDE Plasma shell themed
 like Windows 11). Target: **Fedora XFCE spin**, XFCE 4.20 + Xfwm4 on Wayland-less X11.
 

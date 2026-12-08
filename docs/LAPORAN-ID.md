@@ -196,6 +196,28 @@ profile    : full   (33 features · 66 dnf packages · 4 flatpaks)
 Detail lengkap — tabel pemetaan per fitur, troubleshooting, dan catatan lisensi —
 ada di `docs/FULL-INSTALL.md`.
 
+---
+
+## 4e. Katalog fitur lengkap (per-edisi)
+
+`docs/FEATURE-CATALOG-ID.md` memuat **setiap fitur yang dipasarkan** kedua distro referensi,
+bernomor dan bertanda status: **38 entri Winux** (termasuk yang di Winux hanya dibuka lewat
+Pro $35) dan **30 entri Zorin OS** (termasuk 8 layout premium + suite kreatif/produktivitas
+Pro $49). Tiap baris menyebut **apa isinya, bagaimana RAPort menyediakannya, status, dan
+bukti yang bisa dicek** (screenshot, perintah, atau berkas).
+
+Ringkasan status dari katalog:
+
+| Referensi | ✅ native | 🔵 satu-klik (FOSS) | 🟡 padanan lain | ⛔ tidak portabel |
+|---|---|---|---|---|
+| Winux (38) | 14 | 17 | 7 | 0 |
+| Zorin (30) | 17 | 11 | 1 | 1 |
+
+Bagian **E** katalog memetakan ke-33 id di `features.json` ke baris fitur referensi, sehingga
+tidak ada fitur yang "hilang" antara katalog, GUI PowerTools, dan skrip `raport-full`.
+README juga memuat penjelasan naratif per fitur (bagian *"Every feature of the reference
+editions, explained"*), seperti yang Anda minta.
+
 ## 5. Keterbatasan yang jujur (bukan disembunyikan)
 
 * **Tanpa blur/acrylic asli.** Compositor xfwm4 hanya memberi bayangan + opacity, jadi

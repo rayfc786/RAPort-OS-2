@@ -143,6 +143,74 @@ Packages come from Fedora, RPM Fusion and Flathub; the paid Winux Pro / Zorin OS
 images are neither downloaded nor redistributed. Full detail, mapping and troubleshooting:
 **[docs/FULL-INSTALL.md](docs/FULL-INSTALL.md)**.
 
+## Every feature of the reference editions, explained
+
+Two paid-adjacent distributions are used as the reference: **Winux 11.25.12 LTS**
+(Ubuntu + KDE, PowerTools Pro $35) and **Zorin OS 18.1 Pro** (GNOME + 8 premium layouts,
+$49). Below is each marketed feature and how RAPort OS 2 delivers it. The exhaustive,
+numbered catalogue with a status and a proof for every row lives in
+**[docs/FEATURE-CATALOG-ID.md](docs/FEATURE-CATALOG-ID.md)** (38 Winux + 30 Zorin entries).
+
+Legend: ✅ native in this repository · 🔵 free software installed in one click ·
+🟡 equivalent via a different engine · ⛔ not portable / not software.
+
+**Winux — distribution & drivers.** Fedora base instead of Ubuntu (🟡, your target);
+XFCE 4.20 rebuilt as a Windows 11 shell instead of KDE (🟡); NVIDIA drivers via
+`raport-full --nvidia` (🔵); Mesa from RPM Fusion (🟡); legacy BIOS + EFI documented in
+the kickstart (🟡); rolling Fedora kernel instead of a pinned 6.14 (🟡).
+
+**Winux — shell & look.** Win11 themes are ours (`RAPort-Win11`, `-Dark`); PowerTools
+ships dark/light skins with six accent colours (✅); Start menu, centred taskbar,
+right-click menus and Explorer-style file manager are native (✅); the stock Microsoft
+wallpapers are replaced by three procedurally rendered bloom wallpapers (✅); Konsole and
+Dolphin analogues are the RAPort terminal profile and Thunar (✅); one-click switching
+between Windows 10 / Windows 11 arrangements and light/dark (✅).
+
+**Winux — applications.** OneDrive via rclone (🔵); Edge/Chrome/Chromium (🔵); Thunderbird
+(🔵); ONLYOFFICE plus LibreOffice (🔵); Microsoft Teams via Flatpak (🔵); Oracle Java
+(`java-21-openjdk`, 🔵); 4K Video Downloader replaced by `yt-dlp` (🔵); HardInfo replaced by
+`raport-fetch` and the PowerTools device page (✅); Office web-app shortcuts become
+launcher entries (🔵); Python and Git pre-installed (✅).
+
+**Winux — Pro tier ($35).** The paid unlock is a Windows-style Control Panel and extra
+settings: **PowerTools is free here, all eight pages**, with a 33-entry feature catalogue
+driving real `xfconf`/`dnf` backends (✅). The RedSand-style skins become PowerTools'
+dark/light themes with accent colours (✅).
+
+**Winux — platform & runtime.** Wine stable with a Thunar "Run with Wine" action (✅);
+WinBoat/Docker-class Windows apps via Wine or Bottles sandboxes (🟡); Android apps through
+Waydroid (🔵); native live wallpaper is documented as an `xwinwrap` + `mpv` recipe rather
+than enabled by default (🟡); low hardware requirements are met because XFCE is lighter
+than KDE (✅); ufw becomes firewalld (🔵); ZFS support via `zfs-fuse` + snapshots (🔵);
+Active Directory login via realmd/sssd and the LightDM greeter (🔵); GPLv3 licensing,
+same as the reference (✅).
+
+**Zorin — Zorin Appearance.** One app that changes layout, theme, accent colour, fonts and
+panel behaviour is reproduced twice: **PowerTools → Layouts** (GUI) and
+**`raport-layout`** (CLI) (✅).
+
+**Zorin — the twelve layouts.** The four free ones (`win10`, `touch`, `winlist`, `gnome`)
+and **all eight paid ones** — `macos`, `win11`, `winclassic`, `chromeos`, `compact`,
+`ubuntu`, `elementary`, `cinnamon` — are rebuilt from published arrangement specs, so the
+"Pro" upgrade tier is included at no cost (✅).
+
+**Zorin — design language.** Floating panel and rounded corners (✅); accent colours
+including the 18.1 additions, dark/light and high-contrast palettes (✅); title-bar button
+side switching via the shipped `…-LeftBtn` theme variant (✅); desktop-icon toggle and panel
+autohide/size options (✅); custom hot corners via `xfce4-hotcorner-plugin` (🔵).
+
+**Zorin — bundling (the paid "Pro" extras).** Every creative application is free software,
+so the bundle is a one-click install instead of a licence: Kdenlive, GIMP, Inkscape,
+Blender, Ardour (🔵). Same for the productivity set: Planify, Xournal++, Deskflow, Network
+Displays (🔵). The exclusive Pro wallpapers are replaced by our own artwork (🟡).
+
+**Zorin — system & store.** Zorin Connect's role is filled by KDE Connect (🔵); Windows App
+Support is Wine plus the catalogue that recognises installers (✅); Snap Assist-style
+tiling maps onto xfwm4 snapping with `Super+←/→/↑` (✅); the software store becomes
+Flathub + `dnf`/`dnfdragora` (🟡); dual-boot menu and the in-place upgrade tool are
+distribution-level features with no XFCE counterpart (⛔); installation support is a paid
+service, replaced here by CI verification reports (⛔).
+
 ## Desktop layouts
 
 `raport-layout` rearranges the entire desktop in one command — the same idea as Zorin

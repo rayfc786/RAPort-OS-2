@@ -91,6 +91,25 @@ def main() -> int:
          "scripts/apply-profile.sh does not ship raport-full")
     want("PowerTools exposes the one-click action",
          "run_full_installer" in read(APP), "no GUI activation button")
+    # ---- the reference-feature catalogue must stay exhaustive -------------------
+    catalog = read(ROOT / "docs/FEATURE-CATALOG-ID.md")
+    feature_ids = [f["id"] for f in json.loads(read(APP.parent / "features.json"))["features"]]
+    missing_ids = [i for i in feature_ids
+                   if f"`{i}`" not in catalog and f"| {i} |" not in catalog]
+    want("catalogue covers every installable feature id",
+         not missing_ids, "missing from docs/FEATURE-CATALOG-ID.md: " + ", ".join(missing_ids))
+    want("catalogue covers every layout preset",
+         all(f"`{k}`" in catalog for k in layouts),
+         "layout presets missing: " + ", ".join(k for k in layouts if f"`{k}`" not in catalog))
+    winux_rows = len(re.findall(r"^\| W\d{2} \|", catalog, re.M))
+    zorin_rows = len(re.findall(r"^\| Z\d{2} \|", catalog, re.M))
+    stated = {m[0]: int(m[1]) for m in re.findall(r"\*\*Ringkasan (Winux|Zorin):\*\*.*?dari (\d+) fitur", catalog)}
+    want(f"catalogue Winux row count = {winux_rows}",
+         stated.get("Winux") == winux_rows, f"header says {stated.get('Winux')}")
+    want(f"catalogue Zorin row count = {zorin_rows}",
+         stated.get("Zorin") == zorin_rows, f"header says {stated.get('Zorin')}")
+    want("README explains the reference features",
+         "FEATURE-CATALOG-ID" in readme, "README.md does not link the feature catalogue")
     want("README mentions the layout switcher",
          "raport-layout" in readme, "README.md does not document raport-layout")
 

@@ -1,5 +1,7 @@
 # Zorin OS 18.1 → RAPort OS 2 · feature extraction & cross-check
 
+
+> Rincian per-fitur lengkap: **docs/FEATURE-CATALOG-ID.md** (bagian B).
 Reference: **Zorin OS 18.1** (Ubuntu 24.04 LTS base, GNOME 46 for Core/Pro/Education,
 Xfce 4.20 for Lite). Target: **Fedora + XFCE 4.20**.
 
