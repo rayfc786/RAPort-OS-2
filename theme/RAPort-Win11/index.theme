@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=RAPort-Win11
+Comment=RAPort OS 2 shell theme (light) - Windows 11 inspired, original artwork
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=RAPort-Win11
+MetacityTheme=RAPort-Win11
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=icon:minimize,maximize,close

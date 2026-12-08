@@ -1,0 +1,156 @@
+/* RAPort OS 2 - Win11-inspired dark shell theme (built on Adwaita) */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color raport_accent          #4f7cff;
+@define-color raport_accent_hover    #6a90ff;
+@define-color raport_accent_active   #3d68e6;
+@define-color raport_mica            #1c1c22;
+@define-color raport_card            #26262ef2;
+@define-color raport_card_hover      #30303a;
+@define-color raport_stroke          #ffffff1f;
+@define-color raport_text            #f2f3f7;
+@define-color theme_selected_bg_color @raport_accent;
+
+* { outline-color: alpha(@raport_accent, .55); }
+
+window, .background {
+  background-color: @raport_mica;
+  color: @raport_text;
+}
+
+/* ---- window chrome ---- */
+headerbar, .titlebar {
+  background-image: none;
+  background-color: #202027;
+  border: none;
+  border-bottom: 1px solid @raport_stroke;
+  min-height: 34px;
+  padding: 0 6px;
+  box-shadow: none;
+}
+headerbar:backdrop, .titlebar:backdrop { background-color: #1b1b21; }
+headerbar .title { font-weight: 700; font-size: 10pt; }
+
+/* ---- buttons ---- */
+button {
+  background-image: none;
+  background-color: #2b2b34;
+  border: 1px solid @raport_stroke;
+  border-radius: 7px;
+  padding: 5px 12px;
+  box-shadow: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+button:hover  { background-color: #34343f; }
+button:active, button:checked { background-color: @raport_accent_active; border-color: transparent; color: #fff; }
+button.suggested-action, button.destructive-action { background-image: none; }
+button.suggested-action { background-color: @raport_accent; color: #fff; border-color: transparent; }
+button.destructive-action { background-color: #c4384f; color: #fff; border-color: transparent; }
+button.flat, button.titlebutton { background-color: transparent; border-color: transparent; }
+button.flat:hover { background-color: #ffffff14; }
+
+/* ---- inputs ---- */
+entry, spinbutton, searchentry {
+  background-image: none;
+  background-color: #17171c;
+  border: 1px solid @raport_stroke;
+  border-radius: 7px;
+  padding: 5px 9px;
+  box-shadow: inset 0 0 0 1px #00000000;
+}
+entry:focus, searchentry:focus { border-color: @raport_accent; box-shadow: 0 0 0 1px alpha(@raport_accent,.45); }
+
+/* ---- lists / views ---- */
+.view, treeview.view, list, listbox {
+  background-color: #1a1a20;
+  color: @raport_text;
+}
+.view:selected, treeview.view:selected, list row:selected, listbox row:selected {
+  background-color: alpha(@raport_accent, .38);
+  color: #fff;
+  border-radius: 6px;
+}
+row:hover { background-color: #ffffff0f; }
+
+/* ---- sidebar (Thunar / settings) ---- */
+.sidebar, placessidebar, .navigation-sidebar {
+  background-color: #191920;
+  border-right: 1px solid @raport_stroke;
+}
+.sidebar row, placessidebar row { padding: 6px 8px; border-radius: 6px; }
+
+/* ---- notebook / tabs (Win11-ish) ---- */
+notebook > header { background-color: transparent; border: none; }
+notebook > header tab {
+  border: none; background-color: transparent; padding: 6px 14px; border-radius: 6px 6px 0 0;
+}
+notebook > header tab:checked { background-color: #26262e; box-shadow: inset 0 -2px @raport_accent; }
+
+/* ---- menus ---- */
+menu, .menu, popover, .popover, popover.background {
+  background-color: #26262ef7;
+  border: 1px solid #ffffff26;
+  border-radius: 9px;
+  padding: 5px;
+  box-shadow: 0 12px 32px #00000080;
+}
+menuitem { padding: 6px 10px; border-radius: 6px; }
+menuitem:hover { background-color: alpha(@raport_accent, .35); }
+
+/* ---- scrollbars (thin, Win11) ---- */
+scrollbar { background: transparent; border: none; }
+scrollbar slider { background-color: #ffffff33; border-radius: 8px; min-width: 7px; min-height: 28px; border: none; }
+scrollbar slider:hover { background-color: #ffffff55; }
+
+/* ---- tooltips / notifications ---- */
+tooltip, tooltip.background {
+  background-color: #2b2b34; color: #fff; border-radius: 7px; border: 1px solid #ffffff26;
+}
+
+/* ---- progress / switch ---- */
+progressbar trough { background-color: #33333d; border-radius: 4px; min-height: 6px; }
+progressbar progress { background-color: @raport_accent; border-radius: 4px; }
+switch { border-radius: 12px; }
+switch:checked { background-color: @raport_accent; }
+
+/* ---- RAPort PowerTools app ---- */
+.raport-sidebar { background-color: #17171d; border-right: 1px solid @raport_stroke; }
+.raport-sidebar row { padding: 9px 12px; border-radius: 8px; margin: 1px 6px; }
+.raport-sidebar row:selected { background-color: #2c2c36; box-shadow: inset 3px 0 @raport_accent; }
+.raport-card {
+  background-color: @raport_card;
+  border: 1px solid @raport_stroke;
+  border-radius: 10px;
+  padding: 4px;
+}
+.raport-card:hover { background-color: @raport_card_hover; }
+.raport-hero {
+  background-image: linear-gradient(135deg, #2b3e8f -20%, #1d1d26 55%);
+  border: 1px solid @raport_stroke;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.raport-h1 { font-size: 19pt; font-weight: 800; }
+.raport-h2 { font-size: 12pt; font-weight: 700; }
+.raport-sub { color: #a9abb8; font-size: 9.5pt; }
+.raport-value { font-size: 11pt; font-weight: 700; }
+.raport-chip { background-color: #2b2b34; border-radius: 999px; padding: 2px 10px; font-size: 8.5pt; }
+.raport-chip.ok      { background-color: #14361f; color: #6ee7a0; }
+.raport-chip.warn    { background-color: #3a2c12; color: #f3c677; }
+.raport-chip.missing { background-color: #3a1620; color: #ff9db0; }
+
+/* ---- XFCE panel: Win11 taskbar ---- */
+#XfcePanelWindow { background-color: transparent; }
+#XfcePanelWindowWrapper { background-color: transparent; }
+.xfce4-panel button {
+  background-color: transparent; background-image: none; border: none; box-shadow: none;
+  border-radius: 7px; padding: 2px 7px; margin: 3px 1px; transition: background-color 120ms ease;
+}
+.xfce4-panel button:hover { background-color: #ffffff14; }
+.xfce4-panel button:checked { background-color: alpha(@raport_accent, .28); }
+.xfce4-panel button.flat:hover { background-color: #ffffff18; }
+.xfce4-panel .tasklist button { border-radius: 6px; padding: 3px 9px; }
+.xfce4-panel .tasklist button:checked { background-color: alpha(@raport_accent,.24); box-shadow: inset 0 -2px @raport_accent; }
+.xfce4-panel .tasklist button:hover { background-color: #ffffff16; }
+.xfce4-panel menubar, .xfce4-panel .menu { border-radius: 9px; }
+.xfce4-panel #clock-button { font-weight: 600; }

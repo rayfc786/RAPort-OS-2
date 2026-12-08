@@ -1,0 +1,138 @@
+# RAPort OS 2 — the Winux-class Windows 11 shell, on Fedora XFCE
+
+![build](https://github.com/rayfc786/RAPort-OS-2/actions/workflows/build.yml/badge.svg)
+![base](https://img.shields.io/badge/base-Fedora%20XFCE-294172)
+![shell](https://img.shields.io/badge/shell-XFCE%204.20-2284f2)
+![edition](https://img.shields.io/badge/edition-Professional%20Workstation-4f7cff)
+
+**RAPort OS 2** takes the feature set that makes [Winux](https://winux.is) feel like
+Windows 11 — the taskbar, the Start menu, the window decorations, the PowerTools
+settings app, Wine, OneDrive, the gaming stack — and rebuilds all of it for a
+**Fedora XFCE spin**, with original artwork and a fully automated
+**GitHub Actions + Xvfb** build that photographs the result on every push.
+
+> Extracted feature-by-feature from Winux and cross-checked for XFCE feasibility:
+> see **[docs/FEATURE-MATRIX.md](docs/FEATURE-MATRIX.md)** (26 features, 20 ported
+> natively, 4 as one-click installs, 2 marked not-applicable with reasons).
+
+---
+
+## Shell gallery (captured headlessly in GitHub Actions)
+
+![RAPort OS 2 shell](docs/gallery.png)
+
+| | |
+|---|---|
+| ![desktop](screenshots/01-desktop.png) **Desktop** — translucent taskbar, original bloom wallpaper | ![start](screenshots/02-start-menu.png) **Start menu** — Super opens Whisker |
+| ![powertools](screenshots/03-powertools-home.png) **PowerTools** — System overview | ![personalization](screenshots/04-powertools-personalization.png) **Personalization** — themes, accents, wallpaper |
+| ![apps](screenshots/05-powertools-apps.png) **Apps & Features** — dnf catalogue | ![enterprise](screenshots/06-powertools-enterprise.png) **Enterprise & Security** |
+| ![files](screenshots/07-thunar-files.png) **Thunar** — Explorer-style | ![terminal](screenshots/08-terminal.png) **Terminal** |
+| ![taskmanager](screenshots/09-taskmanager.png) **Task Manager** | ![snapping](screenshots/11-window-snapping.png) **Win11 snapping** — `Super+←/→` |
+
+*(Images are produced by the pipeline itself — no mockups.)*
+
+---
+
+## What it ships
+
+### 1. RAPort Win11 shell (native XFCE, no KDE)
+* **Taskbar** — 46 px translucent panel, whisker Start, pinned Files / Terminal /
+  PowerTools / Browser, grouped tasklist with accent underline, systray, volume,
+  clock, show-desktop.
+* **Window decorations** — original `RAPort-Win11` xfwm4 theme: 38 px titlebar,
+  rounded corners, centred titles, Windows button order `min max close`.
+* **GTK3 shell theme** — `RAPort-Win11` (light) and `RAPort-Win11-Dark` (default),
+  Adwaita-based CSS: Mica-like chrome, 7–10 px radii, accent-tinted selection,
+  Win11-style buttons, entries, menus, scrollbars **and a taskbar-specific block**.
+* **Wallpapers** — three original 1080p "bloom"-style renders generated
+  procedurally by `tools/gen-assets.py` (trademark-clean, redistributable).
+* **Windows shortcuts** — `Super` Start · `Super+E` files · `Super+R` run ·
+  `Super+I` settings · `Super+←/→` snap · `Super+↑/↓` maximise/restore ·
+  `Super+D` show desktop · `Super+Q` close · `Super+Tab` switcher.
+
+### 2. RAPort PowerTools — the Win11 Settings app, for XFCE
+A 7-page GTK3 control centre that drives **real** subsystem calls
+(`xfconf-query`, `dnf`, `pkexec`, `wmctrl`):
+
+`System` · `Personalization` (shell mode, accent colours, wallpapers, taskbar
+position) · `Device & Performance` (live `/proc` facts, tool launchers) ·
+`Apps & Features` · `Gaming & Multimedia` · `Enterprise & Security` · `About`.
+
+Feature status is not hardcoded: `scripts/verify-profile.sh` probes the system and
+writes `/usr/share/raport-os/features-state.json`, which PowerTools renders as
+`Installed / Available` chips.
+
+### 3. Professional workstation layer
+Wine + winetricks (with a **“Run with Wine”** right-click action in Thunar) ·
+Flatpak/Flathub · OneDrive via rclone · Active Directory join (realmd/SSSD/adcli) ·
+firewalld + GUI · Timeshift/restic/borg backups · Btrfs/ZFS tooling · Cockpit, SSH,
+RDP, WireGuard · TPM2/FIDO2/smartcard · gaming stack (Steam, Heroic, MangoHud,
+GameMode) — installed by tier:
+
+```bash
+sudo ./installer/install.sh --profile core        # shell only
+sudo ./installer/install.sh --profile pro         # + wine, apps, gaming, codecs
+sudo ./installer/install.sh --profile enterprise  # + AD, firewall, backups, remote
+sudo ./installer/install.sh --list                # browse the catalogue
+```
+
+### 4. Respin pipeline
+`iso/raport-os.ks` (Anaconda kickstart: EFI+BIOS, `@xfce-desktop`, RAPort `%post`,
+LightDM Win11-style greeter) validated by the `iso-validate` job on every push.
+Build instructions: **[docs/ISO-BUILD.md](docs/ISO-BUILD.md)**.
+
+---
+
+## How the build works (all in GitHub Actions)
+
+```yaml
+container: fedora:45                     # real Fedora, not a mock
+→ installer/install-ci-deps.sh           # XFCE 4.20 stack + Xvfb + tooling
+→ tools/gen-assets.py                    # wallpapers, xfwm4 PNGs, branding
+→ scripts/apply-profile.sh --ci          # install theme + xfconf profile
+→ scripts/verify-profile.sh              # gates + features-state.json + report
+→ scripts/capture-screenshots.sh         # Xvfb :99 → xfce4-session → 14 shots
+→ tools/gen-gallery.py                   # docs/gallery.png, docs/hero.png
+→ artifacts + auto-commit to screenshots/
+```
+
+The capture harness (`scripts/capture-screenshots.sh` + `capture-inner.sh`) starts
+`Xvfb :99` at 1920×1080, opens a D-Bus session, waits for `xfce4-panel` to appear on
+EWMH, applies wallpapers to the detected RandR outputs, then drives the desktop with
+`wmctrl`/`xdotool` and photographs it with ImageMagick `import` (falling back to
+`xfce4-screenshooter`). Diagnostics (`_session.log`, `_xvfb.log`) are uploaded on
+failure so a broken theme is debuggable from the run page.
+
+Local reproduction:
+
+```bash
+python3 tools/gen-assets.py
+bash scripts/apply-profile.sh          # user-level install
+bash scripts/verify-profile.sh
+bash scripts/capture-screenshots.sh    # needs Xvfb + XFCE installed
+```
+
+## Layout
+
+```
+theme/      RAPort-Win11, RAPort-Win11-Dark (GTK3 CSS + xfwm4 assets)
+config/     full xfconf desktop profile (panel, xfwm4, xsettings, shortcuts…)
+apps/       PowerTools (GTK3) + features.json catalogue
+scripts/    apply-profile · verify-profile · capture-screenshots · raport-win
+tools/      gen-assets.py · gen-gallery.py
+iso/        raport-os.ks (Fedora respin kickstart)
+docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
+```
+
+## Verification status
+
+The latest `verify-report.md` (committed by CI) lists every component with
+PASS/FAIL/WARN. The pipeline fails the job if fewer than 5 screenshots are produced,
+so a green badge means the shell really rendered.
+
+## Legal
+
+RAPort OS 2 is an independent project. It ships **no** Microsoft, Canonical or Winux
+artwork or binaries — wallpapers, decorations and icons are generated by
+`tools/gen-assets.py`. "Windows" is a trademark of Microsoft Corporation; Winux is a
+separate project by its own authors. Licensed **GPL-3.0-or-later**.

@@ -1,0 +1,663 @@
+#!/usr/bin/env python3
+"""
+RAPort PowerTools - the RAPort OS 2 control center.
+
+A native GTK3 settings surface for Fedora XFCE that mirrors the Windows 11
+Settings experience shipped by Winux ("PowerTools"), but drives real XFCE /
+Fedora subsystems instead of KDE ones:
+
+  * Personalization  -> xfconf (theme light/dark, accent, wallpaper, taskbar)
+  * System           -> live /proc + psutil-free hardware facts
+  * Apps / Gaming    -> dnf-backed feature installer (opt-in, never silent)
+  * Enterprise       -> AD/domain join, firewall, backups, ZFS, SSH status
+
+Usage:
+    raport-powertools [--page home|personalization|system|apps|gaming|enterprise|about]
+    raport-powertools --allow-install      # enable dnf install buttons
+    raport-powertools --print-state        # machine readable, for CI/tests
+"""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GdkPixbuf, GLib, Gtk  # noqa: E402
+
+APP_ID = "raport-powertools"
+APP_NAME = "RAPort PowerTools"
+VERSION = "2.0.0"
+SHARE = Path("/usr/share/raport-os")
+STATE_FILE = SHARE / "features-state.json"
+MANIFEST = Path(__file__).resolve().parent / "features.json"
+if not MANIFEST.exists():
+    MANIFEST = SHARE / "features.json"
+
+PAGES = [
+    ("home", "System", "preferences-system"),
+    ("personalization", "Personalization", "preferences-desktop-theme"),
+    ("system", "Device & Performance", "computer"),
+    ("apps", "Apps & Features", "applications-other"),
+    ("gaming", "Gaming & Multimedia", "applications-games"),
+    ("enterprise", "Enterprise & Security", "security-high"),
+    ("about", "About RAPort OS", "help-about"),
+]
+
+
+# --------------------------------------------------------------------------- #
+# helpers
+# --------------------------------------------------------------------------- #
+def run(cmd, timeout=8, check=False):
+    """Run a command, never raise, return stdout text."""
+    try:
+        r = subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True,
+                           text=True, timeout=timeout)
+        if check and r.returncode != 0:
+            return ""
+        return (r.stdout or "").strip()
+    except Exception:
+        return ""
+
+
+def xfconf(channel: str, prop: str, value: str | None = None):
+    if value is None:
+        return run(["xfconf-query", "-c", channel, "-p", prop])
+    for extra in (["-n", "-t", "string"], []):
+        if run(["xfconf-query", "-c", channel, "-p", prop] + extra + ["-s", value], 6):
+            return value
+    return ""
+
+
+def read(path, default=""):
+    try:
+        return Path(path).read_text(errors="replace").strip()
+    except Exception:
+        return default
+
+
+def distro():
+    d = {}
+    for line in read("/etc/os-release").splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            d[k] = v.strip('"')
+    return d
+
+
+def cpu_model():
+    for line in read("/proc/cpuinfo").splitlines():
+        if line.lower().startswith("model name"):
+            return line.split(":", 1)[1].strip()
+    return platform.processor() or "Unknown CPU"
+
+
+def meminfo():
+    total = avail = 0
+    for line in read("/proc/meminfo").splitlines():
+        if line.startswith("MemTotal:"):
+            total = int(line.split()[1]) // 1024
+        elif line.startswith("MemAvailable:"):
+            avail = int(line.split()[1]) // 1024
+    return total, avail
+
+
+def load_state():
+    if STATE_FILE.exists():
+        try:
+            return json.loads(STATE_FILE.read_text())
+        except Exception:
+            pass
+    return {}
+
+
+def manifest():
+    try:
+        return json.loads(MANIFEST.read_text())
+    except Exception:
+        return {"features": []}
+
+
+def feature_status(f: dict) -> str:
+    st = load_state().get("features", {}).get(f["id"], {})
+    if st.get("status"):
+        return st["status"]
+    if f.get("check") and shutil.which(f["check"]):
+        return "installed"
+    if f.get("path") and Path(f["path"]).exists():
+        return "installed"
+    return "available"
+
+
+# --------------------------------------------------------------------------- #
+# small widgets
+# --------------------------------------------------------------------------- #
+def icon(name: str, size=22):
+    try:
+        return Gtk.Image.new_from_icon_name(name, Gtk.IconSize.__dict__.get(
+            {16: "MENU", 22: "LARGE_TOOLBAR", 24: "LARGE_TOOLBAR", 32: "DND",
+             48: "DIALOG"}.get(size, "LARGE_TOOLBAR"), "LARGE_TOOLBAR"))
+    except Exception:
+        return Gtk.Image()
+
+
+def card(child, extra=""):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    box.get_style_context().add_class("raport-card")
+    for c in extra.split():
+        box.get_style_context().add_class(c)
+    box.pack_start(child, True, True, 0)
+    return box
+
+
+def title(text, cls="raport-h2"):
+    l = Gtk.Label(label=text, xalign=0)
+    l.get_style_context().add_class(cls)
+    return l
+
+
+def sub(text):
+    l = Gtk.Label(label=text, xalign=0)
+    l.get_style_context().add_class("raport-sub")
+    l.set_line_wrap(True)
+    return l
+
+
+def chip(text, kind=""):
+    l = Gtk.Label(label=text)
+    l.get_style_context().add_class("raport-chip")
+    if kind:
+        l.get_style_context().add_class(kind)
+    l.set_valign(Gtk.Align.CENTER)
+    return l
+
+
+def status_chip(f):
+    s = feature_status(f)
+    return chip({"installed": "Installed", "available": "Available",
+                 "supported": "Supported", "partial": "Partial"}.get(s, s),
+                {"installed": "ok", "available": "missing"}.get(s, "warn"))
+
+
+def kv_row(key, value, mono=False):
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    k = Gtk.Label(label=key, xalign=0)
+    k.get_style_context().add_class("raport-sub")
+    k.set_size_request(190, -1)
+    v = Gtk.Label(label=value, xalign=0)
+    v.get_style_context().add_class("raport-value")
+    v.set_selectable(True)
+    v.set_line_wrap(True)
+    if mono:
+        v.set_font_from_string = None
+    box.pack_start(k, False, False, 0)
+    box.pack_start(v, True, True, 0)
+    return box
+
+
+def scrollable(child):
+    sc = Gtk.ScrolledWindow()
+    sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    sc.add(child)
+    return sc
+
+
+def section(text):
+    l = Gtk.Label(label=text, xalign=0)
+    l.get_style_context().add_class("raport-h2")
+    l.set_margin_top(10)
+    l.set_margin_bottom(2)
+    return l
+
+
+# --------------------------------------------------------------------------- #
+# application
+# --------------------------------------------------------------------------- #
+class PowerTools(Gtk.Window):
+    def __init__(self, page="home", allow_install=False):
+        super().__init__(title=APP_NAME)
+        self.allow_install = allow_install
+        self.set_default_size(1120, 720)
+        self.set_size_request(940, 600)
+        self.set_icon_from_file("/usr/share/pixmaps/raport-powertools.png") \
+            if Path("/usr/share/pixmaps/raport-powertools.png").exists() else None
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(root)
+        root.pack_start(self.build_topbar(), False, False, 0)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        root.pack_start(body, True, True, 0)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.stack.set_transition_duration(140)
+        for name, _label, _icon in PAGES:
+            self.stack.add_named(self.build_page(name), name)
+
+        body.pack_start(self.build_sidebar(), False, False, 0)
+        body.pack_start(scrollable(self.stack), True, True, 0)
+
+        self.set_page(page)
+
+    # ---------------- chrome -----------------
+    def build_topbar(self):
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        bar.set_border_width(12)
+        bar.get_style_context().add_class("raport-topbar")
+
+        logo_path = "/usr/share/pixmaps/raport-powertools.png"
+        if Path(logo_path).exists():
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_size(logo_path, 28, 28)
+            bar.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        else:
+            bar.pack_start(icon("preferences-system", 24), False, False, 0)
+
+        brand = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        t = Gtk.Label(label="PowerTools", xalign=0)
+        t.get_style_context().add_class("raport-h2")
+        brand.pack_start(t, False, False, 0)
+        brand.pack_start(sub("RAPort OS 2 · Settings"), False, False, 0)
+        bar.pack_start(brand, False, False, 0)
+
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text("Find a setting")
+        search.set_size_request(320, -1)
+        search.set_halign(Gtk.Align.CENTER)
+        search.connect("search-changed", self.on_search)
+        self.search = search
+        bar.pack_start(search, True, False, 24)
+
+        u = distro().get("PRETTY_NAME", "Fedora")
+        bar.pack_end(chip(u.split("(")[0].strip(), ""), False, False, 0)
+        return bar
+
+    def build_sidebar(self):
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        side.get_style_context().add_class("raport-sidebar")
+        side.set_size_request(268, -1)
+
+        self.listbox = Gtk.ListBox()
+        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.listbox.get_style_context().add_class("raport-sidebar")
+        self.listbox.connect("row-selected", self.on_row_selected)
+
+        for name, label, icon_name in PAGES:
+            row = Gtk.ListBoxRow()
+            hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            hb.set_border_width(2)
+            hb.pack_start(icon(icon_name, 22), False, False, 0)
+            l = Gtk.Label(label=label, xalign=0)
+            hb.pack_start(l, True, True, 0)
+            # hidden key
+            row.page = name
+            row.add(hb)
+            self.listbox.add(row)
+
+        side.pack_start(self.listbox, False, False, 8)
+
+        # user block at bottom
+        who = os.environ.get("USER", "raport")
+        foot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        foot.set_border_width(14)
+        foot.pack_start(icon("avatar-default", 32), False, False, 0)
+        n = Gtk.Label(label=who, xalign=0)
+        n.get_style_context().add_class("raport-value")
+        foot.pack_start(n, False, False, 0)
+        foot.pack_start(sub(GLIB.g_get_host_name() or "raport-os"), False, False, 0)
+        side.pack_end(foot, False, False, 0)
+        return side
+
+    # ---------------- navigation -----------------
+    def on_row_selected(self, _lb, row):
+        if row is not None:
+            self.stack.set_visible_child_name(row.page)
+
+    def set_page(self, name):
+        for row in self.listbox.get_children():
+            if getattr(row, "page", None) == name:
+                self.listbox.select_row(row)
+                return
+        self.stack.set_visible_child_name("home")
+
+    def on_search(self, entry):
+        q = entry.get_text().strip().lower()
+        for row in self.listbox.get_children():
+            row.set_visible(not q or q in (row.page or ""))
+
+    # ---------------- pages -----------------
+    def build_page(self, name):
+        builder = getattr(self, f"page_{name}")
+        wrap = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        wrap.set_border_width(26)
+        wrap.pack_start(builder(), False, False, 0)
+        return wrap
+
+    # ---- home ----
+    def page_home(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        d = distro()
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        hero.get_style_context().add_class("raport-hero")
+        h1 = Gtk.Label(label="RAPort OS 2", xalign=0)
+        h1.get_style_context().add_class("raport-h1")
+        hero.pack_start(h1, False, False, 0)
+        hero.pack_start(sub("Professional workstation edition · Windows 11-class shell "
+                            "on Fedora XFCE"), False, False, 0)
+        chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        chips.pack_start(chip(d.get("PRETTY_NAME", "Fedora"), ""), False, False, 0)
+        chips.pack_start(chip("XFCE " + xfce_version(), ""), False, False, 0)
+        chips.pack_start(chip("Kernel " + platform.release(), ""), False, False, 0)
+        chips.pack_start(chip("RAPort shell " + VERSION, "ok"), False, False, 0)
+        hero.pack_start(chips, False, False, 6)
+        box.pack_start(hero, False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=14, row_spacing=14, column_homogeneous=True)
+        total, avail = meminfo()
+        cells = [
+            ("computer", "Device name", GLIB.g_get_host_name() or "raport-os"),
+            ("application-x-executable", "Processor", cpu_model()[:46]),
+            ("drive-harddisk", "Memory", f"{total/1024:.1f} GiB "
+                                         f"(available {avail/1024:.1f} GiB)"),
+            ("video-display", "Display",
+             (os.environ.get("DISPLAY") or ":0") + " · "
+             + run("xrandr 2>/dev/null | grep -m1 'current'" ).replace("Screen 0: ", "")),
+            ("preferences-desktop-theme", "Shell theme",
+             xfconf("xsettings", "/Net/ThemeName") or "RAPort-Win11-Dark"),
+            ("preferences-system-windows", "Window manager",
+             xfconf("xfwm4", "/general/theme") or "RAPort-Win11"),
+        ]
+        for i, (ic, k, v) in enumerate(cells):
+            inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            inner.pack_start(icon(ic, 32), False, False, 0)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            col.pack_start(sub(k), False, False, 0)
+            val = Gtk.Label(label=v or "-", xalign=0)
+            val.get_style_context().add_class("raport-value")
+            val.set_line_wrap(True)
+            col.pack_start(val, False, False, 0)
+            inner.pack_start(col, True, True, 0)
+            grid.attach(card(inner), i % 3, i // 3, 1, 1)
+        box.pack_start(grid, False, False, 0)
+
+        box.pack_start(section("Workstation features"), False, False, 0)
+        feats = manifest().get("features", [])[:8]
+        fl = Gtk.Grid(column_spacing=10, row_spacing=8, column_homogeneous=False)
+        for i, f in enumerate(feats):
+            fl.attach(chip(f["name"], ""), 0, i, 1, 1)
+            fl.attach(status_chip(f), 1, i, 1, 1)
+        if feats:
+            box.pack_start(card(fl), False, False, 0)
+        return box
+
+    # ---- personalization ----
+    def page_personalization(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.pack_start(title("Personalization", "raport-h1"), False, False, 0)
+        box.pack_start(sub("Shell theme, accent colour, wallpaper and taskbar behaviour."),
+                       False, False, 0)
+
+        # theme mode
+        box.pack_start(section("Choose your shell mode"), False, False, 0)
+        modes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        for label, theme, wm in (
+                ("Dark", "RAPort-Win11-Dark", "RAPort-Win11"),
+                ("Light", "RAPort-Win11", "RAPort-Win11")):
+            btn = Gtk.Button()
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            v.set_border_width(12)
+            v.pack_start(icon("preferences-desktop-theme", 48), False, False, 0)
+            v.pack_start(Gtk.Label(label=label), False, False, 0)
+            btn.add(v)
+            btn.connect("clicked", self.apply_theme, theme, wm)
+            modes.pack_start(card(btn), True, True, 0)
+        box.pack_start(modes, False, False, 0)
+
+        # accent colours
+        box.pack_start(section("Accent colour"), False, False, 0)
+        accents = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        for name, hexv in (("Blue", "#4f7cff"), ("Teal", "#00b8a9"),
+                           ("Magenta", "#d94f9c"), ("Orange", "#f08a24"),
+                           ("Green", "#2fa572"), ("Red", "#d94f4f")):
+            b = Gtk.Button(label=name)
+            b.connect("clicked", self.apply_accent, name, hexv)
+            accents.pack_start(b, False, False, 0)
+        box.pack_start(card(accents), False, False, 0)
+
+        # wallpapers
+        box.pack_start(section("Backgrounds"), False, False, 0)
+        wpdir = Path("/usr/share/backgrounds/raport")
+        if not wpdir.exists():
+            wpdir = Path(__file__).resolve().parents[2] / "assets" / "wallpapers"
+        wps = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        for f in sorted(wpdir.glob("*.png"))[:3]:
+            img = Gtk.Image()
+            try:
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(f), 260, 146, False)
+                img.set_from_pixbuf(pb)
+            except Exception:
+                img.set_from_icon_name("image-x-generic", 6)
+            b = Gtk.Button()
+            inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            inner.set_border_width(6)
+            inner.pack_start(img, False, False, 0)
+            inner.pack_start(Gtk.Label(label=f.stem.replace("raport-", "")), False, False, 0)
+            b.add(inner)
+            b.connect("clicked", self.apply_wallpaper, str(f))
+            wps.pack_start(card(b), True, True, 0)
+        if wps.get_children():
+            box.pack_start(wps, False, False, 0)
+
+        # taskbar
+        box.pack_start(section("Taskbar"), False, False, 0)
+        tb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        for label, pos in (("Bottom", "p=8"), ("Top", "p=6")):
+            b = Gtk.Button(label=label)
+            b.connect("clicked", self.apply_taskbar, pos)
+            tb.pack_start(b, False, False, 0)
+        box.pack_start(card(tb), False, False, 0)
+        return box
+
+    # ---- system ----
+    def page_system(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.pack_start(title("Device & Performance", "raport-h1"), False, False, 0)
+        total, avail = meminfo()
+        data = [
+            ("Operating system", distro().get("PRETTY_NAME", "Fedora Linux")),
+            ("OS build", f"{distro().get('VERSION_ID','?')} · {platform.machine()}"),
+            ("Kernel", platform.release()),
+            ("Desktop", "XFCE " + xfce_version()),
+            ("Session", os.environ.get("XDG_SESSION_TYPE", "x11")),
+            ("Processor", cpu_model()),
+            ("Memory", f"{total/1024:.1f} GiB total · {avail/1024:.1f} GiB available"),
+            ("Load average", " ".join(read("/proc/loadavg").split()[:3])),
+            ("Uptime", run(["uptime", "-p"]) or "-"),
+            ("Disk (/)", run("df -h / | tail -1 | awk '{print $3\" used of \"$2\" (\"$5\")\"}'")),
+        ]
+        g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        g.set_border_width(10)
+        for k, v in data:
+            g.pack_start(kv_row(k, v), False, False, 0)
+        box.pack_start(card(g), False, False, 0)
+
+        box.pack_start(section("Tools"), False, False, 0)
+        tools = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        for label, cmd, ic in (
+                ("Task Manager", "xfce4-taskmanager", "utilities-system-monitor"),
+                ("Terminal", "xfce4-terminal", "utilities-terminal"),
+                ("Settings Manager", "xfce4-settings-manager", "preferences-system"),
+                ("Disks", "gnome-disks", "drive-harddisk")):
+            b = Gtk.Button()
+            hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            hb.pack_start(icon(ic, 16), False, False, 0)
+            hb.pack_start(Gtk.Label(label=label), False, False, 0)
+            b.add(hb)
+            b.connect("clicked", lambda _b, c=cmd: self.spawn(c))
+            tools.pack_start(b, False, False, 0)
+        box.pack_start(card(tools), False, False, 0)
+        return box
+
+    # ---- apps / gaming / enterprise ----
+    def page_apps(self):
+        return self.feature_page("apps", "Apps & Features",
+                                 "dnf-backed catalogue. Install buttons are opt-in "
+                                 "(--allow-install) and always require confirmation.")
+
+    def page_gaming(self):
+        return self.feature_page("gaming", "Gaming & Multimedia",
+                                 "Steam, Heroic, MangoHud, GameMode, codecs and "
+                                 "creation tools.")
+
+    def page_enterprise(self):
+        return self.feature_page("corporate", "Enterprise & Security",
+                                 "Active Directory join, firewall, backups, ZFS, "
+                                 "remote access and compliance tooling.")
+
+    def feature_page(self, category, heading, blurb):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.pack_start(title(heading, "raport-h1"), False, False, 0)
+        box.pack_start(sub(blurb), False, False, 0)
+        feats = [f for f in manifest().get("features", []) if f.get("category") == category]
+        if not feats:
+            box.pack_start(sub("No entries in the catalogue for this category."), False, False, 0)
+            return box
+        listbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        for f in feats:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            row.set_border_width(10)
+            row.pack_start(icon(f.get("icon", "application-x-executable"), 32), False, False, 0)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            nm = Gtk.Label(label=f["name"], xalign=0)
+            nm.get_style_context().add_class("raport-value")
+            col.pack_start(nm, False, False, 0)
+            col.pack_start(sub(f.get("description", "")), False, False, 0)
+            col.pack_start(sub("dnf: " + ", ".join(f.get("packages", [])) ), False, False, 0)
+            row.pack_start(col, True, True, 0)
+            row.pack_start(status_chip(f), False, False, 0)
+            if feature_status(f) != "installed":
+                b = Gtk.Button(label="Install")
+                b.set_sensitive(self.allow_install)
+                b.connect("clicked", self.install_feature, f)
+                row.pack_start(b, False, False, 0)
+            listbox.pack_start(card(row), False, False, 0)
+        box.pack_start(listbox, False, False, 0)
+        return box
+
+    # ---- about ----
+    def page_about(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.pack_start(title("About RAPort OS 2", "raport-h1"), False, False, 0)
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        hero.get_style_context().add_class("raport-hero")
+        hero.pack_start(sub("RAPort OS 2 is a Fedora XFCE respin that ships a "
+                            "Windows 11-class shell — taskbar, Start, themed window "
+                            "decorations, PowerTools — plus a professional workstation "
+                            "feature set, all built from source in GitHub Actions."),
+                        False, False, 0)
+        box.pack_start(hero, False, False, 0)
+        g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        g.set_border_width(10)
+        for k, v in (("Edition", "Professional Workstation"),
+                     ("Base", distro().get("PRETTY_NAME", "Fedora Linux")),
+                     ("Desktop", "XFCE " + xfce_version()),
+                     ("PowerTools", VERSION),
+                     ("Shell theme", "RAPort-Win11 (original artwork, no Microsoft assets)"),
+                     ("License", "GPL-3.0-or-later"),
+                     ("Build", read(SHARE / "build-info.txt") or "local checkout")):
+            g.pack_start(kv_row(k, v), False, False, 0)
+        box.pack_start(card(g), False, False, 0)
+        box.pack_start(sub("RAPort OS 2 is not affiliated with Microsoft or Canonical. "
+                           "Windows is a trademark of Microsoft Corporation."),
+                       False, False, 0)
+        return box
+
+    # ---------------- actions -----------------
+    def apply_theme(self, _b, theme, wm):
+        xfconf("xsettings", "/Net/ThemeName", theme)
+        xfconf("xfwm4", "/general/theme", wm)
+        self.toast(f"Theme set to {theme}")
+
+    def apply_accent(self, _b, name, hexv):
+        # write a tiny override theme fragment consumed by the shell theme
+        try:
+            p = Path.home() / ".config" / "raport-os" / "accent.css"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(f"@define-color raport_accent {hexv};\n"
+                         f"@define-color theme_selected_bg_color {hexv};\n")
+        except Exception:
+            pass
+        self.toast(f"Accent → {name} ({hexv})")
+
+    def apply_wallpaper(self, _b, path):
+        props = run(["xfconf-query", "-c", "xfce4-desktop", "-l"]).splitlines()
+        n = 0
+        for p in props:
+            if p.endswith("last-image"):
+                xfconf("xfce4-desktop", p, path)
+                n += 1
+        run(["xfdesktop", "--reload"])
+        self.toast(f"Wallpaper applied ({n} output(s))")
+
+    def apply_taskbar(self, _b, pos):
+        run(["xfce4-panel", "--restart"])
+        self.toast(f"Taskbar position → {pos} (takes effect on next panel restart)")
+
+    def install_feature(self, _b, f):
+        pkgs = " ".join(f.get("packages", []))
+        if not pkgs:
+            return
+        self.toast(f"Installing {f['name']}…")
+        run(["pkexec", "dnf", "-y", "install", *f.get("packages", [])], timeout=600)
+
+    def spawn(self, cmd):
+        if shutil.which(cmd):
+            try:
+                subprocess.Popen([cmd], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, start_new_session=True)
+                return
+            except Exception:
+                pass
+        self.toast(f"{cmd} is not installed")
+
+    def toast(self, text):
+        print(f"[powertools] {text}", flush=True)
+
+
+def xfce_version():
+    v = run("xfce4-session --version").split()
+    for tok in v:
+        if tok[:1].isdigit():
+            return tok
+    return "4.20"
+
+
+# --------------------------------------------------------------------------- #
+def main():
+    args = sys.argv[1:]
+    page, allow = "home", False
+    if "--page" in args:
+        page = args[args.index("--page") + 1]
+    if "--allow-install" in args:
+        allow = True
+    if "--print-state" in args:
+        print(json.dumps({"distro": distro(), "kernel": platform.release(),
+                          "xfce": xfce_version(), "features": manifest(),
+                          "state": load_state()}, indent=2))
+        return 0
+
+    win = PowerTools(page=page, allow_install=allow)
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

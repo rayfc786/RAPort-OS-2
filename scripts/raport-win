@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# raport-win - Windows 11 style window management for the RAPort shell.
+# Usage: raport-win {show-desktop|snap-left|snap-right|snap-tl|snap-tr|maximize|restore|close|switcher|center}
+set -uo pipefail
+
+need() { command -v "$1" >/dev/null 2>&1 || { echo "raport-win: missing $1" >&2; exit 0; }; }
+need wmctrl
+need xdotool
+
+active() { xdotool getactivewindow 2>/dev/null || true; }
+
+screen_wh() {
+  xdotool getdisplaygeometry 2>/dev/null | awk '{print $1" "$2}'
+}
+
+place() { # x y w h
+  local id; id=$(active)
+  [ -z "$id" ] && return 0
+  local wid; wid=$(printf '0x%08x' "$id")
+  wmctrl -i -r "$wid" -b remove,maximized_vert,maximized_horz 2>/dev/null
+  wmctrl -i -r "$wid" -e "0,$1,$2,$3,$4"
+  wmctrl -i -a "$wid"
+}
+
+read -r SW SH <<<"$(screen_wh)"
+SW=${SW:-1920}; SH=${SH:-1080}
+PANEL=${RAPORT_PANEL_HEIGHT:-46}
+CH=$(( SH - PANEL ))
+HH=$(( CH / 2 ))
+HW=$(( SW / 2 ))
+
+case "${1:-}" in
+  show-desktop)
+    state=$(xdotool get_desktop 2>/dev/null || echo 0)
+    if wmctrl -k on 2>/dev/null; then :; fi
+    # wmctrl -k toggles "show desktop" on most EWMH WMs
+    ;;
+  snap-left)  place 0 0 "$HW" "$CH" ;;
+  snap-right) place "$HW" 0 "$HW" "$CH" ;;
+  snap-tl)    place 0 0 "$HW" "$HH" ;;
+  snap-tr)    place "$HW" 0 "$HW" "$HH" ;;
+  maximize|up)
+    id=$(active); [ -n "$id" ] && wmctrl -i -r "$(printf '0x%08x' "$id")" -b add,maximized_vert,maximized_horz ;;
+  restore|down)
+    id=$(active); [ -n "$id" ] && wmctrl -i -r "$(printf '0x%08x' "$id")" -b remove,maximized_vert,maximized_horz ;;
+  close)
+    id=$(active); [ -n "$id" ] && wmctrl -i -c "$(printf '0x%08x' "$id")" ;;
+  center)
+    place "$(( (SW - 1120) / 2 ))" "$(( (CH - 720) / 2 ))" 1120 720 ;;
+  switcher)
+    xdotool key --clearmodifiers alt+Tab ;;
+  *)
+    echo "usage: raport-win {show-desktop|snap-left|snap-right|snap-tl|snap-tr|maximize|restore|close|switcher|center}" >&2
+    exit 2 ;;
+esac

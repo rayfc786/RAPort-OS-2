@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Launcher for RAPort PowerTools (works from a repo checkout or an installed system)
+for p in /usr/share/raport-os/raport-powertools.py \
+         /usr/lib/raport-os/raport-powertools.py \
+         "$(dirname "$(readlink -f "$0")")/raport-powertools.py"; do
+  [ -f "$p" ] && exec python3 "$p" "$@"
+done
+echo "RAPort PowerTools: application file not found" >&2
+exit 1

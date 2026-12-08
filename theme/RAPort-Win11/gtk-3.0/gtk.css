@@ -1,0 +1,56 @@
+/* RAPort OS 2 - Win11-inspired light shell theme (built on Adwaita) */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+@define-color raport_accent        #2f6bff;
+@define-color raport_mica          #f3f3f6;
+@define-color raport_card          #fffffff2;
+@define-color raport_stroke        #00000022;
+@define-color raport_text          #16161a;
+@define-color theme_selected_bg_color @raport_accent;
+
+window, .background { background-color: @raport_mica; color: @raport_text; }
+
+headerbar, .titlebar {
+  background-image: none; background-color: #f7f7fa; border: none;
+  border-bottom: 1px solid @raport_stroke; min-height: 34px; padding: 0 6px; box-shadow: none;
+}
+button {
+  background-image: none; background-color: #ffffff; border: 1px solid @raport_stroke;
+  border-radius: 7px; padding: 5px 12px; box-shadow: 0 1px 2px #0000000f;
+}
+button:hover { background-color: #f0f0f5; }
+button:checked, button:active { background-color: #e6e9f7; }
+button.suggested-action { background-color: @raport_accent; color: #fff; border-color: transparent; }
+button.flat { background-color: transparent; border-color: transparent; box-shadow: none; }
+
+entry, spinbutton, searchentry {
+  background-image: none; background-color: #ffffff; border: 1px solid @raport_stroke;
+  border-radius: 7px; padding: 5px 9px;
+}
+entry:focus, searchentry:focus { border-color: @raport_accent; }
+
+.view, treeview.view, list, listbox { background-color: #ffffff; }
+.view:selected, treeview.view:selected, list row:selected { background-color: alpha(@raport_accent,.22); color: inherit; border-radius: 6px; }
+.sidebar, placessidebar, .navigation-sidebar { background-color: #ececf2; border-right: 1px solid @raport_stroke; }
+notebook > header tab:checked { background-color: #ffffff; box-shadow: inset 0 -2px @raport_accent; }
+menu, .menu, popover, .popover, popover.background {
+  background-color: #fbfbfdf7; border: 1px solid @raport_stroke; border-radius: 9px;
+  padding: 5px; box-shadow: 0 12px 28px #00000026;
+}
+menuitem { padding: 6px 10px; border-radius: 6px; }
+menuitem:hover { background-color: alpha(@raport_accent,.16); }
+scrollbar slider { background-color: #00000033; border-radius: 8px; min-width: 7px; border: none; }
+
+.raport-card { background-color: @raport_card; border: 1px solid @raport_stroke; border-radius: 10px; padding: 4px; }
+.raport-hero { background-image: linear-gradient(135deg,#dfe7ff -20%,#fbfbff 60%); border: 1px solid @raport_stroke; border-radius: 12px; padding: 18px 20px; }
+.raport-sidebar { background-color: #eeeef4; border-right: 1px solid @raport_stroke; }
+.raport-sidebar row { padding: 9px 12px; border-radius: 8px; margin: 1px 6px; }
+.raport-sidebar row:selected { background-color: #dfe4f5; box-shadow: inset 3px 0 @raport_accent; }
+.raport-h1 { font-size: 19pt; font-weight: 800; }
+.raport-h2 { font-size: 12pt; font-weight: 700; }
+.raport-sub { color: #5c5f6b; font-size: 9.5pt; }
+.raport-value { font-size: 11pt; font-weight: 700; }
+.raport-chip { background-color: #ececf2; border-radius: 999px; padding: 2px 10px; font-size: 8.5pt; }
+.raport-chip.ok { background-color: #dcf5e4; color: #14663a; }
+.raport-chip.warn { background-color: #fdf0d5; color: #8a5b00; }
+.raport-chip.missing { background-color: #fbe0e5; color: #94202f; }

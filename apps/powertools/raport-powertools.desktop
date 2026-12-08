@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RAPort PowerTools
+GenericName=Settings
+Comment=RAPort OS 2 control center - shell, devices, apps, enterprise
+Exec=raport-powertools
+Icon=raport-powertools
+Terminal=false
+StartupNotify=true
+Categories=Settings;DesktopSettings;System;
+Keywords=settings;control;panel;theme;display;

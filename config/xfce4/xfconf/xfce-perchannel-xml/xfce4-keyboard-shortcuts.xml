@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="custom" type="empty">
+      <property name="&lt;Super&gt;" type="string" value="xfce4-popup-whiskermenu -p"/>
+      <property name="&lt;Super&gt;e" type="string" value="thunar"/>
+      <property name="&lt;Super&gt;r" type="string" value="xfce4-appfinder"/>
+      <property name="&lt;Super&gt;i" type="string" value="raport-powertools"/>
+      <property name="&lt;Super&gt;l" type="string" value="xflock4"/>
+      <property name="&lt;Super&gt;Return" type="string" value="xfce4-terminal"/>
+      <property name="&lt;Super&gt;d" type="string" value="raport-win show-desktop"/>
+      <property name="&lt;Super&gt;Left" type="string" value="raport-win snap-left"/>
+      <property name="&lt;Super&gt;Right" type="string" value="raport-win snap-right"/>
+      <property name="&lt;Super&gt;Up" type="string" value="raport-win maximize"/>
+      <property name="&lt;Super&gt;Down" type="string" value="raport-win restore"/>
+      <property name="&lt;Super&gt;Tab" type="string" value="raport-win switcher"/>
+      <property name="&lt;Super&gt;q" type="string" value="raport-win close"/>
+      <property name="&lt;Super&gt;space" type="string" value="xfce4-appfinder"/>
+      <property name="&lt;Super&gt;Print" type="string" value="xfce4-screenshooter -f -s"/>
+      <property name="Print" type="string" value="xfce4-screenshooter"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="xfce4-terminal"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;Delete" type="string" value="xfce4-session-logout"/>
+    </property>
+  </property>
+  <property name="xfwm4" type="empty">
+    <property name="custom" type="empty">
+      <property name="&lt;Super&gt;Left" type="string" value="raport-win snap-left"/>
+      <property name="&lt;Super&gt;Right" type="string" value="raport-win snap-right"/>
+      <property name="&lt;Super&gt;Up" type="string" value="raport-win maximize"/>
+      <property name="&lt;Super&gt;Down" type="string" value="raport-win restore"/>
+    </property>
+  </property>
+</channel>

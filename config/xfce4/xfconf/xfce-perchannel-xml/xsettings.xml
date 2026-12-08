@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="RAPort-Win11-Dark"/>
+    <property name="IconThemeName" type="string" value="Adwaita"/>
+    <property name="CursorThemeName" type="string" value="Adwaita"/>
+    <property name="CursorThemeSize" type="int" value="24"/>
+    <property name="EnableEventSounds" type="bool" value="false"/>
+    <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
+    <property name="DoubleClickTime" type="int" value="400"/>
+    <property name="DndDragThreshold" type="int" value="8"/>
+  </property>
+  <property name="Xft" type="empty">
+    <property name="DPI" type="int" value="96"/>
+    <property name="Antialias" type="int" value="1"/>
+    <property name="HintStyle" type="string" value="hintslight"/>
+    <property name="Hinting" type="int" value="1"/>
+    <property name="RGBA" type="string" value="rgb"/>
+    <property name="LCDFilter" type="string" value="lcddefault"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="Noto Sans 10"/>
+    <property name="MonospaceFontName" type="string" value="DejaVu Sans Mono 10"/>
+    <property name="MenuImages" type="bool" value="true"/>
+    <property name="ButtonImages" type="bool" value="true"/>
+    <property name="MenuBarAccel" type="string" value="F10"/>
+    <property name="CursorBlink" type="bool" value="true"/>
+    <property name="CursorBlinkTime" type="int" value="1200"/>
+    <property name="ToolbarStyle" type="string" value="icons"/>
+    <property name="AutoMnemonics" type="bool" value="true"/>
+    <property name="PrimaryButtonWarpsSlider" type="bool" value="true"/>
+    <property name="ShellShowsAppMenu" type="bool" value="false"/>
+    <property name="ShellShowsMenubar" type="bool" value="false"/>
+    <property name="RecentFilesMaxAge" type="int" value="30"/>
+    <property name="ColorScheme" type="string" value="prefer-dark"/>
+    <property name="EnableAnimations" type="bool" value="true"/>
+  </property>
+  <property name="Xfce" type="empty">
+    <property name="SyncTheming" type="bool" value="true"/>
+  </property>
+</channel>

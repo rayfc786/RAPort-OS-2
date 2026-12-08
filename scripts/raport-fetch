@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# raport-fetch - neofetch-style system banner without external dependencies.
+set -uo pipefail
+B=$'\e[1m'; D=$'\e[0m'; C=$'\e[38;5;69m'; A=$'\e[38;5;45m'; Y=$'\e[38;5;214m'
+
+os=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release)
+kern=$(uname -r)
+de="XFCE $(xfce4-session --version 2>/dev/null | awk '/xfce4-session/{print $2}' | head -1)"
+cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+mem=$(awk '/MemTotal/{printf "%.1f GiB", $2/1048576}' /proc/meminfo)
+up=$(uptime -p 2>/dev/null | sed 's/^up //')
+sh=$(basename "${SHELL:-bash}")
+
+cat <<ART
+${C}        ▄▄▄▄▄▄▄▄▄▄        ${D}${B}${USER}@$(hostname)${D}
+${C}     ▄██████████████▄     ${D}${A}─────────────────────────${D}
+${C}   ▄████▀▀      ▀▀████▄   ${D}${Y}OS${D}        ${os}
+${C}  ████▀   ▄▄▄▄▄▄   ▀████  ${D}${Y}Kernel${D}    ${kern}
+${C} ████    ████████    ████ ${D}${Y}Desktop${D}   ${de}
+${C} ████    ████████    ████ ${D}${Y}Shell${D}     ${sh}
+${C}  ████▄   ▀▀▀▀▀▀   ▄████  ${D}${Y}WM${D}        xfwm4 (RAPort-Win11)
+${C}   ▀████▄▄      ▄▄████▀   ${D}${Y}CPU${D}       ${cpu}
+${C}     ▀██████████████▀     ${D}${Y}Memory${D}    ${mem}
+${C}        ▀▀▀▀▀▀▀▀▀▀        ${D}${Y}Uptime${D}    ${up}
+${D}                           ${Y}Theme${D}     RAPort-Win11-Dark
+${A}  RAPort OS 2${D} · Professional Workstation
+${D}
+ART

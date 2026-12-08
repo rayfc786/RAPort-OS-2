@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.qcow2
+*.iso
+/var/tmp/
+screenshots/_xvfb.log
+screenshots/_session.log

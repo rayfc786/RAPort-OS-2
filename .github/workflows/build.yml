@@ -1,0 +1,147 @@
+name: RAPort OS 2 · build · verify · screenshot
+
+# Builds the whole RAPort OS 2 shell inside a real Fedora container, boots an
+# actual XFCE session on Xvfb, photographs every surface of the desktop, and
+# publishes the screenshots + verification report back into this repository.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'screenshots/**'
+      - 'docs/gallery.png'
+      - 'docs/hero.png'
+      - '**/*.md'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      capture_only:
+        description: 'Skip dependency install (faster re-run, needs warm image)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raport-os-2-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+  LANG: C.UTF-8
+  TZ: Asia/Jakarta
+  GIT_TERMINAL_PROMPT: 0
+
+jobs:
+  shell-build:
+    name: Fedora ${{ matrix.fedora }} · XFCE shell + Xvfb capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fedora: '45'
+            primary: true
+    container:
+      image: fedora:45
+      options: --user root --privileged
+
+    steps:
+      - name: Bootstrap container toolchain
+        run: |
+          set -eux
+          dnf -y install --setopt=install_weak_deps=False \
+            git tar gzip which findutils procps-ng util-linux dnf-plugins-core
+          git --version
+          cat /etc/fedora-release
+          nproc; free -m | head -2; df -h / | tail -1
+
+      - name: Checkout RAPort-OS-2
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install XFCE desktop stack + capture tooling
+        if: ${{ !inputs.capture_only }}
+        run: bash installer/install-ci-deps.sh
+
+      - name: Generate release assets (wallpapers · xfwm4 theme · branding)
+        run: python3 tools/gen-assets.py
+
+      - name: Apply the RAPort OS 2 shell profile
+        run: bash scripts/apply-profile.sh --ci
+
+      - name: Verify profile (themes · xfconf · PowerTools · GTK CSS)
+        run: bash scripts/verify-profile.sh
+
+      - name: Boot XFCE on Xvfb and capture screenshots
+        run: bash scripts/capture-screenshots.sh
+
+      - name: Compose documentation gallery
+        run: python3 tools/gen-gallery.py || echo "gallery step skipped"
+
+      - name: Show captured artefacts
+        if: always()
+        run: |
+          echo "### RAPort OS 2 capture summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          ls -lh screenshots/*.png 2>/dev/null | awk '{print $9"  "$5}' >> $GITHUB_STEP_SUMMARY || true
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          grep -E '^(SHOT-OK|SHOT-FAIL|TOTAL-SHOTS)' screenshots/_session.log 2>/dev/null \
+            | sed 's/^/- /' >> $GITHUB_STEP_SUMMARY || true
+          echo "" >> $GITHUB_STEP_SUMMARY
+          sed -n '1,12p' verify-report.md 2>/dev/null >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Upload screenshots + logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-os-2-shell-screenshots
+          path: |
+            screenshots/*.png
+            screenshots/*.log
+            verify-report.md
+            docs/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload session diagnostics (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-os-2-diagnostics
+          path: |
+            screenshots/_session.log
+            screenshots/_xvfb.log
+            verify-report.md
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Publish screenshots + report to the repository
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name  "RAPort OS Builder"
+          git config user.email "raport-os@users.noreply.github.com"
+          git add -A screenshots docs verify-report.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no changes to publish"
+          else
+            git commit -m "ci(fedora-${{ matrix.fedora }}): refresh shell screenshots + verification report [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
+
+  iso-validate:
+    name: Validate ISO kickstart
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:45
+      options: --user root
+    steps:
+      - run: dnf -y install git pykickstart
+      - uses: actions/checkout@v4
+      - name: ksvalidator
+        run: |
+          ksvalidator -v F$(rpm -E %fedora) iso/raport-os.ks && echo "kickstart OK"
