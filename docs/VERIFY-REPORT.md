@@ -1,9 +1,9 @@
 # RAPort OS 2 — verification report
 
-Generated: 2026-12-08 09:10 UTC · host: cabde53bf950 · user: root
+Generated: 2026-12-08 09:15 UTC · host: ead21e53c6fe · user: root
 Base: Fedora Linux 45 (Container Image)
 
-**Summary: 31 passed · 0 failed · 2 warnings**
+**Summary: 32 passed · 0 failed · 2 warnings**
 
 | Component | Detail | Result |
 |---|---|---|
@@ -30,6 +30,7 @@ Base: Fedora Linux 45 (Container Image)
 | `xfce4-keyboard-shortcuts.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml | PASS |
 | `xfce4-notifyd.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xfce4-notifyd.xml | PASS |
 | `xfce4-panel.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml | PASS |
+| `xfce4-terminal.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml | PASS |
 | `xfwm4.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml | PASS |
 | `xsettings.xml` | /__w/RAPort-OS-2/RAPort-OS-2/config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml | PASS |
 | `raport-bloom-dark.png` | /__w/RAPort-OS-2/RAPort-OS-2/assets/wallpapers/raport-bloom-dark.png | PASS |
