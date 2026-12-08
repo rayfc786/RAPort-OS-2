@@ -28,7 +28,20 @@ plug() { # plug <plugin-nr> <key> <type> <value>
 }
 
 buttons() { # buttons <xfwm4 layout string>  (window buttons / title side)
-  xfconf-query -c xfwm4 -p /general/button_layout -s "$1" >/dev/null 2>&1 || true
+  # xfwm4 reads button_layout from the THEME file first: writing only the xfconf
+  # key is silently ignored, so patch the installed themerc as well.
+  local lay="$1" f
+  xfconf-query -c xfwm4 -p /general/button_layout -s "$lay" >/dev/null 2>&1 || true
+  for f in "${XDG_DATA_HOME:-$HOME/.local/share}/themes"/RAPort-Win11*/xfwm4/themerc \
+           "${HOME}/.themes"/RAPort-Win11*/xfwm4/themerc \
+           /usr/share/themes/RAPort-Win11*/xfwm4/themerc; do
+    [[ -f "$f" ]] || continue
+    if grep -q '^button_layout=' "$f"; then
+      sed -i "s|^button_layout=.*|button_layout=$lay|" "$f"
+    else
+      printf 'button_layout=%s\n' "$lay" >> "$f"
+    fi
+  done
 }
 
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
@@ -174,7 +187,8 @@ apply_layout() {
   restart_panel
   sleep 1
   restart_wm
-  sleep 1
+  sleep 2
+  say "window buttons: $(xfconf-query -c xfwm4 -p /general/button_layout 2>/dev/null)"
   printf '%s\n' "$name" > "$STATE_FILE" 2>/dev/null || true
   say "layout '$name' applied"
 }

@@ -368,7 +368,7 @@ close_all
 for L in win10 macos ubuntu; do
   close_all
   raport-layout "$L" >>"$LOGF" 2>&1 || echo "LAYOUT-FAIL $L" >>"$LOGF"
-  sleep 2.5
+  sleep 4
   case "$L" in
     win10)   demo_window; shot 15-layout-win10 2 ;;
     macos)   demo_window; shot 16-layout-macos 2 ;;

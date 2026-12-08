@@ -77,15 +77,39 @@
     <property name="plugin-11" type="string" value="launcher">
       <property name="items" type="array">
         <value type="string" value="raport-powertools.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-12" type="string" value="launcher">
+      <property name="items" type="array">
         <value type="string" value="raport-files.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-13" type="string" value="launcher">
+      <property name="items" type="array">
         <value type="string" value="raport-terminal.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-14" type="string" value="launcher">
+      <property name="items" type="array">
         <value type="string" value="raport-taskmanager.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-15" type="string" value="launcher">
+      <property name="items" type="array">
         <value type="string" value="raport-browser.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-16" type="string" value="launcher">
+      <property name="items" type="array">
         <value type="string" value="raport-layouts.desktop"/>
       </property>
       <property name="show-labels" type="bool" value="false"/>
     </property>
-  </property>
   <property name="panels" type="array">
     <value type="int" value="1"/>
     <value type="int" value="2"/>
@@ -146,6 +170,11 @@
       <property name="size-adjust" type="bool" value="false"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="15"/>
+        <value type="int" value="16"/>
       </property>
     </property>
   </property>
