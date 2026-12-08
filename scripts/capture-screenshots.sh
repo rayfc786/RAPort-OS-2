@@ -46,6 +46,12 @@ if [[ "$(id -u)" == 0 ]]; then
   id "$DESKTOP_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$DESKTOP_USER" 2>/dev/null || true
   install -d -o "$DESKTOP_USER" -g "$DESKTOP_USER" -m 700 /tmp/raport-runtime 2>/dev/null || true
   chmod 777 "$SHOTDIR" 2>/dev/null || true
+  # the profile may have been installed by root, but xfwm4/GTK run as the desktop
+  # user and must be able to rewrite their own theme files (button_layout, themerc)
+  for d in "/home/$DESKTOP_USER/.themes" "/home/$DESKTOP_USER/.config" \
+           "/home/$DESKTOP_USER/.local" "/home/$DESKTOP_USER/.cache"; do
+    [[ -e "$d" ]] && chown -R "$DESKTOP_USER:$DESKTOP_USER" "$d" 2>/dev/null || true
+  done
 fi
 
 echo "== launching D-Bus session + XFCE as ${DESKTOP_USER} =="
