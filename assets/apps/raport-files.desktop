@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=File Explorer
+Comment=File Explorer
+Exec=thunar %U
+Icon=system-file-manager
+Terminal=false
+StartupNotify=true
+Categories=System;

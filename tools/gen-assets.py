@@ -13,7 +13,7 @@ Requires: Pillow
 """
 import math
 import os
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WP = os.path.join(ROOT, "assets", "wallpapers")
@@ -294,33 +294,55 @@ show_app_icon=true
 # branding
 # ----------------------------------------------------------------------------
 def logo():
+    """RAPort OS monogram: an R on a blue->navy rounded tile."""
     S = 1024
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # rounded square with gradient
-    grad = vgrad((S, S), hx("#3f6bff"), hx("#0a1533")).convert("RGBA")
+    grad = vgrad((S, S), hx("#4a76ff"), hx("#0a1533")).convert("RGBA")
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=255)
     img.paste(grad, (0, 0), mask)
-    # "R" chevron mark
     d = ImageDraw.Draw(img)
-    cx, cy, r = S * 0.5, S * 0.5, S * 0.26
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 55), width=int(S * 0.012))
-    d.polygon([(cx - r * 0.62, cy + r * 0.60), (cx - r * 0.62, cy - r * 0.60),
-               (cx + r * 0.10, cy - r * 0.60), (cx + r * 0.62, cy - r * 0.02),
-               (cx + r * 0.10, cy + r * 0.10), (cx - r * 0.10, cy + r * 0.10),
-               (cx + r * 0.34, cy + r * 0.60), (cx - r * 0.10, cy + r * 0.60)],
-              fill=(255, 255, 255, 245))
+
+    # soft top-left highlight
+    gloss = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(gloss).ellipse([-S * 0.35, -S * 0.55, S * 0.95, S * 0.45], fill=90)
+    gloss = gloss.filter(ImageFilter.GaussianBlur(S * 0.05))
+    gloss = ImageChops.multiply(gloss, mask)
+    img.paste(Image.new("RGBA", (S, S), (255, 255, 255, 255)), (0, 0), gloss.point(lambda v: int(v * 0.35)))
+
+    # letter R
+    font = None
+    for cand in ("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/google-noto/NotoSans-Bold.ttf"):
+        if os.path.exists(cand):
+            font = ImageFont.truetype(cand, int(S * 0.62))
+            break
+    if font is None:
+        font = ImageFont.load_default()
+    text = "R"
+    bbox = d.textbbox((0, 0), text, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    d.text(((S - tw) / 2 - bbox[0], (S - th) / 2 - bbox[1] - S * 0.02), text,
+           font=font, fill=(255, 255, 255, 250))
+
+    # accent bar under the monogram
+    d.rounded_rectangle([S * 0.36, S * 0.775, S * 0.64, S * 0.805], radius=S * 0.015,
+                        fill=(120, 190, 255, 230))
+
     img.save(os.path.join(BR, "raport-logo.png"))
     img.resize((128, 128), Image.LANCZOS).save(os.path.join(APP, "raport-powertools.png"))
     img.resize((256, 256), Image.LANCZOS).save(os.path.join(BR, "raport-os-256.png"))
+    img.resize((22, 22), Image.LANCZOS).save(os.path.join(BR, "raport-os-22.png"))
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#3f6bff"/><stop offset="1" stop-color="#0a1533"/>
+    <stop offset="0" stop-color="#4a76ff"/><stop offset="1" stop-color="#0a1533"/>
   </linearGradient></defs>
   <rect width="64" height="64" rx="14" fill="url(#g)"/>
-  <circle cx="32" cy="32" r="17" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2"/>
-  <path d="M25 44V20h9c6 0 9 3.2 9 8 0 4.4-2.6 7.2-7 7.9L45 44h-6.6l-7.6-7.4H30V44h-5zm5-11.7h3.4c3 0 4.6-1.3 4.6-4 0-2.6-1.6-3.9-4.6-3.9H30v7.9z" fill="#fff"/>
+  <text x="32" y="45" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="42"
+        font-weight="700" fill="#fff" text-anchor="middle">R</text>
+  <rect x="23" y="50" width="18" height="2.4" rx="1.2" fill="#78beff"/>
 </svg>"""
     open(os.path.join(BR, "raport-logo.svg"), "w").write(svg)
     print("branding ->", os.path.relpath(BR, ROOT))

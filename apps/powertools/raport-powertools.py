@@ -109,6 +109,14 @@ def meminfo():
     return total, avail
 
 
+def display_info():
+    out = run("xrandr 2>/dev/null | grep -m1 current").replace("Screen 0: ", "")
+    if not out:
+        d = run("xdpyinfo 2>/dev/null | grep -m1 dimensions")
+        out = " ".join(d.split()[:2]).replace("dimensions:", "").strip() or "unknown"
+    return f"{os.environ.get('DISPLAY') or ':0'} · {out}".strip()
+
+
 def load_state():
     if STATE_FILE.exists():
         try:
@@ -182,8 +190,9 @@ def chip(text, kind=""):
 def status_chip(f):
     s = feature_status(f)
     return chip({"installed": "Installed", "available": "Available",
-                 "supported": "Supported", "partial": "Partial"}.get(s, s),
-                {"installed": "ok", "available": "missing"}.get(s, "warn"))
+                 "supported": "Supported", "partial": "Partial",
+                 "enterprise": "Enterprise"}.get(s, s.title()),
+                {"installed": "ok", "available": "warn"}.get(s, ""))
 
 
 def kv_row(key, value, mono=False):
@@ -364,9 +373,7 @@ class PowerTools(Gtk.Window):
             ("application-x-executable", "Processor", cpu_model()[:46]),
             ("drive-harddisk", "Memory", f"{total/1024:.1f} GiB "
                                          f"(available {avail/1024:.1f} GiB)"),
-            ("video-display", "Display",
-             (os.environ.get("DISPLAY") or ":0") + " · "
-             + run("xrandr 2>/dev/null | grep -m1 'current'" ).replace("Screen 0: ", "")),
+            ("video-display", "Display", display_info()),
             ("preferences-desktop-theme", "Shell theme",
              xfconf("xsettings", "/Net/ThemeName") or "RAPort-Win11-Dark"),
             ("preferences-system-windows", "Window manager",

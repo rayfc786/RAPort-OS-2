@@ -54,6 +54,8 @@ else
 fi
 
 cp -f "$SHOTDIR"/*.png "$OUT"/ 2>/dev/null || true
+# the inner session wrote its own diagnostics file - keep it for the run page
+cat "$SHOTDIR/_session.log" 2>/dev/null >> "$OUT/_session.log" || true
 kill "$XVFB_PID" 2>/dev/null || true
 shots=$(find "$OUT" -maxdepth 1 -name '*.png' | wc -l)
 echo "== captured $shots screenshots =="

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PowerTools Settings
+Comment=PowerTools Settings
+Exec=raport-powertools
+Icon=preferences-system
+Terminal=false
+StartupNotify=true
+Categories=System;

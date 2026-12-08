@@ -75,9 +75,9 @@ set_wallpaper() { # set_wallpaper <image>
     xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 2>/dev/null \
       || xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5 2>/dev/null
   done
-  pkill -x xfdesktop 2>/dev/null
-  sleep 0.5
-  xfdesktop >>"$LOGF" 2>&1 &
+  # xfdesktop paints the root window: make sure it runs, then force a re-read
+  pgrep -x xfdesktop >/dev/null || { xfdesktop >>"$LOGF" 2>&1 & sleep 2; }
+  xfdesktop --reload >>"$LOGF" 2>&1 || true
   sleep 2.5
   echo "WALLPAPER $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -c last-image) key(s) -> $img"
 }
@@ -119,7 +119,10 @@ sleep 6
   echo "--- display ---"; xdpyinfo 2>/dev/null | grep -E "dimensions" | head -2
   echo "--- screenshot backends ---"
   for b in scrot import xfce4-screenshooter magick; do printf '%s=%s\n' "$b" "$(command -v $b || echo MISSING)"; done
-  echo "--- panel geometry ---"; xdotool search --class xfce4-panel getwindowgeometry 2>/dev/null | head -5
+  echo "--- button layout ---"; xfconf-query -c xfwm4 -p /general/button_layout
+  echo "--- stock xfwm4 theme (naming reference) ---"; ls /usr/share/themes/DEFAULT/xfwm4/ 2>/dev/null | tr '\n' ' '; echo
+  echo "--- installed RAPort xfwm4 assets ---"; ls /usr/share/themes/RAPort-Win11/xfwm4/ 2>/dev/null | tr '\n' ' '; echo
+  echo "--- panel plugin ids ---"; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids 2>&1 | tr '\n' ' '; echo
 } >>"$LOGF" 2>&1
 
 BG=/usr/share/backgrounds/raport
@@ -143,10 +146,19 @@ close_all
 shot 01-desktop 3
 
 # ---------------------------------------------------------------- 2. start menu
+pkill -f xfce-polkit 2>/dev/null
+pkill -f polkit-gnome-authentication 2>/dev/null
+sleep 0.5
 if command -v xfce4-popup-whiskermenu >/dev/null 2>&1; then
+  before=$(wmctrl -l 2>/dev/null | wc -l)
   xfce4-popup-whiskermenu >>"$LOGF" 2>&1 &
-  sleep 3
-  shot 02-start-menu 1
+  for _ in $(seq 1 20); do
+    now=$(wmctrl -l 2>/dev/null | wc -l)
+    [[ "$now" -gt "$before" ]] && break
+    sleep 0.3
+  done
+  sleep 2
+  shot 02-start-menu 0.5
   xdotool key Escape >/dev/null 2>&1
   sleep 1
 fi
