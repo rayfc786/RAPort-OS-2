@@ -172,14 +172,14 @@ def rrect(size, radius, fill, outline=None, ow=1):
 
 def xfwm4_buttons():
     """Win11-style caption buttons (minimise / maximise / close / menu)."""
-    S = 26
+    S = 28
     accent_close = hx("#e81123")
 
     def glyph(kind, colour):
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        w = 2
-        cx, cy, r = S // 2, S // 2, 5
+        w = 3
+        cx, cy, r = S // 2, S // 2, 6
         if kind == "hide":                       # minimise: ─
             d.line([(cx - r, cy + 1), (cx + r, cy + 1)], fill=colour, width=w)
         elif kind == "maximize":                 # maximise: □
@@ -204,7 +204,7 @@ def xfwm4_buttons():
         img = base.copy()
         if hover_colour:
             bg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-            ImageDraw.Draw(bg).rounded_rectangle([0, 0, S - 1, S - 1], radius=6, fill=hover_colour)
+            ImageDraw.Draw(bg).rounded_rectangle([1, 1, S - 2, S - 2], radius=7, fill=hover_colour)
             bg.alpha_composite(base)
             img = bg
         return img
