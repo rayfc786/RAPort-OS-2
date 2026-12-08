@@ -376,6 +376,7 @@ for L in win10 macos ubuntu; do
   esac
 done
 raport-layout win11 >>"$LOGF" 2>&1 || true
+grep -h "themerc\|xfwm4 pid\|window buttons" "$LOGF" | tail -12
 sleep 2
 
 # ---------------------------------------------------------------- 18. final

@@ -46,7 +46,21 @@ buttons() { # buttons <xfwm4 layout string>  (window buttons / title side)
 
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
 
-restart_wm() { ( xfwm4 --replace --daemon >/dev/null 2>&1 & ) ; }
+restart_wm() {
+  local before after
+  before=$(pgrep -x xfwm4 | head -1)
+  ( xfwm4 --replace --daemon >/dev/null 2>&1 & )
+  sleep 2
+  after=$(pgrep -x xfwm4 | head -1)
+  if [[ "$before" == "$after" ]]; then
+    say "xfwm4 --replace did not take over; restarting the WM the hard way"
+    pkill -x xfwm4 >/dev/null 2>&1 || true
+    sleep 1
+    ( xfwm4 --daemon >/dev/null 2>&1 & )
+    sleep 2
+  fi
+  say "xfwm4 pid $before -> $(pgrep -x xfwm4 | head -1)"
+}
 
 # panel_1 <position> <mode> <length%> <length-adjust> <size> <autohide>
 panel_1() {
