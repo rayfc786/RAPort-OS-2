@@ -38,7 +38,27 @@ mkdir -p "$THEMES" "$BG" "$PIXMAPS" "$BIN" "$SHARE" "$APPS" "$XFCONF" \
 log "installing shell themes -> $THEMES"
 rm -rf "$THEMES/RAPort-Win11" "$THEMES/RAPort-Win11-Dark"
 cp -a "$ROOT/theme/RAPort-Win11" "$ROOT/theme/RAPort-Win11-Dark" "$THEMES/"
-cp -a "$ROOT/theme/RAPort-Win11/xfwm4" "$THEMES/RAPort-Win11-Dark/xfwm4"
+
+build_xfwm4_theme() { # $1 = theme dir that should get an xfwm4 subdir
+  local dst="$1/xfwm4" stock=""
+  mkdir -p "$dst"
+  # xfwm4 is picky about decoration asset naming: start from a stock theme so
+  # every expected file exists, then overlay our artwork + themerc on top.
+  for t in /usr/share/themes/*/xfwm4; do
+    [[ -d "$t" ]] || continue
+    case "$t" in *RAPort*) continue ;; esac
+    stock="$t"; break
+  done
+  if [[ -n "$stock" ]]; then
+    log "  xfwm4 template: $stock"
+    cp -a "$stock"/. "$dst"/ 2>/dev/null || true
+    [[ -f "$stock/themerc" ]] && cp -f "$stock/themerc" "$dst/themerc"
+  fi
+  cp -a "$ROOT/theme/RAPort-Win11/xfwm4"/. "$dst"/                  # our PNGs win
+  cat "$ROOT/theme/RAPort-Win11/xfwm4/themerc" >> "$dst/themerc"     # our values win
+}
+build_xfwm4_theme "$THEMES/RAPort-Win11"
+build_xfwm4_theme "$THEMES/RAPort-Win11-Dark"
 
 # --- 2. wallpapers ---------------------------------------------------------
 log "installing wallpapers -> $BG"

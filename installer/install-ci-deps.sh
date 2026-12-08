@@ -10,7 +10,7 @@ CORE=(
   xorg-x11-server-Xvfb xorg-x11-xauth
   # session / desktop
   xfce4-session xfwm4 xfce4-panel xfce4-settings xfce4-terminal thunar
-  xfdesktop xrandr xdpyinfo xorg-x11-utils
+  xfdesktop xrandr xdpyinfo xorg-x11-utils xfwm4-themes
   garcon exo libxfce4ui libxfce4util xfconf tumbler
   # shell components RAPort builds on
   xfce4-whiskermenu-plugin xfce4-screenshooter xfce4-taskmanager xfce4-appfinder

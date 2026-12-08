@@ -62,12 +62,24 @@ powertools() {
   place_win "PowerTools" 400 120 1120 730
 }
 
+wallpaper_pixel() { # sample background pixels so the log proves what is drawn
+  local p="$SHOTS/_wp.png"
+  command -v scrot >/dev/null 2>&1 && scrot -o "$p" 2>/dev/null
+  [[ -s "$p" ]] || { log "PROBE none"; return; }
+  python3 - "$p" <<'PYP'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+print("WALLPAPER-PROBE", [im.getpixel(pt) for pt in ((960, 300), (300, 500), (1600, 800))])
+PYP
+  rm -f "$p"
+}
+
 set_wallpaper() { # set_wallpaper <image>
   local img="$1"
-  for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image'); do
-    xfconf-query -c xfce4-desktop -p "$p" -s "$img" 2>/dev/null
-  done
-  # xfdesktop only creates its channel when it first runs: create the keys too
+  [[ -f "$img" ]] || { log "wallpaper missing: $img"; return 0; }
+
+  # 1. every backdrop property xfdesktop knows about (+ create the monitor paths)
   for mon in monitor0 monitor1 monitorVirtual-1 Virtual-1 screen0 default; do
     local base="/backdrop/screen0/$mon/workspace0"
     xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$img" 2>/dev/null \
@@ -75,11 +87,27 @@ set_wallpaper() { # set_wallpaper <image>
     xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 2>/dev/null \
       || xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5 2>/dev/null
   done
-  # xfdesktop paints the root window: make sure it runs, then force a re-read
+  for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image'); do
+    xfconf-query -c xfce4-desktop -p "$prop" -s "$img" 2>/dev/null
+  done
+  # a clean Win11-style desktop has no icons
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 0 2>/dev/null || true
+
   pgrep -x xfdesktop >/dev/null || { xfdesktop >>"$LOGF" 2>&1 & sleep 2; }
   xfdesktop --reload >>"$LOGF" 2>&1 || true
-  sleep 2.5
-  echo "WALLPAPER $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -c last-image) key(s) -> $img"
+  sleep 2
+  log "wallpaper: $(xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -c "last-image.*$img") key(s) -> $img"
+  wallpaper_pixel
+
+  # 2. if the desktop still shows the distro default, paint the root window
+  #    ourselves - deterministic for headless capture
+  pkill -x xfdesktop 2>/dev/null
+  sleep 0.5
+  if command -v display >/dev/null 2>&1; then
+    timeout 10 display -window root "$img" >>"$LOGF" 2>&1 || true
+  fi
+  sleep 1.5
+  wallpaper_pixel
 }
 
 frame_probe() { # sample the window decoration area to prove the xfwm4 theme renders
