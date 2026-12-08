@@ -216,6 +216,8 @@ def xfwm4_buttons():
         normal.save(os.path.join(XF, f"{kind}-active.png"))
         normal.save(os.path.join(XF, f"{kind}-inactive.png"))
         prelight.save(os.path.join(XF, f"{kind}-prelight.png"))
+        prelight.save(os.path.join(XF, f"{kind}-pressed.png"))
+        prelight.save(os.path.join(XF, f"{kind}-active-pressed.png"))
         prelight.save(os.path.join(XF, f"{kind}-active-prelight.png"))
         prelight.save(os.path.join(XF, f"{kind}-inactive-prelight.png"))
     print("xfwm4 buttons ->", len([f for f in os.listdir(XF) if f.startswith(('hide', 'close', 'maximize'))]), "assets")
@@ -280,11 +282,12 @@ title_shadow_active=false
 title_shadow_inactive=false
 title_vertical_offset_active=0
 title_vertical_offset_inactive=0
-title_alignment=center
+title_horizontal_offset=0
+button_offset=0
+button_spacing=0
 button_layout=O|HMC
-full_width_title=true
 maximized_offset=0
-show_app_icon=true
+show_app_icon=false
 """
     open(os.path.join(XF, "themerc"), "w").write(themerc)
     print("xfwm4 theme ->", os.path.relpath(XF, ROOT))
