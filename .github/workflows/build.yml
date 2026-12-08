@@ -66,6 +66,15 @@ jobs:
       - name: Check documentation consistency
         run: python3 tools/check-docs.py
 
+      - name: Dry-run the one-click installer
+        run: |
+          chmod +x installer/raport-full.sh
+          bash installer/raport-full.sh --list | head -12
+          echo "--- resolved plan (full profile) ---"
+          bash installer/raport-full.sh --dry-run --profile full
+          bash installer/raport-full.sh --dry-run --profile core >/dev/null
+          bash installer/raport-full.sh --dry-run --profile enterprise >/dev/null
+
       - name: Install XFCE desktop stack + capture tooling
         if: ${{ !inputs.capture_only }}
         run: bash installer/install-ci-deps.sh

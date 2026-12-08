@@ -93,8 +93,10 @@ log "installing PowerTools -> $SHARE"
 install -m 0755 "$ROOT/apps/powertools/raport-powertools.py" "$SHARE/raport-powertools.py"
 install -m 0755 "$ROOT/apps/powertools/raport-powertools"    "$BIN/raport-powertools"
 install -m 0644 "$ROOT/apps/powertools/features.json"        "$SHARE/features.json"
-ln -sf "$SHARE/features.json" "$ROOT/apps/powertools/features.json"
 install -m 0755 "$ROOT/scripts/raport-layout.sh" "$BIN/raport-layout"
+install -m 0755 "$ROOT/installer/raport-full.sh" "$BIN/raport-full"
+# NOTE: the catalogue is copied to $SHARE, never symlinked back into the checkout —
+# rewriting a tracked file during an install would dirty the working tree.
 install -m 0644 "$ROOT/apps/powertools/raport-powertools.desktop" "$APPS/"
 for d in "$ROOT"/assets/apps/*.desktop; do install -m 0644 "$d" "$APPS/"; done
 sed -i "s|^Icon=.*|Icon=$PIXMAPS/raport-powertools.png|" "$APPS/raport-powertools.desktop"

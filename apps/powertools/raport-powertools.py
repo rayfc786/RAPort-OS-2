@@ -702,9 +702,46 @@ class PowerTools(Gtk.Window):
 
     # ---- apps / gaming / enterprise ----
     def page_apps(self):
-        return self.feature_page("apps", "Apps & Features",
-                                 "dnf-backed catalogue. Install buttons are opt-in "
-                                 "(--allow-install) and always require confirmation.")
+        box = self.feature_page("apps", "Apps & Features",
+                                "dnf-backed catalogue. Install buttons are opt-in "
+                                "(--allow-install) and always require confirmation.")
+        box.pack_start(self.activate_card(), False, False, 0)
+        return box
+
+    def activate_card(self):
+        """One click: run the raport-full installer for every feature pack."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.set_border_width(14)
+        head = Gtk.Label(xalign=0)
+        head.set_markup("<b>Activate every feature (one click)</b>")
+        box.pack_start(head, False, False, 0)
+        box.pack_start(sub("Runs the same engine as <tt>sudo raport-full</tt>: shell profile, "
+                           "Windows app support, creative + productivity suite, phone link, "
+                           "media codecs, gaming stack, backup and remote access. Installs "
+                           "from Fedora/RPM Fusion/Flathub — nothing proprietary is "
+                           "downloaded from paid editions."), False, False, 0)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        full = Gtk.Button(label="Activate everything")
+        full.get_style_context().add_class("suggested-action")
+        full.connect("clicked", self.run_full_installer, "full")
+        row.pack_start(full, False, False, 0)
+        core = Gtk.Button(label="Core only (fast)")
+        core.connect("clicked", self.run_full_installer, "core")
+        row.pack_start(core, False, False, 0)
+        row.pack_start(sub("asks for your password via polkit; progress lands in "
+                           "/var/log/raport-full.log"), False, False, 0)
+        box.pack_start(row, False, False, 0)
+        return card(box)
+
+    def run_full_installer(self, _b, profile):
+        binary = shutil.which("raport-full") or "/usr/local/bin/raport-full"
+        cmd = ["pkexec", binary, "--yes", "--notify", "--profile", profile]
+        print("RAPORT-FULL", " ".join(cmd), file=sys.stderr, flush=True)
+        try:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        except Exception as exc:                     # pragma: no cover - UI feedback only
+            print("RAPORT-FULL failed to start:", exc, file=sys.stderr, flush=True)
 
     def page_gaming(self):
         return self.feature_page("gaming", "Gaming & Multimedia",

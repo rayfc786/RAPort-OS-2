@@ -72,6 +72,25 @@ def main() -> int:
          all(f"`{k}`" in zorin for k in layouts),
          "docs/FEATURE-MATRIX-ZORIN.md is missing: " +
          ", ".join(k for k in layouts if f"`{k}`" not in zorin))
+    full = read(ROOT / "docs/FULL-INSTALL.md")
+    installer = read(ROOT / "installer/raport-full.sh")
+    profiles = re.findall(r"^    \"(\w+)\":\s+\{\"core\"", read(ROOT / "installer/raport-full.sh"), re.M)
+    want("FULL-INSTALL.md exists and documents every profile",
+         all(f"`{p}`" in full for p in ("core", "pro", "creative", "enterprise", "full")),
+         "docs/FULL-INSTALL.md is missing a profile")
+    want("FULL-INSTALL.md documents the one-click command",
+         "raport-full" in full and "sudo" in full, "no one-click command documented")
+    want("README links the one-click installer",
+         "FULL-INSTALL.md" in readme or "raport-full" in readme,
+         "README.md does not point at the one-click installer")
+    want("one-click installer covers every catalogue tier",
+         all(t in installer for t in ("core", "pro", "optional", "enterprise")),
+         "installer/raport-full.sh does not map all tiers")
+    want("installer is installed by apply-profile.sh",
+         "raport-full" in read(ROOT / "scripts/apply-profile.sh"),
+         "scripts/apply-profile.sh does not ship raport-full")
+    want("PowerTools exposes the one-click action",
+         "run_full_installer" in read(APP), "no GUI activation button")
     want("README mentions the layout switcher",
          "raport-layout" in readme, "README.md does not document raport-layout")
 

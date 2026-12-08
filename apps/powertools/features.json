@@ -47,11 +47,12 @@
       "id": "onlyoffice",
       "name": "ONLYOFFICE / LibreOffice productivity",
       "category": "apps",
-      "description": "Microsoft Office compatible documents, spreadsheets and slides.",
+      "description": "LibreOffice in the image + ONLYOFFICE one click from Flathub; both open/save Office and OOXML formats.",
       "check": "libreoffice",
       "packages": [
         "libreoffice",
-        "libreoffice-langpack-en"
+        "libreoffice-langpack-en",
+        "org.onlyoffice.desktopeditors"
       ],
       "icon": "x-office-document",
       "tier": "pro"
@@ -113,10 +114,10 @@
       "id": "heroic",
       "name": "Heroic Games Launcher",
       "category": "gaming",
-      "description": "Epic Games, GOG and Amazon Games launcher.",
+      "description": "Heroic (Epic/GOG/Amazon launcher) from Flathub.",
       "check": "heroic",
       "packages": [
-        "heroic-games-launcher-bin"
+        "com.heroicgameslauncher.hgl"
       ],
       "icon": "applications-games",
       "tier": "pro"
@@ -259,12 +260,12 @@
       "id": "monitoring",
       "name": "Fleet monitoring agent",
       "category": "corporate",
-      "description": "Mission Center-style telemetry plus optional node_exporter / Cockpit dashboards.",
+      "description": "Cockpit web console + Mission Center system monitor from Flathub.",
       "check": "cockpit-bridge",
       "packages": [
         "cockpit",
         "cockpit-machines",
-        "missioncenter"
+        "io.missioncenter.MissionCenter"
       ],
       "icon": "utilities-system-monitor",
       "tier": "enterprise"

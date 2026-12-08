@@ -125,6 +125,24 @@ iso/        raport-os.ks (Fedora respin kickstart)
 docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 ```
 
+## Install / activate in one click
+
+```bash
+git clone https://github.com/rayfc786/RAPort-OS-2 && cd RAPort-OS-2
+sudo ./installer/raport-full.sh          # everything: shell + all 33 feature packs
+sudo ./installer/raport-full.sh --list   # what each profile installs, changes nothing
+sudo ./installer/raport-full.sh --dry-run --profile creative
+```
+
+Profiles: `core` · `pro` · `creative` · `enterprise` · `full` (default). The same engine is
+reachable from the desktop — **RAPort Full Setup** in the application menu, or
+PowerTools → *Apps & Features* → **Activate everything** — and it is idempotent, so it can
+be re-run at any time.
+
+Packages come from Fedora, RPM Fusion and Flathub; the paid Winux Pro / Zorin OS Pro
+images are neither downloaded nor redistributed. Full detail, mapping and troubleshooting:
+**[docs/FULL-INSTALL.md](docs/FULL-INSTALL.md)**.
+
 ## Desktop layouts
 
 `raport-layout` rearranges the entire desktop in one command — the same idea as Zorin
