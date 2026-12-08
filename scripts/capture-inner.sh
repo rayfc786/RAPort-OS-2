@@ -110,6 +110,58 @@ set_wallpaper() { # set_wallpaper <image>
   wallpaper_pixel
 }
 
+decoration_matrix() { # pin down which xfwm4 setup paints caption buttons
+  command -v scrot >/dev/null 2>&1 || return 0
+  local saved_theme saved_layout
+  saved_theme=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null || echo RAPort-Win11)
+  saved_layout=$(xfconf-query -c xfwm4 -p /general/button_layout 2>/dev/null || echo 'O|HMC')
+
+  btn_bright() { # count bright pixels in the right end of a window's titlebar
+    local p="$SHOTS/_btn.png"
+    command -v scrot >/dev/null 2>&1 && scrot -o "$p" 2>/dev/null
+    [[ -s "$p" ]] || { echo "0"; return; }
+    python3 - "$p" <<'PYB' 2>/dev/null || echo 0
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+best = 0
+for y in range(190, 260):
+    n = sum(1 for x in range(1000, 1120) if im.getpixel((x, y))[0] > 90)
+    best = max(best, n)
+print(best)
+PYB
+    rm -f "$p"
+  }
+
+  try_cfg() { # theme layout label
+    xfconf-query -c xfwm4 -p /general/theme -s "$1" 2>/dev/null
+    xfconf-query -c xfwm4 -p /general/button_layout -s "$2" 2>/dev/null
+    sleep 1.5
+    xfce4-terminal --title="BTN-$$" -x bash -c "sleep 6" >>"$LOGF" 2>&1 &
+    for _ in $(seq 1 20); do
+      wmctrl -l 2>/dev/null | grep -q "BTN-$$" && break
+      sleep 0.4
+    done
+    wmctrl -r "BTN-$$" -e "0,300,200,800,400" 2>/dev/null
+    sleep 1.5
+    echo "BTN-MATRIX theme=$1 layout=$2 brightpx=$(btn_bright)"
+    wmctrl -c "BTN-$$" 2>/dev/null
+    sleep 1
+  }
+
+  local themes
+  themes=$(ls /usr/share/themes 2>/dev/null | tr '\n' ' ')
+  echo "BTN-MATRIX available-themes: $themes"
+  for t in Default default Kokodi Daloa RAPort-Win11; do
+    [[ -d "/usr/share/themes/$t/xfwm4" ]] || continue
+    try_cfg "$t" 'O|HMC'
+  done
+  try_cfg "$saved_theme" 'HMC'
+  try_cfg "$saved_theme" 'O|SHMC'
+  try_cfg "$saved_theme" "$saved_layout"
+  close_all
+}
+
 frame_probe() { # sample the window decoration area to prove the xfwm4 theme renders
   sleep 0.5
   local p="$SHOTS/_probe.png"
@@ -176,6 +228,9 @@ done
 printf '#!/usr/bin/env bash\necho "hello from RAPort OS 2"\n' > "$DEMO/Projects/deploy.sh"
 mkdir -p "$DEMO/Media/Wallpapers" && cp -f "$BG"/*.png "$DEMO/Media/Wallpapers/" 2>/dev/null
 touch "$DEMO/Backups/workstation-2026-12-08.tar.zst"
+
+# ---------------------------------------------------------------- diagnostics
+decoration_matrix
 
 # ---------------------------------------------------------------- 1. desktop
 close_all
