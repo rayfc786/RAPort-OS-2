@@ -329,7 +329,9 @@ xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-light >>"$LOGF" 2>&1 || 
 # make the window manager and the panel follow the light shell too
 xfconf-query -c xfwm4 -p /general/theme -s RAPort-Win11 >>"$LOGF" 2>&1 || true
 ( xfwm4 --replace --daemon >>"$LOGF" 2>&1 & ) ; sleep 2
-xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s false >>"$LOGF" 2>&1 || true
+# light taskbar: solid light background instead of the dark Mica tone
+xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -t double -t double -t double -t double \
+  -s 0.953 -s 0.957 -s 0.973 -s 1.0 >>"$LOGF" 2>&1 || true
 xfce4-panel -r >>"$LOGF" 2>&1 || true
 sleep 1.5
 set_wallpaper "$BG/raport-bloom-dark.png"
@@ -341,7 +343,8 @@ xfconf-query -c xsettings -p /Net/ThemeName -s RAPort-Win11-Dark >>"$LOGF" 2>&1 
 xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-dark >>"$LOGF" 2>&1 || true
 xfconf-query -c xfwm4 -p /general/theme -s RAPort-Win11-Dark >>"$LOGF" 2>&1 || true
 ( xfwm4 --replace --daemon >>"$LOGF" 2>&1 & ) ; sleep 1.5
-xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s true >>"$LOGF" 2>&1 || true
+xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -t double -t double -t double -t double \
+  -s 0.070 -s 0.078 -s 0.110 -s 1.0 >>"$LOGF" 2>&1 || true
 xfce4-panel -r >>"$LOGF" 2>&1 || true
 sleep 1.5
 set_wallpaper "$BG/raport-bloom-light.png"

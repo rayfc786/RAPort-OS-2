@@ -127,7 +127,7 @@ docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 ## Verification status
 
 Latest `verify-report.md` (regenerated and committed by CI on every push):
-**30 passed · 0 failed · 3 warnings** — the warnings are optional packages that a
+**32 passed · 0 failed · 2 warnings** — the warnings are optional packages that a
 headless Fedora container does not need.
 
 The pipeline also self-checks the parts that are easy to break silently:
@@ -150,6 +150,9 @@ The pipeline also self-checks the parts that are easy to break silently:
 * **Caption buttons need XPM + full titlebar height.** xfwm4's loader resolves legacy
   `.xpm` first, so `tools/gen-assets.py` emits both formats — see
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+* **Light mode keeps the dark window frame.** xfwm4 paints the title text in a fixed
+  colour, so the light shell switches GTK, the taskbar and app chrome; a fully light
+  window frame needs per-theme title text colours (tracked as a follow-up).
 * **Container screenshots have a small app set.** The Start menu lists what the build
   container installs (20 feature packages, not the full workstation tier).
 
