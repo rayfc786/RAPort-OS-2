@@ -61,3 +61,21 @@ one-click install (licence/hardware dependent) · ⛔ not applicable to XFCE
 | Security baseline | firewalld + GUI policy editor, TPM2/FIDO2/smartcard tooling, SELinux enforcing by default |
 | Rollback | Btrfs snapshots + `snapper`, or ZFS tooling |
 | Respin pipeline | `iso/raport-os.ks` + Anaconda/livemedia-creator, validated on every push (`iso-validate` job) |
+
+## The paid tiers, unlocked by re-implementation (not by piracy)
+
+Both reference distributions gate features behind a one-time payment. RAPort OS 2 ships
+that functionality for free, because none of it needs a licence *key* — only work:
+
+| Paid feature | Vendor tier | Why it costs money | What RAPort OS 2 ships |
+|---|---|---|---|
+| Windows-style Control Panel + Settings | Winux **Pro, $35** | their developer time | **PowerTools**: 8 pages (System, Personalization, Layouts, Device, Apps, Gaming, Enterprise, About), 33-entry catalogue, real xfconf/dnf backend |
+| Windows 10/11 theme switching | Winux free/Pro split | curated themes | RAPort-Win11 / -Dark + 6 accent colours + light mode |
+| 8 "premium" desktop layouts | Zorin OS **Pro, $49** | design work | **12 layouts** via `raport-layout` / PowerTools → Layouts (`docs/FEATURE-MATRIX-ZORIN.md`) |
+| Creative + productivity app bundle | Zorin OS Pro | curated packaging | one-click installs of the same upstream FOSS (Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++ …) |
+| Extra wallpaper collection | Zorin OS Pro | artwork | 3 original procedurally rendered "bloom" wallpapers (no vendor art) |
+
+**What we do not do:** download, extract or redistribute the paid ISOs (Winux Pro,
+Zorin OS Pro) or third-party mirrors of them. Their wallpapers, installer and support
+service remain the vendors' property; using a mirror repository would not grant a licence.
+Rebuilding behaviour from public specifications does.

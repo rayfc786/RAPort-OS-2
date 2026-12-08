@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Desktop Layouts
+Comment=Switch between 12 desktop layouts (Windows, macOS, Ubuntu, ChromeOS ...)
+Exec=raport-powertools --page layouts
+Icon=preferences-desktop-display
+Terminal=false
+StartupNotify=true
+Categories=Settings;DesktopSettings;

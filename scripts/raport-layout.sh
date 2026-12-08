@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+# raport-layout - switch the whole RAPort desktop arrangement in one command.
+#
+#   raport-layout                 # list layouts, show the active one
+#   raport-layout macos           # apply a layout
+#   raport-layout --reset         # back to the shipped Windows 11 arrangement
+#
+# Layout presets are re-created from published desktop-arrangement specs (panel
+# edge, centred or full width, dock, window-button side, menu, icon size). No
+# third-party artwork or configuration files are copied: every preset is written
+# from scratch against XFCE's own xfconf keys.
+set -uo pipefail
+
+STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/raport-os"
+STATE_FILE="$STATE_DIR/layout"
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+
+say() { printf 'raport-layout: %s\n' "$*"; }
+
+p() { # p <panel> <key> <type> <value>
+  xfconf-query -c xfce4-panel -p "/panels/$1/$2" -n -t "$3" -s "$4" >/dev/null 2>&1 \
+    || xfconf-query -c xfce4-panel -p "/panels/$1/$2" -s "$4" >/dev/null 2>&1
+}
+
+plug() { # plug <plugin-nr> <key> <type> <value>
+  xfconf-query -c xfce4-panel -p "/plugins/$1/$2" -n -t "$3" -s "$4" >/dev/null 2>&1 \
+    || xfconf-query -c xfce4-panel -p "/plugins/$1/$2" -s "$4" >/dev/null 2>&1
+}
+
+buttons() { # buttons <xfwm4 layout string>  (window buttons / title side)
+  xfconf-query -c xfwm4 -p /general/button_layout -s "$1" >/dev/null 2>&1 || true
+}
+
+restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
+
+restart_wm() { ( xfwm4 --replace --daemon >/dev/null 2>&1 & ) ; }
+
+# panel_1 <position> <mode> <length%> <length-adjust> <size> <autohide>
+panel_1() {
+  p panel-1 position        string "$1"
+  p panel-1 mode            uint   "$2"
+  p panel-1 length          uint   "$3"
+  p panel-1 length-adjust   bool   "$4"
+  p panel-1 size            uint   "$5"
+  p panel-1 autohide-behavior uint "$6"
+}
+
+# dock <position> <mode> <length%> <size> <autohide>
+#   autohide 2 = always hidden (no dock), 0 = always visible, 1 = intelligently
+dock() {
+  p panel-2 position          string "$1"
+  p panel-2 mode              uint   "$2"
+  p panel-2 length            uint   "$3"
+  p panel-2 length-adjust     bool   false
+  p panel-2 size              uint   "$4"
+  p panel-2 autohide-behavior uint   "$5"
+  p panel-2 disable-struts    bool   false
+}
+
+icons() { # icons <panel-icon-size> <tasklist-labels>
+  plug 6 show-labels bool "$2"
+  p panel-1 icon-size uint "$1"
+}
+
+list_layouts() {
+  cat <<'EOF'
+  win11        Windows 11-like    bottom, centred icons          (Pro-equivalent)
+  win10        Windows-like       bottom, full width             (Core-equivalent)
+  winlist      Windows List-like  bottom, window titles          (Core-equivalent)
+  touch        Touch              bottom, extra-large targets    (Core-equivalent)
+  gnome        GNOME Shell-like   top bar, overview menu         (Core-equivalent)
+  macos        macOS-like         top bar + bottom dock, buttons left   (Pro)
+  winclassic   Windows Classic    bottom, labelled, compact      (Pro)
+  chromeos     ChromeOS-like      floating shelf, centred        (Pro)
+  ubuntu       Ubuntu-like        top bar + left dock            (Pro)
+  elementary   elementary OS-like top bar + centred dock         (Pro)
+  cinnamon     Cinnamon-like      dark full-width bottom panel   (Pro)
+  compact      Compact panel      small floating panel, autohide (Pro)
+EOF
+}
+
+apply_layout() {
+  local name="$1"
+  case "$name" in
+    win11)
+      panel_1 "p=12;x=960;y=0" 0 46 false 46 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 30 false
+      buttons "O|HMC"
+      plug 10 digital-layout uint 0
+      ;;
+    win10)
+      panel_1 "p=8;x=0;y=0" 0 100 true 44 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 28 false
+      buttons "O|HMC"
+      ;;
+    winlist)
+      panel_1 "p=8;x=0;y=0" 0 100 true 40 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 26 true
+      buttons "O|HMC"
+      ;;
+    touch)
+      panel_1 "p=8;x=0;y=0" 0 100 true 62 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 44 false
+      buttons "O|HMC"
+      ;;
+    gnome)
+      panel_1 "p=11;x=960;y=0" 0 100 true 36 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 26 false
+      buttons "O|HMC"
+      ;;
+    macos)
+      panel_1 "p=11;x=960;y=0" 0 100 true 30 0
+      dock "p=12;x=960;y=0" 0 42 58 0
+      icons 22 false
+      buttons "CMH|O"                      # traffic lights on the left
+      ;;
+    winclassic)
+      panel_1 "p=8;x=0;y=0" 0 100 true 34 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 22 true
+      buttons "O|HMC"
+      ;;
+    chromeos)
+      panel_1 "p=12;x=960;y=0" 0 56 false 48 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 34 false
+      buttons "O|HMC"
+      ;;
+    ubuntu)
+      panel_1 "p=11;x=960;y=0" 0 100 true 32 0
+      dock "p=5;x=0;y=540" 1 58 58 0       # vertical dock, left edge
+      icons 24 false
+      buttons "O|HMC"
+      ;;
+    elementary)
+      panel_1 "p=11;x=960;y=0" 0 100 true 32 0
+      dock "p=12;x=960;y=0" 0 38 56 0
+      icons 24 false
+      buttons "O|HMC"
+      ;;
+    cinnamon)
+      panel_1 "p=8;x=0;y=0" 0 100 true 42 0
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 30 false
+      buttons "O|HMC"
+      xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba \
+        -t double -t double -t double -t double \
+        -s 0.055 -s 0.059 -s 0.070 -s 0.96 >/dev/null 2>&1 || true
+      ;;
+    compact)
+      panel_1 "p=12;x=960;y=0" 0 32 false 30 1
+      dock "p=12;x=960;y=0" 0 40 48 2
+      icons 20 false
+      buttons "O|HMC"
+      ;;
+    *)
+      say "unknown layout: $name"
+      return 1
+      ;;
+  esac
+
+  # every layout except cinnamon returns to the standard Mica-dark taskbar
+  if [[ "$name" != "cinnamon" ]]; then
+    xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba \
+      -t double -t double -t double -t double \
+      -s 0.070 -s 0.078 -s 0.110 -s 1.0 >/dev/null 2>&1 || true
+  fi
+
+  restart_panel
+  sleep 1
+  restart_wm
+  sleep 1
+  printf '%s\n' "$name" > "$STATE_FILE" 2>/dev/null || true
+  say "layout '$name' applied"
+}
+
+case "${1:---list}" in
+  ""|--list|-l|list) list_layouts; printf '\nactive: %s\n' "$(cat "$STATE_FILE" 2>/dev/null || echo win11)" ;;
+  --reset) apply_layout win11 ;;
+  -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) apply_layout "$1" ;;
+esac

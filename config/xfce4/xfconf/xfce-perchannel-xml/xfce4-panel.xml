@@ -74,9 +74,21 @@
       <property name="show-seconds" type="bool" value="false"/>
       <property name="tooltip-format" type="string" value="%A %d %B %Y"/>
     </property>
+    <property name="plugin-11" type="string" value="launcher">
+      <property name="items" type="array">
+        <value type="string" value="raport-powertools.desktop"/>
+        <value type="string" value="raport-files.desktop"/>
+        <value type="string" value="raport-terminal.desktop"/>
+        <value type="string" value="raport-taskmanager.desktop"/>
+        <value type="string" value="raport-browser.desktop"/>
+        <value type="string" value="raport-layouts.desktop"/>
+      </property>
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
   </property>
   <property name="panels" type="array">
     <value type="int" value="1"/>
+    <value type="int" value="2"/>
     <property name="panel-1" type="empty">
       <property name="autohide-behavior" type="uint" value="0"/>
       <property name="background-alpha" type="uint" value="100"/>
@@ -109,6 +121,31 @@
         <value type="int" value="8"/>
         <value type="int" value="9"/>
         <value type="int" value="10"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="autohide-behavior" type="uint" value="2"/>
+      <property name="background-alpha" type="uint" value="92"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.075"/>
+        <value type="double" value="0.082"/>
+        <value type="double" value="0.120"/>
+        <value type="double" value="1.0"/>
+      </property>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="disable-struts" type="bool" value="true"/>
+      <property name="enter-opacity" type="uint" value="100"/>
+      <property name="leave-opacity" type="uint" value="100"/>
+      <property name="icon-size" type="uint" value="38"/>
+      <property name="length" type="uint" value="40"/>
+      <property name="length-adjust" type="bool" value="false"/>
+      <property name="mode" type="uint" value="0"/>
+      <property name="position" type="string" value="p=12;x=960;y=0"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="58"/>
+      <property name="size-adjust" type="bool" value="false"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="11"/>
       </property>
     </property>
   </property>

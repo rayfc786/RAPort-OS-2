@@ -53,6 +53,16 @@ place_win() {
   sleep 0.8
 }
 
+demo_window() { # demo_window  -> a titled terminal so panel/dock placement is visible
+  local FETCH
+  FETCH=$(command -v raport-fetch || echo "$ROOT/scripts/raport-fetch")
+  xfce4-terminal --geometry=86x20+300+260 --title="RAPort Terminal" \
+    -x bash -c "$FETCH; exec bash" >>"$LOGF" 2>&1 &
+  wait_win "RAPort Terminal"
+  place_win "RAPort Terminal" 300 260 980 520
+  sleep 1
+}
+
 powertools() {
   local bin
   bin=$(command -v raport-powertools || true)
@@ -349,6 +359,25 @@ xfce4-panel -r >>"$LOGF" 2>&1 || true
 sleep 1.5
 set_wallpaper "$BG/raport-bloom-light.png"
 
-# ---------------------------------------------------------------- 14. final
-shot 14-desktop-final 2
+# ---------------------------------------------------------------- 14. layouts page
+powertools "layouts"
+shot 14-powertools-layouts 2.5
+close_all
+
+# ------------------------------------------------- 15-17. layout presets in action
+for L in win10 macos ubuntu; do
+  close_all
+  raport-layout "$L" >>"$LOGF" 2>&1 || echo "LAYOUT-FAIL $L" >>"$LOGF"
+  sleep 2.5
+  case "$L" in
+    win10)   demo_window; shot 15-layout-win10 2 ;;
+    macos)   demo_window; shot 16-layout-macos 2 ;;
+    ubuntu)  demo_window; shot 17-layout-ubuntu 2 ;;
+  esac
+done
+raport-layout win11 >>"$LOGF" 2>&1 || true
+sleep 2
+
+# ---------------------------------------------------------------- 18. final
+shot 18-desktop-final 2
 echo "TOTAL-SHOTS $N"

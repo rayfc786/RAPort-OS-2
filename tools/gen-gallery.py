@@ -28,7 +28,11 @@ titles = {
     "11-window-snapping": "Win11 window snapping",
     "12-notification-center": "Notification centre",
     "13-light-mode": "Light shell mode",
-    "14-desktop-final": "Desktop (final)",
+    "14-powertools-layouts": "PowerTools · 12 desktop layouts",
+    "15-layout-win10": "Layout · Windows-like",
+    "16-layout-macos": "Layout · macOS (dock, buttons left)",
+    "17-layout-ubuntu": "Layout · Ubuntu (top bar + left dock)",
+    "18-desktop-final": "Desktop (final)",
 }
 rows = (len(files) + COLS - 1) // COLS
 W = COLS * TW + (COLS + 1) * PAD

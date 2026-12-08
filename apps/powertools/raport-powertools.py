@@ -44,6 +44,7 @@ if not MANIFEST.exists():
 PAGES = [
     ("home", "System", "preferences-system"),
     ("personalization", "Personalization", "preferences-desktop-theme"),
+    ("layouts", "Layouts", "preferences-desktop-display"),
     ("system", "Device & Performance", "computer"),
     ("apps", "Apps & Features", "applications-other"),
     ("gaming", "Gaming & Multimedia", "applications-games"),
@@ -207,6 +208,81 @@ def kv_row(key, value, mono=False):
     box.pack_start(k, False, False, 0)
     box.pack_start(v, True, True, 0)
     return box
+
+
+LAYOUTS = [
+    ("win11", "Windows 11", "Bottom, centred icons"),
+    ("win10", "Windows", "Bottom, full width"),
+    ("winlist", "Windows List", "Window titles on the bar"),
+    ("touch", "Touch", "Extra-large targets"),
+    ("gnome", "GNOME Shell", "Top bar, overview menu"),
+    ("macos", "macOS", "Top bar + dock, buttons left"),
+    ("winclassic", "Windows Classic", "Compact, labelled"),
+    ("chromeos", "ChromeOS", "Floating shelf"),
+    ("ubuntu", "Ubuntu", "Top bar + left dock"),
+    ("elementary", "elementary OS", "Top bar + centred dock"),
+    ("cinnamon", "Cinnamon", "Dark full-width panel"),
+    ("compact", "Compact panel", "Small floating panel"),
+]
+
+
+def layout_preview(key):
+    """Mini diagram of a layout: bar edge, dock edge, button side."""
+    da = Gtk.DrawingArea()
+    da.set_size_request(150, 84)
+
+    def draw(widget, cr):
+        w, h = widget.get_allocated_width(), widget.get_allocated_height()
+        cr.set_source_rgba(0.055, 0.059, 0.078, 1)
+        cr.rectangle(0, 0, w, h)
+        cr.fill()
+
+        def bar(x, y, bw, bh, accent=False):
+            cr.set_source_rgba(*(0.31, 0.49, 1.0, 0.95) if accent else (0.82, 0.84, 0.90, 0.75))
+            cr.rectangle(x, y, bw, bh)
+            cr.fill()
+
+        top = key in ("gnome", "macos", "ubuntu", "elementary")
+        centred = key in ("win11", "compact", "chromeos")
+        docked = key in ("macos", "ubuntu", "elementary")
+        left_buttons = key == "macos"
+
+        if top:
+            bar(0, 0, w, 9)
+        if key == "ubuntu":
+            bar(0, 9, 9, h - 9, True)           # left dock
+        elif key == "macos":
+            bar(w * 0.28, h - 15, w * 0.44, 12, True)   # bottom dock
+        elif key == "elementary":
+            bar(w * 0.3, h - 13, w * 0.4, 10, True)
+        elif docked:
+            bar(0, h - 10, w, 10)
+        elif key == "compact":
+            bar(w * 0.34, h - 12, w * 0.32, 8)
+        elif key == "chromeos":
+            bar(w * 0.22, h - 13, w * 0.56, 9)
+        elif not top:
+            bar(0, h - 11, w, 11)
+
+        # a window with caption buttons on the expected side
+        wx, wy = (14 if key == "ubuntu" else 20), (18 if top else 14)
+        ww, wh = w - wx - 18, h - wy - 30
+        if wh < 18:
+            wh = 18
+        cr.set_source_rgba(0.16, 0.17, 0.22, 1)
+        cr.rectangle(wx, wy, ww, wh)
+        cr.fill()
+        cr.set_source_rgba(0.10, 0.11, 0.15, 1)
+        cr.rectangle(wx, wy, ww, 10)
+        cr.fill()
+        for i in range(3):
+            bx = (wx + 5 + i * 7) if left_buttons else (wx + ww - 8 - i * 7)
+            cr.arc(bx, wy + 5, 2, 0, 6.2832)
+            cr.set_source_rgba(0.88, 0.89, 0.93, 0.9)
+            cr.fill()
+
+    da.connect("draw", draw)
+    return da
 
 
 def mode_preview(dark=True):
@@ -541,7 +617,50 @@ class PowerTools(Gtk.Window):
         box.pack_start(card(tb), False, False, 0)
         return box
 
+    # ---- layouts (Zorin-Appearance-class switcher) ----
+    def page_layouts(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.pack_start(title("Desktop layouts", "raport-h1"), False, False, 0)
+        box.pack_start(sub("Rearrange the whole desktop with one click: panel edge, dock, "
+                           "menu, icon size and window-button side. Nothing is reinstalled "
+                           "and your files are untouched."), False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.set_column_homogeneous(True)
+        for i, (key, label, hint) in enumerate(LAYOUTS):
+            btn = Gtk.Button()
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            v.set_border_width(10)
+            v.pack_start(layout_preview(key), False, False, 0)
+            lbl = Gtk.Label(label=label, xalign=0)
+            lbl.get_style_context().add_class("raport-value")
+            v.pack_start(lbl, False, False, 0)
+            v.pack_start(sub(hint), False, False, 0)
+            btn.add(v)
+            btn.connect("clicked", self.apply_layout, key)
+            grid.attach(btn, i % 4, i // 4, 1, 1)
+        box.pack_start(grid, False, False, 0)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        b = Gtk.Button(label="Reset to Windows 11 layout")
+        b.connect("clicked", self.apply_layout, "win11")
+        row.pack_start(b, False, False, 0)
+        row.pack_start(sub("Also from a terminal:  raport-layout <name>  ·  raport-layout --list"),
+                       False, False, 0)
+        box.pack_start(card(row), False, False, 0)
+        return box
+
+    def apply_layout(self, _btn, name):
+        def go():
+            out = run(["raport-layout", name], timeout=45)
+            print("LAYOUT-APPLY", name, out.replace("\n", " | "), file=sys.stderr, flush=True)
+            run(["notify-send", "-a", "RAPort PowerTools", "-i", "preferences-desktop-display",
+                 "Layout applied", f"{name} · panel, dock, menu and window buttons updated"], 8)
+            return False
+        GLib.idle_add(go)
+
     # ---- system ----
+
     def page_system(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.pack_start(title("Device & Performance", "raport-h1"), False, False, 0)

@@ -124,6 +124,22 @@ iso/        raport-os.ks (Fedora respin kickstart)
 docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 ```
 
+## Desktop layouts
+
+`raport-layout` rearranges the entire desktop in one command — the same idea as Zorin
+Appearance, rebuilt from published arrangement specs:
+
+```bash
+raport-layout                   # list the 12 presets + the active one
+raport-layout macos             # top bar + dock, window buttons moved left
+raport-layout ubuntu            # top bar + vertical left dock
+raport-layout --reset           # back to the shipped Windows 11 arrangement
+```
+
+Presets: `win11` `win10` `winlist` `touch` `gnome` `macos` `winclassic` `chromeos`
+`ubuntu` `elementary` `cinnamon` `compact` — all eight layouts that other distributions
+sell as a "Pro" upgrade are included, free, on Xfce 4.20.
+
 ## Verification status
 
 Latest `verify-report.md` (regenerated and committed by CI on every push):
@@ -139,6 +155,7 @@ The pipeline also self-checks the parts that are easy to break silently:
 | `WALLPAPER-PROBE` | background pixels match the shipped wallpaper (desktop painted) |
 | `SHOT-OK / SHOT-FAIL` | every surface was actually captured (job fails under 5 shots) |
 | `verify-profile.sh` | themes, xfconf profile, GTK CSS parses, PowerTools loads its catalogue |
+| `LAYOUT-APPLY` | which layout preset was applied inside the captured session |
 
 ## Known limitations (documented, not hidden)
 
