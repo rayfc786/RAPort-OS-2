@@ -1,9 +1,9 @@
 # RAPort OS 2 — verification report
 
-Generated: 2026-12-08 08:22 UTC · host: 23e57cbe9ee6 · user: root
+Generated: 2026-12-08 08:29 UTC · host: b81b25449da4 · user: root
 Base: Fedora Linux 45 (Container Image)
 
-**Summary: 30 passed · 0 failed · 3 warnings**
+**Summary: 31 passed · 0 failed · 2 warnings**
 
 | Component | Detail | Result |
 |---|---|---|
@@ -39,4 +39,4 @@ Base: Fedora Linux 45 (Container Image)
 | `title-1-active.png` | /__w/RAPort-OS-2/RAPort-OS-2/theme/RAPort-Win11/xfwm4/title-1-active.png | PASS |
 | `xfwm4` |  | PASS |
 | `powertools` | catalogue loads (19 features) | PASS |
-| `gtk-css` | could not parse (headless or missing gi) | WARN |
+| `gtk-css` | RAPort-Win11-Dark/gtk-3.0/gtk.css parses | PASS |
