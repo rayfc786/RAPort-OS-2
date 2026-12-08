@@ -20,13 +20,18 @@ CORE=(
   # theming + icons
   gtk3 gtk-murrine-engine adwaita-icon-theme hicolor-icon-theme
   # tooling used by the capture/verify pipeline
-  ImageMagick scrot xorg-x11-apps xdotool wmctrl procps-ng which findutils tar gzip git
+  ImageMagick scrot xdpyinfo xdotool wmctrl procps-ng which findutils tar gzip git
   python3 python3-gobject python3-pillow librsvg2
   # wine thumbnail/desktop helpers present in a stock XFCE spin
   xfce4-settings
 )
 echo "== installing ${#CORE[@]} core packages =="
-dnf -y install --setopt=install_weak_deps=True "${CORE[@]}"
+dnf -y install --skip-unavailable --setopt=install_weak_deps=True "${CORE[@]}" \
+  || { echo "== retrying package-by-package for the ones that failed =="
+       for p in "${CORE[@]}"; do
+         rpm -q "$p" >/dev/null 2>&1 || dnf -y install --skip-unavailable "$p" >/dev/null 2>&1 \
+           || echo "  skip: $p"
+       done; }
 
 OPT=(google-noto-sans-fonts google-noto-color-emoji-fonts elementary-xfce-icon-theme
      xfce4-datetime-plugin xfce4-systemload-plugin xfce4-netload-plugin

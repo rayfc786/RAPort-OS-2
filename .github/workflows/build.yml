@@ -141,7 +141,7 @@ jobs:
           git config --global user.name  "RAPort OS Builder"
           git config --global user.email "raport-os@users.noreply.github.com"
           cd "$WS" || exit 0
-          git -C "$WS" add -A screenshots docs verify-report.md
+          git -C "$WS" add -A screenshots docs verify-report.md 2>/dev/null || true
           if git -C "$WS" diff --cached --quiet; then
             echo "no changes to publish"
             exit 0
