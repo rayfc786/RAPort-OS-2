@@ -27,21 +27,45 @@ plug() { # plug <plugin-nr> <key> <type> <value>
     || xfconf-query -c xfce4-panel -p "/plugins/$1/$2" -s "$4" >/dev/null 2>&1
 }
 
-buttons() { # buttons <xfwm4 layout string>  (window buttons / title side)
-  # xfwm4 reads button_layout from the THEME file first: writing only the xfconf
-  # key is silently ignored, so patch the installed themerc as well.
-  local lay="$1" f
+# The xfwm4 painting our windows runs as the desktop user, and its theme search path
+# starts at that user's home. $HOME can differ when this script is driven from a
+# root-owned CI harness, so resolve the real home directory instead of trusting it.
+REAL_HOME="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)"
+[[ -n "${REAL_HOME:-}" ]] || REAL_HOME="$HOME"
+
+buttons() { # buttons <xfwm4 layout string>  -> which side the window buttons sit on
+  local lay="$1" name base src dst
   xfconf-query -c xfwm4 -p /general/button_layout -s "$lay" >/dev/null 2>&1 || true
-  for f in "${XDG_DATA_HOME:-$HOME/.local/share}/themes"/RAPort-Win11*/xfwm4/themerc \
-           "${HOME}/.themes"/RAPort-Win11*/xfwm4/themerc \
-           /usr/share/themes/RAPort-Win11*/xfwm4/themerc; do
-    [[ -f "$f" ]] || continue
-    if grep -q '^button_layout=' "$f"; then
-      sed -i "s|^button_layout=.*|button_layout=$lay|" "$f"
-    else
-      printf 'button_layout=%s\n' "$lay" >> "$f"
-    fi
+  name="$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)"
+  [[ -n "$name" ]] || name=RAPort-Win11
+
+  src=""
+  for base in "$REAL_HOME/.themes" "$REAL_HOME/.local/share/themes" /usr/share/themes; do
+    [[ -d "$base/$name/xfwm4" ]] && src="$base/$name"
   done
+  if [[ -z "$src" ]]; then
+    say "WARN theme '$name' not found; button layout left to xfconf only"
+    return 0
+  fi
+
+  if [[ "$src" != "$REAL_HOME"* ]]; then           # /usr/share is read-only -> per-user copy
+    dst="$REAL_HOME/.themes/$name"
+    [[ -d "$dst/xfwm4" ]] || { mkdir -p "$REAL_HOME/.themes" 2>/dev/null || true
+                               cp -a "$src" "$dst" 2>/dev/null || true; }
+    [[ -d "$dst/xfwm4" ]] && src="$dst"
+  fi
+
+  if [[ -f "$src/xfwm4/themerc" ]]; then
+    if grep -q '^button_layout=' "$src/xfwm4/themerc"; then
+      sed -i "s|^button_layout=.*|button_layout=$lay|" "$src/xfwm4/themerc" 2>/dev/null \
+        || say "WARN themerc not writable: $src/xfwm4/themerc"
+    else
+      printf 'button_layout=%s\n' "$lay" >> "$src/xfwm4/themerc" 2>/dev/null || true
+    fi
+    say "themerc $(grep -h '^button_layout=' "$src/xfwm4/themerc" 2>/dev/null | tail -1) @ $src"
+  else
+    say "WARN no themerc in $src"
+  fi
 }
 
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
