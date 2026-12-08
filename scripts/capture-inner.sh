@@ -11,7 +11,10 @@ log() { printf '[inner] %s\n' "$*" >>"$LOGF"; }
 
 N=0
 shot() { # shot <name> [settle-seconds]
-  local name="$1" wait="${2:-2.0}" out="$SHOTS/$name.png" ok=0
+  local name="$1"
+  local wait="${2:-2.0}"
+  local out="$SHOTS/$name.png"
+  local ok=0
   sleep "$wait"
   # 1. ImageMagick legacy import (v6 / some v7 builds)
   if [[ $ok == 0 ]] && command -v import >/dev/null 2>&1; then

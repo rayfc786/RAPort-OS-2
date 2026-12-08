@@ -69,7 +69,7 @@ fi
 {
   echo "# RAPort OS 2 — verification report"
   echo
-  echo "Generated: $(date -u +'%Y-%m-%d %H:%M UTC') · host: $(hostname) · user: $(id -un)"
+  echo "Generated: $(date -u +'%Y-%m-%d %H:%M UTC') · host: $(cat /proc/sys/kernel/hostname 2>/dev/null || echo raport-os) · user: $(id -un)"
   echo "Base: $(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release)"
   echo
   echo "**Summary: $pass passed · $fail failed · $warn warnings**"
