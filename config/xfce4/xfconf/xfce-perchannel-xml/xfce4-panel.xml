@@ -110,6 +110,7 @@
       </property>
       <property name="show-labels" type="bool" value="false"/>
     </property>
+  </property>
   <property name="panels" type="array">
     <value type="int" value="1"/>
     <value type="int" value="2"/>
