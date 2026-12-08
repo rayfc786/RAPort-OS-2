@@ -22,6 +22,7 @@ import json
 import os
 import platform
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -194,8 +195,6 @@ def kv_row(key, value, mono=False):
     v.get_style_context().add_class("raport-value")
     v.set_selectable(True)
     v.set_line_wrap(True)
-    if mono:
-        v.set_font_from_string = None
     box.pack_start(k, False, False, 0)
     box.pack_start(v, True, True, 0)
     return box
@@ -310,7 +309,7 @@ class PowerTools(Gtk.Window):
         n = Gtk.Label(label=who, xalign=0)
         n.get_style_context().add_class("raport-value")
         foot.pack_start(n, False, False, 0)
-        foot.pack_start(sub(GLIB.g_get_host_name() or "raport-os"), False, False, 0)
+        foot.pack_start(sub(socket.gethostname() or "raport-os"), False, False, 0)
         side.pack_end(foot, False, False, 0)
         return side
 
@@ -361,7 +360,7 @@ class PowerTools(Gtk.Window):
         grid = Gtk.Grid(column_spacing=14, row_spacing=14, column_homogeneous=True)
         total, avail = meminfo()
         cells = [
-            ("computer", "Device name", GLIB.g_get_host_name() or "raport-os"),
+            ("computer", "Device name", socket.gethostname() or "raport-os"),
             ("application-x-executable", "Processor", cpu_model()[:46]),
             ("drive-harddisk", "Memory", f"{total/1024:.1f} GiB "
                                          f"(available {avail/1024:.1f} GiB)"),

@@ -170,6 +170,56 @@ def rrect(size, radius, fill, outline=None, ow=1):
     return img
 
 
+def xfwm4_buttons():
+    """Win11-style caption buttons (minimise / maximise / close / menu)."""
+    S = 26
+    accent_close = hx("#e81123")
+
+    def glyph(kind, colour):
+        img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        w = 2
+        cx, cy, r = S // 2, S // 2, 5
+        if kind == "hide":                       # minimise: ─
+            d.line([(cx - r, cy + 1), (cx + r, cy + 1)], fill=colour, width=w)
+        elif kind == "maximize":                 # maximise: □
+            d.rectangle([cx - r, cy - r, cx + r, cy + r], outline=colour, width=w)
+        elif kind == "maximize-toggled":         # restore: two offset squares
+            d.rectangle([cx - r, cy - r + 1, cx + r - 2, cy + r - 1], outline=colour, width=w)
+            d.line([(cx - r + 2, cy - r + 1), (cx + r, cy - r + 1)], fill=colour, width=w)
+            d.line([(cx + r, cy - r + 1), (cx + r, cy + r - 1)], fill=colour, width=w)
+        elif kind == "close":                    # close: ✕
+            d.line([(cx - r, cy - r), (cx + r, cy + r)], fill=colour, width=w)
+            d.line([(cx - r, cy + r), (cx + r, cy - r)], fill=colour, width=w)
+        elif kind == "shade":
+            d.polygon([(cx - r, cy + 2), (cx + r, cy + 2), (cx, cy - 3)], fill=colour)
+        elif kind == "stick":
+            d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], outline=colour, width=w)
+        else:                                     # menu: ▤ app icon dot
+            d.rectangle([cx - r, cy - r, cx + r, cy + r], fill=colour)
+        return img
+
+    def with_hover(kind, hover_colour=None):
+        base = glyph(kind, (255, 255, 255, 235)) if kind != "menu" else glyph(kind, (255, 255, 255, 90))
+        img = base.copy()
+        if hover_colour:
+            bg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+            ImageDraw.Draw(bg).rounded_rectangle([0, 0, S - 1, S - 1], radius=6, fill=hover_colour)
+            bg.alpha_composite(base)
+            img = bg
+        return img
+
+    for kind in ("hide", "maximize", "maximize-toggled", "close", "menu", "shade", "stick"):
+        hover = accent_close if kind == "close" else (43, 43, 52, 255)
+        normal = with_hover(kind)
+        prelight = with_hover(kind, hover)
+        normal.save(os.path.join(XF, f"{kind}-active.png"))
+        normal.save(os.path.join(XF, f"{kind}-inactive.png"))
+        prelight.save(os.path.join(XF, f"{kind}-prelight.png"))
+        prelight.save(os.path.join(XF, f"{kind}-active-prelight.png"))
+        prelight.save(os.path.join(XF, f"{kind}-inactive-prelight.png"))
+    print("xfwm4 buttons ->", len([f for f in os.listdir(XF) if f.startswith(('hide', 'close', 'maximize'))]), "assets")
+
 def xfwm4_assets():
     active_top, active_bot = hx("#2c2c34"), hx("#24242b")
     inactive_top, inactive_bot = hx("#212127"), hx("#1e1e24")
@@ -187,9 +237,13 @@ def xfwm4_assets():
             img.save(os.path.join(XF, f"title-{n}-{state}.png"))
 
         # rounded top corners
-        tl = rrect((14, TB), 11, (255, 255, 255, 255), None)
+        tl = rrect((14, TB), 10, (255, 255, 255, 255), None)
         fill_tl = vgrad((14, TB), t, b).convert("RGBA")
-        fill_tl.putalpha(tl.split()[3])
+        # flatten onto the frame colour: no alpha, so the decoration renders the
+        # same with or without a compositor
+        frame = Image.new("RGBA", (14, TB), hx("#1a1a20") + (255,))
+        frame.paste(fill_tl, (0, 0), tl.split()[3])
+        fill_tl = frame
         ImageDraw.Draw(fill_tl).line([(0, 0), (13, 0)], fill=(255, 255, 255, 26))
         fill_tl.save(os.path.join(XF, f"top-left-{state}.png"))
         fill_tr = fill_tl.transpose(Image.FLIP_LEFT_RIGHT)
@@ -294,6 +348,7 @@ def main():
         center_bias=(0.5, 0.5), petals=7, length=0.54, width=0.175, warmth=1.05)
 
     xfwm4_assets()
+    xfwm4_buttons()
     logo()
     print("done")
 

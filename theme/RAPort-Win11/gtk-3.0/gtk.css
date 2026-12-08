@@ -3,8 +3,8 @@
 
 @define-color raport_accent        #2f6bff;
 @define-color raport_mica          #f3f3f6;
-@define-color raport_card          #fffffff2;
-@define-color raport_stroke        #00000022;
+@define-color raport_card          rgba(255,255,255,0.949);
+@define-color raport_stroke        rgba(0,0,0,0.133);
 @define-color raport_text          #16161a;
 @define-color theme_selected_bg_color @raport_accent;
 
@@ -16,7 +16,7 @@ headerbar, .titlebar {
 }
 button {
   background-image: none; background-color: #ffffff; border: 1px solid @raport_stroke;
-  border-radius: 7px; padding: 5px 12px; box-shadow: 0 1px 2px #0000000f;
+  border-radius: 7px; padding: 5px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.059);
 }
 button:hover { background-color: #f0f0f5; }
 button:checked, button:active { background-color: #e6e9f7; }
@@ -34,12 +34,12 @@ entry:focus, searchentry:focus { border-color: @raport_accent; }
 .sidebar, placessidebar, .navigation-sidebar { background-color: #ececf2; border-right: 1px solid @raport_stroke; }
 notebook > header tab:checked { background-color: #ffffff; box-shadow: inset 0 -2px @raport_accent; }
 menu, .menu, popover, .popover, popover.background {
-  background-color: #fbfbfdf7; border: 1px solid @raport_stroke; border-radius: 9px;
-  padding: 5px; box-shadow: 0 12px 28px #00000026;
+  background-color: rgba(251,251,253,0.969); border: 1px solid @raport_stroke; border-radius: 9px;
+  padding: 5px; box-shadow: 0 12px 28px rgba(0,0,0,0.149);
 }
 menuitem { padding: 6px 10px; border-radius: 6px; }
 menuitem:hover { background-color: alpha(@raport_accent,.16); }
-scrollbar slider { background-color: #00000033; border-radius: 8px; min-width: 7px; border: none; }
+scrollbar slider { background-color: rgba(0,0,0,0.200); border-radius: 8px; min-width: 7px; border: none; }
 
 .raport-card { background-color: @raport_card; border: 1px solid @raport_stroke; border-radius: 10px; padding: 4px; }
 .raport-hero { background-image: linear-gradient(135deg,#dfe7ff -20%,#fbfbff 60%); border: 1px solid @raport_stroke; border-radius: 12px; padding: 18px 20px; }

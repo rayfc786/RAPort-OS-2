@@ -14,14 +14,14 @@
     <property name="snap_to_window" type="string" value="true"/>
     <property name="snap_width" type="int" value="12"/>
     
-    <property name="use_compositing" type="bool" value="true"/>
+    <property name="use_compositing" type="bool" value="false"/>
     <property name="show_frame_shadow" type="bool" value="true"/>
     <property name="show_popup_shadow" type="bool" value="true"/>
     <property name="show_dock_shadow" type="bool" value="true"/>
-    <property name="frame_opacity" type="double" value="1"/>
-    <property name="popup_opacity" type="double" value="0.96"/>
-    <property name="move_opacity" type="double" value="0.94"/>
-    <property name="resize_opacity" type="double" value="0.94"/>
+    <property name="frame_opacity" type="uint" value="100"/>
+    <property name="popup_opacity" type="uint" value="96"/>
+    <property name="move_opacity" type="uint" value="94"/>
+    <property name="resize_opacity" type="uint" value="94"/>
     <property name="placement_mode" type="string" value="center"/>
     <property name="raise_on_focus" type="bool" value="true"/>
     <property name="raise_on_click" type="bool" value="true"/>

@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# RAPort OS 2 - headless screenshot pipeline.
-# Boots a real XFCE session on Xvfb with the RAPort profile applied and captures
-# every surface of the shell. Runs identically in GitHub Actions and locally.
+# RAPort OS 2 - headless screenshot pipeline (outer harness).
+#
+# Starts Xvfb, then boots a *real* XFCE session as an unprivileged desktop user
+# inside a private D-Bus session, lets capture-inner.sh drive + photograph the
+# shell, and finally collects the PNGs into the repository.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SHOTS="$ROOT/screenshots"
-mkdir -p "$SHOTS"
+OUT="$ROOT/screenshots"
+SHOTDIR="${RAPORT_SHOTS:-/tmp/raport-shots}"
+mkdir -p "$OUT" "$SHOTDIR"
 
 export DISPLAY=:99
-export XDG_RUNTIME_DIR=/tmp/raport-runtime
-mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 export LANG=C.UTF-8
 export NO_AT_BRIDGE=1
 export GDK_BACKEND=x11
-export XLIB_SKIP_ARGB_VISUALS=0
 
 echo "== starting Xvfb :99 (1920x1080x24) =="
 pkill -f "Xvfb :99" 2>/dev/null || true
 sleep 1
 Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp -ac +extension GLX +render -noreset \
-  >"$SHOTS/_xvfb.log" 2>&1 &
+  >"$OUT/_xvfb.log" 2>&1 &
 XVFB_PID=$!
 for i in $(seq 1 30); do
   if command -v xdpyinfo >/dev/null 2>&1; then
@@ -29,15 +29,35 @@ for i in $(seq 1 30); do
   fi
   sleep 0.5
 done
-echo "Xvfb pid=$XVFB_PID"
+echo "Xvfb pid=$XVFB_PID display=:99"
 
-echo "== launching dbus session + XFCE =="
-dbus-run-session -- bash "$ROOT/scripts/capture-inner.sh" 2>&1 | tee "$SHOTS/_session.log"
-rc=${PIPESTATUS[0]}
+# ---- unprivileged desktop user (a real desktop never runs as root) --------
+DESKTOP_USER="${RAPORT_USER:-raport}"
+RUNCMD=(nohup)
+if [[ "$(id -u)" == 0 ]]; then
+  id "$DESKTOP_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$DESKTOP_USER" 2>/dev/null || true
+  install -d -o "$DESKTOP_USER" -g "$DESKTOP_USER" -m 700 /tmp/raport-runtime 2>/dev/null || true
+  chmod 777 "$SHOTDIR" 2>/dev/null || true
+fi
 
+echo "== launching D-Bus session + XFCE as ${DESKTOP_USER} =="
+if id "$DESKTOP_USER" >/dev/null 2>&1 && [[ "$(id -u)" == 0 ]]; then
+  su - "$DESKTOP_USER" -c "DISPLAY=:99 \
+    XDG_RUNTIME_DIR=/tmp/raport-runtime \
+    RAPORT_SHOTS='$SHOTDIR' \
+    LANG=C.UTF-8 NO_AT_BRIDGE=1 \
+    PATH=/usr/local/bin:/usr/bin:/bin \
+    dbus-run-session -- bash '$ROOT/scripts/capture-inner.sh'" 2>&1 | tee "$OUT/_session.log"
+else
+  XDG_RUNTIME_DIR=/tmp/raport-runtime RAPORT_SHOTS="$SHOTDIR" \
+    dbus-run-session -- bash "$ROOT/scripts/capture-inner.sh" 2>&1 | tee "$OUT/_session.log"
+fi
+
+cp -f "$SHOTDIR"/*.png "$OUT"/ 2>/dev/null || true
 kill "$XVFB_PID" 2>/dev/null || true
-shots=$(find "$SHOTS" -maxdepth 1 -name '*.png' | wc -l)
-echo "== captured $shots screenshots (inner rc=$rc) =="
-find "$SHOTS" -maxdepth 1 -name '*.png' -printf '%f %s bytes\n' | sort
+shots=$(find "$OUT" -maxdepth 1 -name '*.png' | wc -l)
+echo "== captured $shots screenshots =="
+find "$OUT" -maxdepth 1 -name '*.png' -printf '%f %s bytes\n' | sort
+grep -E '^(SHOT-OK|SHOT-FAIL|TOTAL-SHOTS|FRAME-PROBE|WALLPAPER)' "$OUT/_session.log" 2>/dev/null | tail -25
 [[ "$shots" -ge 5 ]] || { echo "ERROR: too few screenshots"; exit 1; }
 exit 0

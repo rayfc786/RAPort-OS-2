@@ -4,6 +4,5 @@
   <property name="expire-timeout" type="int" value="6"/>
   <property name="do-slideout" type="bool" value="true"/>
   <property name="do-fadeout" type="bool" value="true"/>
-  <property name="theme" type="string" value=""/>
   <property name="initial-opacity" type="double" value="0.98"/>
 </channel>

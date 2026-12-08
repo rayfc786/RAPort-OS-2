@@ -12,7 +12,7 @@ up=$(uptime -p 2>/dev/null | sed 's/^up //')
 sh=$(basename "${SHELL:-bash}")
 
 cat <<ART
-${C}        ▄▄▄▄▄▄▄▄▄▄        ${D}${B}${USER}@$(hostname)${D}
+${C}        ▄▄▄▄▄▄▄▄▄▄        ${D}${B}${USER:-$(id -un)}@$(cat /proc/sys/kernel/hostname)${D}
 ${C}     ▄██████████████▄     ${D}${A}─────────────────────────${D}
 ${C}   ▄████▀▀      ▀▀████▄   ${D}${Y}OS${D}        ${os}
 ${C}  ████▀   ▄▄▄▄▄▄   ▀████  ${D}${Y}Kernel${D}    ${kern}

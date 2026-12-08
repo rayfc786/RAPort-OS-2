@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Runs INSIDE the dbus session: boots XFCE, then drives and photographs the shell.
+# Runs INSIDE the D-Bus session as the desktop user: boots XFCE, drives the shell
+# and photographs every surface of it.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SHOTS="$ROOT/screenshots"
+SHOTS="${RAPORT_SHOTS:-$ROOT/screenshots}"
 mkdir -p "$SHOTS"
 export DISPLAY=:99
-export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 LOGF="$SHOTS/_session.log"
-log() { printf '[inner] %s\n' "$*" >>"$LOGF"; }
+log() { printf '[inner] %s\n' "$*" | tee -a "$LOGF"; }
 
 N=0
 shot() { # shot <name> [settle-seconds]
@@ -16,66 +17,88 @@ shot() { # shot <name> [settle-seconds]
   local out="$SHOTS/$name.png"
   local ok=0
   sleep "$wait"
-  # 1. ImageMagick legacy import (v6 / some v7 builds)
-  if [[ $ok == 0 ]] && command -v import >/dev/null 2>&1; then
-    import -display :99 -window root "$out" >>"$LOGF" 2>&1 && ok=1
-  fi
-  # 2. scrot (always present in the CI image)
   if [[ $ok == 0 ]] && command -v scrot >/dev/null 2>&1; then
     scrot -o "$out" >>"$LOGF" 2>&1 && ok=1
   fi
-  # 3. xfce4-screenshooter (session-native)
+  if [[ $ok == 0 ]] && command -v import >/dev/null 2>&1; then
+    import -display :99 -window root "$out" >>"$LOGF" 2>&1 && ok=1
+  fi
   if [[ $ok == 0 ]] && command -v xfce4-screenshooter >/dev/null 2>&1; then
     xfce4-screenshooter -f -s "$out" >>"$LOGF" 2>&1 && ok=1
-  fi
-  # 4. xwd | magick
-  if [[ $ok == 0 ]] && command -v xwd >/dev/null 2>&1 && command -v magick >/dev/null 2>&1; then
-    xwd -root -silent -display :99 2>>"$LOGF" | magick xwd:- "$out" 2>>"$LOGF" && ok=1
   fi
   if [[ $ok == 1 && -s "$out" ]]; then N=$((N+1)); echo "SHOT-OK   $name"; else echo "SHOT-FAIL $name"; fi
 }
 
 close_all() {
   command -v wmctrl >/dev/null 2>&1 || { sleep 1; return; }
-  wmctrl -l 2>/dev/null | awk 'NR>0 && $2!="N/A" {print $1}' | while read -r id; do
+  wmctrl -l 2>/dev/null | awk 'NR>0 {print $1}' | while read -r id; do
     wmctrl -i -c "$id" 2>/dev/null
   done
   sleep 1.5
 }
 
-wait_win() { # wait for a window whose title matches
+wait_win() {
   local pat="$1"
   for _ in $(seq 1 40); do
     wmctrl -l 2>/dev/null | grep -qi -- "$pat" && return 0
     sleep 0.5
   done
+  log "window not found: $pat"
   return 1
 }
 
-place_win() { # place_win <title-regex> <x> <y> <w> <h>
+place_win() {
   wmctrl -r "$1" -e "0,$2,$3,$4,$5" 2>/dev/null
   wmctrl -a "$1" 2>/dev/null
   sleep 0.8
 }
 
-powertools() { # powertools <page>
+powertools() {
   local bin
   bin=$(command -v raport-powertools || true)
   if [[ -n "$bin" ]]; then "$bin" --page "$1" >>"$LOGF" 2>&1 &
   else python3 "$ROOT/apps/powertools/raport-powertools.py" --page "$1" >>"$LOGF" 2>&1 & fi
-  wait_win "PowerTools" || log "Powertools page $1 did not appear"
-  place_win "PowerTools" 400 130 1120 720
+  wait_win "PowerTools"
+  place_win "PowerTools" 400 120 1120 730
 }
 
-set_wallpaper() {
-  for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep 'last-image'); do
-    xfconf-query -c xfce4-desktop -p "$p" -s "$1" 2>/dev/null
+set_wallpaper() { # set_wallpaper <image>
+  local img="$1"
+  for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image'); do
+    xfconf-query -c xfce4-desktop -p "$p" -s "$img" 2>/dev/null
   done
-  xfdesktop --reload >/dev/null 2>&1 || true
+  # xfdesktop only creates its channel when it first runs: create the keys too
+  for mon in monitor0 monitor1 monitorVirtual-1 Virtual-1 screen0 default; do
+    local base="/backdrop/screen0/$mon/workspace0"
+    xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$img" 2>/dev/null \
+      || xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$img" 2>/dev/null
+    xfconf-query -c xfce4-desktop -p "$base/image-style" -s 5 2>/dev/null \
+      || xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5 2>/dev/null
+  done
+  pkill -x xfdesktop 2>/dev/null
+  sleep 0.5
+  xfdesktop >>"$LOGF" 2>&1 &
+  sleep 2.5
+  echo "WALLPAPER $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -c last-image) key(s) -> $img"
+}
+
+frame_probe() { # sample the window decoration area to prove the xfwm4 theme renders
+  sleep 0.5
+  local p="$SHOTS/_probe.png"
+  command -v scrot >/dev/null 2>&1 && scrot -o "$p" 2>/dev/null
+  [[ -s "$p" ]] || return 0
+  python3 - "$p" <<'PY' 2>/dev/null || true
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+cols = [im.getpixel((x, y)) for x, y in ((500,126),(500,132),(500,140),(500,148),(500,156),(700,126))]
+print("FRAME-PROBE", cols)
+PY
+  rm -f "$p"
 }
 
 # ---------------------------------------------------------------- boot session
-log "starting xfce4-session"
+log "starting xfce4-session (user=$(id -un) home=$HOME)"
 xfsettingsd >>"$LOGF" 2>&1 &
 xfce4-session >>"$LOGF" 2>&1 &
 for i in $(seq 1 80); do
@@ -88,15 +111,15 @@ sleep 6
 
 # ------------------------------------------------ boot diagnostics
 {
-  echo "--- xfce processes ---"; ps -eo comm,args | grep -Ei "xfce|xfwm|xfdesktop|dbus" | grep -v grep | head -20
-  echo "--- panel on EWMH ---"; xdotool search --class xfce4-panel 2>&1 | head -5
-  echo "--- windows ---"; wmctrl -l 2>&1 | head -10
-  echo "--- display ---"; xdpyinfo 2>/dev/null | grep -E "dimensions|depth of root" | head -3
+  echo "--- xfce components ---"
+  ps -eo comm,args | grep -E "^ *(xfwm4|xfce4-panel|xfdesktop|xfsettingsd|xfconfd|xfce4-session)" | head
+  echo "--- xfwm4 theme ---"; xfconf-query -c xfwm4 -p /general/theme
+  echo "--- xfwm4 version ---"; xfwm4 --version 2>&1 | head -2
+  echo "--- windows ---"; wmctrl -l 2>&1 | head -5
+  echo "--- display ---"; xdpyinfo 2>/dev/null | grep -E "dimensions" | head -2
   echo "--- screenshot backends ---"
-  for b in import scrot xfce4-screenshooter xwd magick; do
-    printf '%s=%s\n' "$b" "$(command -v $b || echo MISSING)"
-  done
-  echo "--- xfconf panel keys ---"; xfconf-query -c xfce4-panel -l 2>&1 | head -25
+  for b in scrot import xfce4-screenshooter magick; do printf '%s=%s\n' "$b" "$(command -v $b || echo MISSING)"; done
+  echo "--- panel geometry ---"; xdotool search --class xfce4-panel getwindowgeometry 2>/dev/null | head -5
 } >>"$LOGF" 2>&1
 
 BG=/usr/share/backgrounds/raport
@@ -104,10 +127,10 @@ BG=/usr/share/backgrounds/raport
 [[ -d "$BG" ]] || BG="$ROOT/assets/wallpapers"
 set_wallpaper "$BG/raport-bloom-dark.png"
 
-# a demo folder so Thunar photographs like Explorer with real content
+# demo folder so Thunar photographs like Explorer with real content
 DEMO="$HOME/RAPort-Workstation"
 mkdir -p "$DEMO"/{Documents,Projects,Media,Backups}
-printf 'RAPort OS 2 workstation\n======================\nProfile: Professional\n' > "$DEMO/README.txt"
+printf 'RAPort OS 2 workstation\n======================\nEdition: Professional Workstation\n' > "$DEMO/README.txt"
 for f in "Q4-Report.docx" "Client-Proposal.pdf" "Budget-2026.xlsx" "Onboarding.pptx"; do
   printf 'RAPort OS 2 demo document\n' > "$DEMO/Documents/$f"
 done
@@ -126,21 +149,19 @@ if command -v xfce4-popup-whiskermenu >/dev/null 2>&1; then
   shot 02-start-menu 1
   xdotool key Escape >/dev/null 2>&1
   sleep 1
-else
-  log "whiskermenu popup helper missing"
 fi
 
 # ---------------------------------------------------------------- 3-6 PowerTools
-powertools "home";            shot 03-powertools-home 1.5;           close_all
-powertools "personalization"; shot 04-powertools-personalization 1.5; close_all
-powertools "apps";            shot 05-powertools-apps 1.5;           close_all
-powertools "enterprise";      shot 06-powertools-enterprise 1.5;     close_all
+powertools "home";            shot 03-powertools-home 2;            close_all
+powertools "personalization"; shot 04-powertools-personalization 2; close_all
+powertools "apps";            shot 05-powertools-apps 2;            close_all
+powertools "enterprise";      shot 06-powertools-enterprise 2;      close_all
 
 # ---------------------------------------------------------------- 7. file manager
 if command -v thunar >/dev/null 2>&1; then
   thunar "$DEMO" >>"$LOGF" 2>&1 &
-  wait_win "RAPort-Workstation" || wait_win "Thunar"
-  place_win "RAPort-Workstation" 300 150 1240 700
+  wait_win "RAPort-Workstation"
+  place_win "RAPort-Workstation" 300 140 1240 700
   shot 07-thunar-files 2
   close_all
 fi
@@ -148,10 +169,11 @@ fi
 # ---------------------------------------------------------------- 8. terminal
 if command -v xfce4-terminal >/dev/null 2>&1; then
   FETCH=$(command -v raport-fetch || echo "$ROOT/scripts/raport-fetch")
-  xfce4-terminal --geometry=112x27+120+120 --title="RAPort Terminal" \
+  xfce4-terminal --geometry=112x27+150+130 --title="RAPort Terminal" \
     -x bash -c "$FETCH; exec bash" >>"$LOGF" 2>&1 &
   wait_win "RAPort Terminal"
   place_win "RAPort Terminal" 150 130 1100 640
+  frame_probe
   shot 08-terminal 2.5
   close_all
 fi
@@ -178,7 +200,7 @@ fi
 if command -v wmctrl >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
   thunar "$DEMO" >>"$LOGF" 2>&1 &
   wait_win "RAPort-Workstation"
-  xfce4-terminal --geometry=90x24+0+0 --title="RAPort Shell" -x bash -c "raport-fetch 2>/dev/null || true; exec bash" >>"$LOGF" 2>&1 &
+  xfce4-terminal --title="RAPort Shell" -x bash -c "raport-fetch 2>/dev/null || true; exec bash" >>"$LOGF" 2>&1 &
   wait_win "RAPort Shell"
   sleep 1
   WIN=$(xdotool search --name "RAPort-Workstation" | head -1)
@@ -192,15 +214,9 @@ fi
 
 # ---------------------------------------------------------------- 12. notification
 if command -v notify-send >/dev/null 2>&1; then
-  notify-send -i "$BG/../pixmaps/raport-os.png" -a "RAPort OS 2" \
-    -t 20000 "Shell profile applied" \
+  notify-send -i "preferences-desktop-theme" -a "RAPort OS 2" -t 20000 \
+    "Shell profile applied" \
     "19 workstation features catalogued · RAPort-Win11-Dark · taskbar ready" >>"$LOGF" 2>&1 || true
-  if command -v xfce4-notifyd >/dev/null 2>&1; then
-    xfce4-notifyd >>"$LOGF" 2>&1 &
-    sleep 1
-    notify-send -i "preferences-desktop-theme" -a "RAPort OS 2" -t 20000 \
-      "Shell profile applied" "19 workstation features catalogued · RAPort-Win11-Dark" >>"$LOGF" 2>&1 || true
-  fi
   shot 12-notification-center 2.5
 fi
 
@@ -208,17 +224,14 @@ fi
 xfconf-query -c xsettings -p /Net/ThemeName -s RAPort-Win11 >>"$LOGF" 2>&1 || true
 xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-light >>"$LOGF" 2>&1 || true
 set_wallpaper "$BG/raport-bloom-light.png"
-sleep 2
 powertools "personalization"
 shot 13-light-mode 2.5
 close_all
 
-# restore dark profile
 xfconf-query -c xsettings -p /Net/ThemeName -s RAPort-Win11-Dark >>"$LOGF" 2>&1 || true
 xfconf-query -c xsettings -p /Gtk/ColorScheme -s prefer-dark >>"$LOGF" 2>&1 || true
 set_wallpaper "$BG/raport-bloom-dark.png"
 
-# ---------------------------------------------------------------- 14. dock/panel close-up
+# ---------------------------------------------------------------- 14. final
 shot 14-desktop-final 2
-
 echo "TOTAL-SHOTS $N"
