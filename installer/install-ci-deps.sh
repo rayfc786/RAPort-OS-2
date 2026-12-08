@@ -20,7 +20,7 @@ CORE=(
   # theming + icons
   gtk3 gtk-murrine-engine adwaita-icon-theme hicolor-icon-theme
   # tooling used by the capture/verify pipeline
-  ImageMagick xdotool wmctrl procps-ng which findutils tar gzip git
+  ImageMagick scrot xorg-x11-apps xdotool wmctrl procps-ng which findutils tar gzip git
   python3 python3-gobject python3-pillow librsvg2
   # wine thumbnail/desktop helpers present in a stock XFCE spin
   xfce4-settings

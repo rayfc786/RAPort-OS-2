@@ -11,15 +11,25 @@ log() { printf '[inner] %s\n' "$*" >>"$LOGF"; }
 
 N=0
 shot() { # shot <name> [settle-seconds]
-  local name="$1" wait="${2:-2.0}" ok=0
+  local name="$1" wait="${2:-2.0}" out="$SHOTS/$name.png" ok=0
   sleep "$wait"
-  if command -v import >/dev/null 2>&1; then
-    import -display :99 -window root "$SHOTS/$name.png" >>"$LOGF" 2>&1 && ok=1
+  # 1. ImageMagick legacy import (v6 / some v7 builds)
+  if [[ $ok == 0 ]] && command -v import >/dev/null 2>&1; then
+    import -display :99 -window root "$out" >>"$LOGF" 2>&1 && ok=1
   fi
+  # 2. scrot (always present in the CI image)
+  if [[ $ok == 0 ]] && command -v scrot >/dev/null 2>&1; then
+    scrot -o "$out" >>"$LOGF" 2>&1 && ok=1
+  fi
+  # 3. xfce4-screenshooter (session-native)
   if [[ $ok == 0 ]] && command -v xfce4-screenshooter >/dev/null 2>&1; then
-    xfce4-screenshooter -f -s "$SHOTS/$name.png" >>"$LOGF" 2>&1 && ok=1
+    xfce4-screenshooter -f -s "$out" >>"$LOGF" 2>&1 && ok=1
   fi
-  if [[ $ok == 1 ]]; then N=$((N+1)); echo "SHOT-OK   $name"; else echo "SHOT-FAIL $name"; fi
+  # 4. xwd | magick
+  if [[ $ok == 0 ]] && command -v xwd >/dev/null 2>&1 && command -v magick >/dev/null 2>&1; then
+    xwd -root -silent -display :99 2>>"$LOGF" | magick xwd:- "$out" 2>>"$LOGF" && ok=1
+  fi
+  if [[ $ok == 1 && -s "$out" ]]; then N=$((N+1)); echo "SHOT-OK   $name"; else echo "SHOT-FAIL $name"; fi
 }
 
 close_all() {
@@ -72,6 +82,19 @@ for i in $(seq 1 80); do
   sleep 0.5
 done
 sleep 6
+
+# ------------------------------------------------ boot diagnostics
+{
+  echo "--- xfce processes ---"; ps -eo comm,args | grep -Ei "xfce|xfwm|xfdesktop|dbus" | grep -v grep | head -20
+  echo "--- panel on EWMH ---"; xdotool search --class xfce4-panel 2>&1 | head -5
+  echo "--- windows ---"; wmctrl -l 2>&1 | head -10
+  echo "--- display ---"; xdpyinfo 2>/dev/null | grep -E "dimensions|depth of root" | head -3
+  echo "--- screenshot backends ---"
+  for b in import scrot xfce4-screenshooter xwd magick; do
+    printf '%s=%s\n' "$b" "$(command -v $b || echo MISSING)"
+  done
+  echo "--- xfconf panel keys ---"; xfconf-query -c xfce4-panel -l 2>&1 | head -25
+} >>"$LOGF" 2>&1
 
 BG=/usr/share/backgrounds/raport
 [[ -d "$BG" ]] || BG="$HOME/.local/share/backgrounds/raport"

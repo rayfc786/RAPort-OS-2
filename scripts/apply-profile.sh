@@ -88,9 +88,7 @@ if command -v xrandr >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
 fi
 
 # --- 8. Thunar actions (Run with Wine / Open Terminal) --------------------
-if [[ -d "$HOME/.config/Thunar" || $SYS == 0 ]]; then
-  mkdir -p "$HOME/.config/Thunar"
-fi
+mkdir -p "$HOME/.config/Thunar"
 cat > "$HOME/.config/Thunar/uca.xml" <<'UCA'
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
