@@ -63,6 +63,9 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Check documentation consistency
+        run: python3 tools/check-docs.py
+
       - name: Install XFCE desktop stack + capture tooling
         if: ${{ !inputs.capture_only }}
         run: bash installer/install-ci-deps.sh

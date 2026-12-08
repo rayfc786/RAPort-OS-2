@@ -51,7 +51,8 @@ settings app, Wine, OneDrive, the gaming stack — and rebuilds all of it for a
   `Super+D` show desktop · `Super+Q` close · `Super+Tab` switcher.
 
 ### 2. RAPort PowerTools — the Win11 Settings app, for XFCE
-A 7-page GTK3 control centre that drives **real** subsystem calls
+An 8-page GTK3 control centre (System, Personalization, **Layouts**, Device, Apps,
+Gaming, Enterprise, About) that drives **real** subsystem calls
 (`xfconf-query`, `dnf`, `pkexec`, `wmctrl`):
 
 `System` · `Personalization` (shell mode, accent colours, wallpapers, taskbar
@@ -159,6 +160,7 @@ The pipeline also self-checks the parts that are easy to break silently:
 | `WALLPAPER-PROBE` | background pixels match the shipped wallpaper (desktop painted) |
 | `SHOT-OK / SHOT-FAIL` | every surface was actually captured (job fails under 5 shots) |
 | `verify-profile.sh` | themes, xfconf profile, GTK CSS parses, PowerTools loads its catalogue |
+| `tools/check-docs.py` | every number in README/reports matches the code (page count, catalogue size, screenshot count, layout list) |
 | `LAYOUT-APPLY` | which layout preset was applied inside the captured session |
 
 ## Known limitations (documented, not hidden)

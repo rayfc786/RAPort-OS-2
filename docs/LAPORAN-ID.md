@@ -26,7 +26,7 @@ Alur tiap push pada `main`:
 4. `scripts/verify-profile.sh` memeriksa setiap komponen → `verify-report.md`
    (**32 PASS / 0 FAIL / 2 WARN**; WARN = paket opsional yang tidak dibutuhkan di container).
 5. `scripts/capture-screenshots.sh` menyalakan Xvfb, login sebagai user `raport` di dalam
-   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **14 screenshot**
+   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **18 screenshot**
    1920×1080 → artefak `raport-os-2-shell-screenshots` + `raport-os-2-diagnostics`.
 6. `tools/gen-gallery.py` merakit `docs/gallery.png` (kontak sheet) dan `docs/hero.png`.
 
@@ -35,13 +35,13 @@ ter-render — bukan sekadar skrip selesai.
 
 ---
 
-## 2. Hasil visual (14 screenshot, dari CI sungguhan)
+## 2. Hasil visual (18 screenshot, dari CI sungguhan)
 
 | # | Berkas | Isi |
 |---|---|---|
 | 01 | `01-desktop.png` | Desktop + taskbar Win11 (Start kiri, app terpin, jam kanan) + wallpaper bloom orisinal |
 | 02 | `02-start-menu.png` | Start menu (Whisker Menu) bergaya Win11: kartu favorit, kategori, kotak cari |
-| 03–06 | `03…06-powertools-*.png` | **RAPort PowerTools** — 4 halaman: System, Personalization, Apps & Features, Enterprise & Security |
+| 03–06 | `03…06-powertools-*.png` | **RAPort PowerTools** — empat halaman: System, Personalization, Apps & Features, Enterprise & Security |
 | 07 | `07-thunar-files.png` | Thunar gaya Explorer (sidebar, daftar detail) |
 | 08 | `08-terminal.png` | Terminal dengan banner `raport-fetch` (OS, kernel, CPU, RAM, tema) |
 | 09 | `09-taskmanager.png` | Manajer tugas bergaya Task Manager |
@@ -55,7 +55,7 @@ ter-render — bukan sekadar skrip selesai.
 | 17 | `17-layout-ubuntu.png` | Layout Ubuntu: top bar + **dock vertikal kiri** |
 | 18 | `18-desktop-final.png` | Desktop akhir setelah semua scene |
 
-Kontak sheet: `docs/gallery.png` (13 gambar) · banner: `docs/hero.png`.
+Kontak sheet: `docs/gallery.png` (18 gambar) · banner: `docs/hero.png`.
 
 ---
 
@@ -69,7 +69,7 @@ Ringkasan `docs/FEATURE-MATRIX.md` (26 baris: **20 ✅ ported**, **4 🔵 instal
 | Taskbar tengah + aksen | `xfce4-panel` 46 px, RGBA transparan, indikator aksen | ✅ |
 | Titlebar & sudut membulat Win11 | **Tema xfwm4 orisinal** `RAPort-Win11` (dibuat `tools/gen-assets.py`) | ✅ |
 | Wallpaper "bloom" | **Artwork orisinal** dirender prosedural (bukan aset Microsoft) | ✅ |
-| PowerTools (klon Settings Win11) | **RAPort PowerTools**: 7 halaman GTK3 yang benar-benar menggerakkan xfconf/dnf | ✅ |
+| PowerTools (klon Settings Win11) | **RAPort PowerTools**: 8 halaman GTK3 yang benar-benar menggerakkan xfconf/dnf | ✅ |
 | Switch tema Win10/Win11, terang/gelap | PowerTools → Personalization (Dark/Light + 6 warna aksen + 3 wallpaper) | ✅ |
 | Mission Center / Task Manager | `xfce4-taskmanager` bertema + Mission Center opsional | ✅ |
 | Wine untuk `.exe`/`.msi` | `wine` + aksi Thunar "Run with Wine" + `winetricks` | ✅ |
@@ -82,7 +82,7 @@ Ringkasan `docs/FEATURE-MATRIX.md` (26 baris: **20 ✅ ported**, **4 🔵 instal
 | Play Store / Android, Snap | ⛔ tidak ada padanan XFCE/Fedora | ⛔ |
 
 PowerTools memakai backend nyata: `xfconf-query` untuk tampilan, `dnf`/`flatpak` untuk
-instalasi, `/sys` + `psutil`-less untuk data perangkat, dan katalog 19 fitur workstation
+instalasi, `/sys` + `psutil`-less untuk data perangkat, dan katalog 33 fitur workstation
 dengan penanda *Installed / Available*.
 
 ---
@@ -145,7 +145,7 @@ objek hak cipta — plus memakai aplikasi sumber-terbuka dari repo resminya masi
 `win11` (default), `win10`, `winlist`, `touch`, `gnome`, `macos`, `winclassic`,
 `chromeos`, `ubuntu`, `elementary`, `cinnamon`, `compact`.
 
-Terverifikasi di CI lewat 4 screenshot: halaman Layouts, layout Windows (panel penuh di
+Terverifikasi di CI lewat empat screenshot: halaman Layouts, layout Windows (panel penuh di
 bawah), macOS (top bar + dock tengah), Ubuntu (top bar + dock vertikal kiri). Satu catatan
 jujur: sisi tombol jendela (kiri untuk macOS) dikirim sebagai tema `…-LeftBtn`, tetapi
 xfwm4 di sesi headless tidak memuat ulang tema dekorasi saat runtime — berlaku setelah
@@ -172,7 +172,7 @@ git clone https://github.com/rayfc786/RAPort-OS-2 && cd RAPort-OS-2
 # lokal (Fedora, butuh root):
 sudo ./installer/install.sh                 # pasang shell RAPort ke sistem
 ./scripts/verify-profile.sh                 # laporan PASS/FAIL
-sudo ./scripts/capture-screenshots.sh       # 14 screenshot ke ./screenshots
+sudo ./scripts/capture-screenshots.sh       # 18 screenshot ke ./screenshots
 ```
 
 Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`

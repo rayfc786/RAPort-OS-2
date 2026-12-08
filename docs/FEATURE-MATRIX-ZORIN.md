@@ -9,7 +9,7 @@ Three kinds of "features" exist in a paid distribution, and they are not equal:
 
 | Kind | Example | What RAPort OS 2 does |
 |---|---|---|
-| **Arrangement / behaviour** (not copyrightable) | the 8 "premium" layouts: centred Windows 11 panel, macOS top bar + dock, Ubuntu top bar + left dock, ChromeOS shelf, Cinnamon panel … | **Re-implemented from published specs** — `scripts/raport-layout.sh`, 12 presets, free for everyone |
+| **Arrangement / behaviour** (a configuration, not protected expression) | the 8 "premium" layouts: centred Windows 11 panel, macOS top bar + dock, Ubuntu top bar + left dock, ChromeOS shelf, Cinnamon panel … | **Re-implemented from published specs** — `scripts/raport-layout.sh`, 12 presets, free for everyone |
 | **Free open-source applications** | Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++, Deskflow, Network Displays, KDE Connect | **Catalogued for one-click install** from Fedora/RPM Fusion/Flathub — these are FOSS, the paid edition only pre-installs them |
 | **Proprietary artwork + paid service** | Zorin's abstract Pro wallpapers, phone/installation support, the Pro ISO itself | **Not copied.** Our own bloom artwork is rendered procedurally; support is community-based; nobody needs a licence key |
 
@@ -22,7 +22,7 @@ them. RAPort OS 2 therefore ships independently authored assets only.
 
 ## Layout parity
 
-| # | Zorin OS 18.1 layout | Edition | RAPort OS 2 preset | How it is rebuilt |
+| # | Zorin OS 18.1 layout | Edition | RAPort preset name | How it is rebuilt |
 |---|---|---|---|---|
 | 1 | Windows-like | Core | `win10` | panel `p=8` full width, 44 px, whisker menu, buttons right |
 | 2 | Touch | Core | `touch` | same panel at 62 px with 44 px icons |
