@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-terminal" version="1.0">
+  <property name="font-name" type="string" value="DejaVu Sans Mono 11"/>
+  <property name="font-use-system" type="bool" value="false"/>
+  <property name="misc-menubar-default" type="bool" value="true"/>
+  <property name="misc-show-toolbar-default" type="bool" value="false"/>
+  <property name="misc-borders-default" type="bool" value="true"/>
+  <property name="misc-cursor-shape" type="string" value="TERMINAL_CURSOR_SHAPE_IBEAM"/>
+  <property name="misc-cursor-blinks" type="bool" value="true"/>
+  <property name="misc-scrollbar" type="string" value="TERMINAL_SCROLLBAR_NONE"/>
+  <property name="color-foreground" type="string" value="#eef1f7"/>
+  <property name="color-background" type="string" value="#14141a"/>
+  <property name="color-cursor" type="string" value="#4f7cff"/>
+  <property name="color-palette" type="string" value="#14141a;#e05f6a;#4ec99a;#e0c05f;#5b8cf0;#c07bef;#4fc8d9;#e6e8ef;#5a5d6b;#ff7a85;#63e3b0;#ffd479;#7aa7ff;#d99bff;#6fe0ee;#ffffff"/>
+</channel>

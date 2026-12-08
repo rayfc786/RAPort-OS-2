@@ -1,28 +1,35 @@
 #!/usr/bin/env bash
-# raport-fetch - neofetch-style system banner without external dependencies.
+# raport-fetch - clean system banner for the RAPort shell (no dependencies).
 set -uo pipefail
-B=$'\e[1m'; D=$'\e[0m'; C=$'\e[38;5;69m'; A=$'\e[38;5;45m'; Y=$'\e[38;5;214m'
+B=$'\e[1m'; D=$'\e[0m'; C=$'\e[38;5;69m'; A=$'\e[38;5;45m'; Y=$'\e[38;5;214m'; G=$'\e[38;5;245m'
 
 os=$(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release)
 kern=$(uname -r)
 de="XFCE $(xfce4-session --version 2>/dev/null | awk '/xfce4-session/{print $2}' | head -1)"
-cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+de=${de:-XFCE 4.20}
+cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo | cut -c1-48)
 mem=$(awk '/MemTotal/{printf "%.1f GiB", $2/1048576}' /proc/meminfo)
 up=$(uptime -p 2>/dev/null | sed 's/^up //')
-sh=$(basename "${SHELL:-bash}")
+sh=$(basename "${SHELL:-/bin/bash}")
+user=${USER:-$(id -un)}
+host=$(cat /proc/sys/kernel/hostname 2>/dev/null || echo raport-os)
+disk=$(df -h / 2>/dev/null | awk 'NR==2{print $3" / "$2" ("$5")"}')
 
-cat <<ART
-${C}        ▄▄▄▄▄▄▄▄▄▄        ${D}${B}${USER:-$(id -un)}@$(cat /proc/sys/kernel/hostname)${D}
-${C}     ▄██████████████▄     ${D}${A}─────────────────────────${D}
-${C}   ▄████▀▀      ▀▀████▄   ${D}${Y}OS${D}        ${os}
-${C}  ████▀   ▄▄▄▄▄▄   ▀████  ${D}${Y}Kernel${D}    ${kern}
-${C} ████    ████████    ████ ${D}${Y}Desktop${D}   ${de}
-${C} ████    ████████    ████ ${D}${Y}Shell${D}     ${sh}
-${C}  ████▄   ▀▀▀▀▀▀   ▄████  ${D}${Y}WM${D}        xfwm4 (RAPort-Win11)
-${C}   ▀████▄▄      ▄▄████▀   ${D}${Y}CPU${D}       ${cpu}
-${C}     ▀██████████████▀     ${D}${Y}Memory${D}    ${mem}
-${C}        ▀▀▀▀▀▀▀▀▀▀        ${D}${Y}Uptime${D}    ${up}
-${D}                           ${Y}Theme${D}     RAPort-Win11-Dark
-${A}  RAPort OS 2${D} · Professional Workstation
-${D}
-ART
+echo
+echo -e "${C}  ╭──────────────────────────────────────────────────────────╮${D}"
+echo -e "${C}  │${D} ${B}RAPort OS 2${D} ${G}· Professional Workstation${D}                     ${C}│${D}"
+echo -e "${C}  ╰──────────────────────────────────────────────────────────╯${D}"
+echo
+echo -e "   ${A}${user}@${host}${D}   ${G}Win11-class shell on Fedora XFCE${D}"
+echo -e "   ${G}────────────────────────────────────────────────────────${D}"
+printf '   %s%-11s%s %s\n' "$Y" "OS"       "$D" "$os"
+printf '   %s%-11s%s %s\n' "$Y" "Kernel"   "$D" "$kern"
+printf '   %s%-11s%s %s\n' "$Y" "Desktop"  "$D" "$de · xfwm4 (RAPort-Win11)"
+printf '   %s%-11s%s %s\n' "$Y" "Shell"    "$D" "$sh"
+printf '   %s%-11s%s %s\n' "$Y" "CPU"      "$D" "$cpu"
+printf '   %s%-11s%s %s\n' "$Y" "Memory"   "$D" "$mem · disk $disk"
+printf '   %s%-11s%s %s\n' "$Y" "Uptime"   "$D" "${up:-just booted}"
+printf '   %s%-11s%s %s\n' "$Y" "Theme"    "$D" "RAPort-Win11-Dark · accent #4F7CFF"
+echo
+echo -e "   ${G}Super${D} Start   ${G}Super+E${D} files   ${G}Super+I${D} PowerTools   ${G}Super+←/→${D} snap"
+echo

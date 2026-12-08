@@ -126,9 +126,32 @@ docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 
 ## Verification status
 
-The latest `verify-report.md` (committed by CI) lists every component with
-PASS/FAIL/WARN. The pipeline fails the job if fewer than 5 screenshots are produced,
-so a green badge means the shell really rendered.
+Latest `verify-report.md` (regenerated and committed by CI on every push):
+**30 passed · 0 failed · 3 warnings** — the warnings are optional packages that a
+headless Fedora container does not need.
+
+The pipeline also self-checks the parts that are easy to break silently:
+
+| Probe | What it proves |
+|---|---|
+| `BTN-MATRIX` | which xfwm4 theme/layout actually paints caption buttons |
+| `FRAME-PROBE` | the titlebar pixel colour matches `RAPort-Win11` (decorations loaded) |
+| `WALLPAPER-PROBE` | background pixels match the shipped wallpaper (desktop painted) |
+| `SHOT-OK / SHOT-FAIL` | every surface was actually captured (job fails under 5 shots) |
+| `verify-profile.sh` | themes, xfconf profile, GTK CSS parses, PowerTools loads its catalogue |
+
+## Known limitations (documented, not hidden)
+
+* **No backdrop blur / acrylic.** Xfwm4's compositor offers shadows and opacity only;
+  the shell therefore ships solid Mica-style chrome instead of Win11 acrylic. The CI
+  display is a 24-bit Xvfb, so compositing is disabled for deterministic captures.
+* **No animated wallpaper.** `xfdesktop` has no live-wallpaper API; a documented
+  `xwinwrap` + `mpv` recipe is provided instead of enabling it by default.
+* **Caption buttons need XPM + full titlebar height.** xfwm4's loader resolves legacy
+  `.xpm` first, so `tools/gen-assets.py` emits both formats — see
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+* **Container screenshots have a small app set.** The Start menu lists what the build
+  container installs (20 feature packages, not the full workstation tier).
 
 ## Legal
 

@@ -661,6 +661,8 @@ def main():
     win = PowerTools(page=page, allow_install=allow)
     win.connect("destroy", Gtk.main_quit)
     win.show_all()
+    # show_all() re-shows every stack child, so restore the requested page
+    GLib.idle_add(win.set_page, page)
     Gtk.main()
     return 0
 
