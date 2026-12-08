@@ -328,11 +328,21 @@ class PowerTools(Gtk.Window):
             self.stack.set_visible_child_name(row.page)
 
     def set_page(self, name):
+        """Switch page explicitly: relying on row-selected is not enough because
+        selecting an already-selected row emits nothing (and show_all() resets the
+        Gtk.Stack to its first child)."""
+        target = None
         for row in self.listbox.get_children():
             if getattr(row, "page", None) == name:
-                self.listbox.select_row(row)
-                return
-        self.stack.set_visible_child_name("home")
+                target = row
+                break
+        if target is not None:
+            if self.listbox.get_selected_row() is not target:
+                self.listbox.select_row(target)
+            self.stack.set_visible_child_name(name)
+        else:
+            self.stack.set_visible_child_name("home")
+        return False
 
     def on_search(self, entry):
         q = entry.get_text().strip().lower()
@@ -663,6 +673,13 @@ def main():
     win.show_all()
     # show_all() re-shows every stack child, so restore the requested page
     GLib.idle_add(win.set_page, page)
+
+    def _report():
+        print(f"POWERTOOLS-PAGE requested={page} visible={win.stack.get_visible_child_name()}",
+              file=sys.stderr, flush=True)
+        return False
+
+    GLib.idle_add(_report)
     Gtk.main()
     return 0
 
