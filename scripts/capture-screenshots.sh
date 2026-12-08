@@ -31,6 +31,14 @@ for i in $(seq 1 30); do
 done
 echo "Xvfb pid=$XVFB_PID display=:99"
 
+# ---- capture-only: xfdesktop keeps re-applying the distro default behind our
+# backdrop, so mask it and paint the root window ourselves (see set_wallpaper)
+if [[ "$(id -u)" == 0 && -x /usr/bin/xfdesktop ]]; then
+  mv -f /usr/bin/xfdesktop /usr/bin/xfdesktop.capture-disabled 2>/dev/null || true
+  echo "xfdesktop masked for deterministic backdrops"
+fi
+rm -f /etc/xdg/autostart/xfdesktop.desktop 2>/dev/null || true
+
 # ---- unprivileged desktop user (a real desktop never runs as root) --------
 DESKTOP_USER="${RAPORT_USER:-raport}"
 RUNCMD=(nohup)

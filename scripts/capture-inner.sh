@@ -126,6 +126,12 @@ PY
 }
 
 # ---------------------------------------------------------------- boot session
+# give the taskbar a working volume device (a headless container has no sound card)
+if command -v pulseaudio >/dev/null 2>&1; then
+  pulseaudio --start --exit-idle-time=-1 >>"$LOGF" 2>&1 || true
+  command -v pactl >/dev/null 2>&1 && pactl load-module module-null-sink sink_name=raport >>"$LOGF" 2>&1 || true
+fi
+
 log "starting xfce4-session (user=$(id -un) home=$HOME)"
 xfsettingsd >>"$LOGF" 2>&1 &
 xfce4-session >>"$LOGF" 2>&1 &
@@ -149,7 +155,9 @@ sleep 6
   for b in scrot import xfce4-screenshooter magick; do printf '%s=%s\n' "$b" "$(command -v $b || echo MISSING)"; done
   echo "--- button layout ---"; xfconf-query -c xfwm4 -p /general/button_layout
   echo "--- stock xfwm4 theme (naming reference) ---"; ls /usr/share/themes/DEFAULT/xfwm4/ 2>/dev/null | tr '\n' ' '; echo
-  echo "--- installed RAPort xfwm4 assets ---"; ls /usr/share/themes/RAPort-Win11/xfwm4/ 2>/dev/null | tr '\n' ' '; echo
+  echo "--- installed RAPort xfwm4 assets (count) ---"; ls /usr/share/themes/RAPort-Win11/xfwm4/ 2>/dev/null | wc -l
+  echo "--- installed themerc tail ---"; tail -14 /usr/share/themes/RAPort-Win11/xfwm4/themerc 2>/dev/null
+  echo "--- xfwm4 button settings ---"; xfconf-query -c xfwm4 -lv 2>/dev/null | grep -iE "button|title" | head
   echo "--- panel plugin ids ---"; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids 2>&1 | tr '\n' ' '; echo
 } >>"$LOGF" 2>&1
 

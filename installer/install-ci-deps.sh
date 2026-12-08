@@ -38,7 +38,7 @@ OPT=(google-noto-sans-fonts google-noto-color-emoji-fonts elementary-xfce-icon-t
      xfce4-datetime-plugin xfce4-systemload-plugin xfce4-netload-plugin
      xfce4-weather-plugin xfce4-notes-plugin xfce4-verve-plugin
      xfce4-genmon-plugin xfce4-cpugraph-plugin xfce4-battery-plugin
-     google-roboto-fonts)
+     google-roboto-fonts pulseaudio pulseaudio-utils)
 echo "== installing optional polish packages (non fatal) =="
 for p in "${OPT[@]}"; do
   dnf -y install --setopt=install_weak_deps=False "$p" >/dev/null 2>&1 || echo "  skip: $p"

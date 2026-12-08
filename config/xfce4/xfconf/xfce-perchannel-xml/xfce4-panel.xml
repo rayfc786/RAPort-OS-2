@@ -67,7 +67,7 @@
     <property name="plugin-10" type="string" value="clock">
       <property name="digital-format" type="string" value="%a %d %b  %H:%M"/>
       <property name="digital-time-format" type="string" value="%a %d %b  %H:%M"/>
-      <property name="mode" type="int" value="1"/>
+      <property name="mode" type="int" value="2"/>
       <property name="show-seconds" type="bool" value="false"/>
       <property name="tooltip-format" type="string" value="%A %d %B %Y"/>
     </property>
