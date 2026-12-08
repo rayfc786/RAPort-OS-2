@@ -1,6 +1,6 @@
 # RAPort OS 2 — verification report
 
-Generated: 2026-12-08 09:33 UTC · host: 97256cd9217e · user: root
+Generated: 2026-12-08 10:59 UTC · host: 85d4f5da8935 · user: root
 Base: Fedora Linux 45 (Container Image)
 
 **Summary: 32 passed · 0 failed · 2 warnings**
@@ -39,5 +39,5 @@ Base: Fedora Linux 45 (Container Image)
 | `themerc` | /__w/RAPort-OS-2/RAPort-OS-2/theme/RAPort-Win11/xfwm4/themerc | PASS |
 | `title-1-active.png` | /__w/RAPort-OS-2/RAPort-OS-2/theme/RAPort-Win11/xfwm4/title-1-active.png | PASS |
 | `xfwm4` |  | PASS |
-| `powertools` | catalogue loads (19 features) | PASS |
+| `powertools` | catalogue loads (33 features) | PASS |
 | `gtk-css` | RAPort-Win11-Dark/gtk-3.0/gtk.css parses | PASS |
