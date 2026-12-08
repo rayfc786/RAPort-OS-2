@@ -63,6 +63,22 @@ build_xfwm4_theme() { # $1 = theme dir that should get an xfwm4 subdir
 build_xfwm4_theme "$THEMES/RAPort-Win11"
 build_xfwm4_theme "$THEMES/RAPort-Win11-Dark"
 
+# macOS-style layouts want the window buttons on the left. xfwm4 takes
+# button_layout from the THEME file (the xfconf key is overridden), and the
+# installed theme directory is read-only for the desktop user, so ship the
+# variant as its own theme and let `raport-layout` switch names.
+for base in RAPort-Win11 RAPort-Win11-Dark; do
+  [[ -d "$THEMES/$base/xfwm4" ]] || continue
+  rm -rf "$THEMES/$base-LeftBtn"
+  cp -a "$THEMES/$base" "$THEMES/$base-LeftBtn"
+  if grep -q '^button_layout=' "$THEMES/$base-LeftBtn/xfwm4/themerc"; then
+    sed -i 's|^button_layout=.*|button_layout=CMH\|O|' "$THEMES/$base-LeftBtn/xfwm4/themerc"
+  else
+    printf 'button_layout=CMH|O\n' >> "$THEMES/$base-LeftBtn/xfwm4/themerc"
+  fi
+  log "  left-button theme: $base-LeftBtn"
+done
+
 # --- 2. wallpapers ---------------------------------------------------------
 log "installing wallpapers -> $BG"
 cp -f "$ROOT"/assets/wallpapers/*.png "$BG"/

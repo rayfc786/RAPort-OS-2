@@ -33,39 +33,39 @@ plug() { # plug <plugin-nr> <key> <type> <value>
 REAL_HOME="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)"
 [[ -n "${REAL_HOME:-}" ]] || REAL_HOME="$HOME"
 
-buttons() { # buttons <xfwm4 layout string>  -> which side the window buttons sit on
-  local lay="$1" name base src dst
+buttons() { # buttons <layout string>  -> window buttons left or right
+  # xfwm4 reads button_layout from the THEME file, and the installed theme is
+  # read-only for the desktop user, so we switch between two pre-built themes:
+  #   RAPort-Win11-Dark          (buttons right, O|HMC)
+  #   RAPort-Win11-Dark-LeftBtn  (buttons left,  CMH|O)
+  local lay="$1" cur base target other
   xfconf-query -c xfwm4 -p /general/button_layout -s "$lay" >/dev/null 2>&1 || true
-  name="$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)"
-  [[ -n "$name" ]] || name=RAPort-Win11
+  cur="$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)"
+  [[ -n "$cur" ]] || cur=RAPort-Win11-Dark
+  base="${cur%-LeftBtn}"
 
-  src=""
-  for base in "$REAL_HOME/.themes" "$REAL_HOME/.local/share/themes" /usr/share/themes; do
-    [[ -d "$base/$name/xfwm4" ]] && src="$base/$name"
-  done
-  if [[ -z "$src" ]]; then
-    say "WARN theme '$name' not found; button layout left to xfconf only"
-    return 0
+  find_theme() { # does <name> exist in any of the user's search paths?
+    local n="$1" b
+    for b in "$REAL_HOME/.themes" "$REAL_HOME/.local/share/themes" /usr/share/themes; do
+      [[ -d "$b/$n/xfwm4" ]] && { echo "$n"; return 0; }
+    done
+    return 1
+  }
+
+  case "$lay" in
+    O\|*) target="$base" ;;
+    *)     target="${base}-LeftBtn" ;;
+  esac
+  if ! find_theme "$target" >/dev/null; then
+    say "WARN theme $target missing; keeping $cur"
+    target="$cur"
   fi
 
-  if [[ "$src" != "$REAL_HOME"* ]]; then           # /usr/share is read-only -> per-user copy
-    dst="$REAL_HOME/.themes/$name"
-    [[ -d "$dst/xfwm4" ]] || { mkdir -p "$REAL_HOME/.themes" 2>/dev/null || true
-                               cp -a "$src" "$dst" 2>/dev/null || true; }
-    [[ -d "$dst/xfwm4" ]] && src="$dst"
+  if [[ "$target" != "$cur" ]]; then
+    xfconf-query -c xfwm4 -p /general/theme -s "$target" >/dev/null 2>&1 \
+      || say "WARN could not switch to $target"
   fi
-
-  if [[ -f "$src/xfwm4/themerc" ]]; then
-    if grep -q '^button_layout=' "$src/xfwm4/themerc"; then
-      sed -i "s|^button_layout=.*|button_layout=$lay|" "$src/xfwm4/themerc" 2>/dev/null \
-        || say "WARN themerc not writable: $src/xfwm4/themerc"
-    else
-      printf 'button_layout=%s\n' "$lay" >> "$src/xfwm4/themerc" 2>/dev/null || true
-    fi
-    say "themerc $(grep -h '^button_layout=' "$src/xfwm4/themerc" 2>/dev/null | tail -1) @ $src"
-  else
-    say "WARN no themerc in $src"
-  fi
+  say "window manager theme: $target (buttons $([[ "$target" == *LeftBtn ]] && echo left || echo right))"
 }
 
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
