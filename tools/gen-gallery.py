@@ -30,7 +30,7 @@ titles = {
     "13-light-mode": "Light shell mode",
     "14-powertools-layouts": "PowerTools · 12 desktop layouts",
     "15-layout-win10": "Layout · Windows-like",
-    "16-layout-macos": "Layout · macOS (dock, buttons left)",
+    "16-layout-macos": "Layout · macOS (top bar + dock)",
     "17-layout-ubuntu": "Layout · Ubuntu (top bar + left dock)",
     "18-desktop-final": "Desktop (final)",
 }
