@@ -16,7 +16,7 @@ kickstart oleh `tools/build-iso.py`.
 | CPU | dual-core 1,6 GHz | quad-core 2,0 GHz | quad-core 2,5 GHz |
 | Penyimpanan | **tanpa disk** (USB 8 GB) | 32 GB (atau live USB 16 GB) | 64 GB |
 | Cara boot | **seluruh sistem di RAM** (`rd.live.ram=1`) | hybrid: rootfs dari media, sesi di RAM | instal ke disk (btrfs + snapper) |
-| Ukuran ISO (perkiraan) | ~1,15 GB | ~2,1 GB | ~3,4 GB |
+| Ukuran ISO (**hasil build CI**) | **2,1 GB** | **3,2 GB** | **5,3 GB** |
 | Jumlah fitur katalog | **6** | **13** | **33** |
 | Layout & tema RAPort | ✅ | ✅ | ✅ |
 | PowerTools (8 halaman) | ✅ | ✅ | ✅ |
@@ -82,7 +82,35 @@ menambah paket fitur ke instalasi yang sudah ada (lihat `docs/FULL-INSTALL.md`).
 
 ---
 
-## 5. Membangun / merender ulang
+## 5. Unduh ISO yang sudah jadi
+
+Ketiga ISO **sudah dibangun** oleh GitHub Actions (run `49253482783`) dan tersedia sebagai
+artefak — tidak perlu membangun sendiri:
+
+1. Buka **Actions → RAPort OS · build · verify · screenshot → run terbaru** di
+   <https://github.com/rayfc786/RAPort-OS-2/actions>.
+2. Scroll ke bagian **Artifacts** di bawah ringkasan run.
+3. Unduh:
+   * `raport-os-iso-nano` → `RAPort-OS-nano-x86_64.iso` (**2,1 GB**) + `SHA256SUMS`
+   * `raport-os-iso-air` → `RAPort-OS-air-x86_64.iso` (**3,2 GB**) + `SHA256SUMS`
+   * `raport-os-iso-pro` → `RAPort-OS-pro-x86_64.iso` (**5,3 GB**) + `SHA256SUMS`
+   * `raport-os-iso-<edisi>-logs` → log anaconda + livemedia-creator + kickstart apa adanya
+4. Tulis ke USB (BIOS **dan** UEFI didukung; ISO bersifat hybrid, ada isolinux + EFI shim):
+
+   ```bash
+   sha256sum -c SHA256SUMS
+   sudo dd if=RAPort-OS-nano-x86_64.iso of=/dev/sdX bs=8M status=progress oflag=sync
+   # atau: Fedora Media Writer / Ventoy / balenaEtcher
+   ```
+
+5. Boot: di menu isolinux/grub pilih **RAPort OS Nano — live**; masuk otomatis sebagai
+   `raport` (tanpa sandi; `sudo` memakai sandi `raport`). Untuk RAM-boot penuh, edisi Nano
+   sudah membawa `rd.live.ram=1` — media boleh dicabut setelah sesi hidup.
+
+Artefak disimpan 30 hari per run; build ulang kapan saja dengan
+*Run workflow* → `build_iso = true` (atau commit dengan `[iso]` di pesan).
+
+## 6. Membangun / merender ulang
 
 ```bash
 python3 tools/build-iso.py --list                 # matriks edisi
@@ -100,11 +128,12 @@ konfigurasi `iso/ram/`. Build ISO sebenarnya (butuh host privileged/KVM) dijelas
 `docs/ISO-BUILD.md`; verifikasi otomatis di CI ada di `.github/workflows/build.yml`
 (langkah *Render edition kickstarts* dan *Extract reference material*).
 
-## 6. Batas jujur
+## 7. Batas jujur
 
 * ISO dibangun tanpa KVM (`--no-virt`), jadi yang diuji-coba adalah *pembangunan* ISO-nya;
-  boot-nya sendiri tidak difoto secara otomatis di CI.
-* Ukuran ISO di tabel adalah **perkiraan** dari daftar paket; ukuran sebenarnya muncul di
-  ringkasan setiap job `iso-build`.
+  boot-nya sendiri belum difoto otomatis di CI. Struktur media sudah diperiksa
+  (`LiveOS/squashfs.img`, `isolinux/isolinux.bin`, `images/efiboot.img`), tetapi
+  **uji boot di perangkat nyata masih tugas Anda**.
+* Ukuran di tabel berasal dari ISO yang benar-benar dibangun run `49253482783`, bukan taksiran.
 * Nano tidak bisa menjalankan aplikasi Windows atau suite kreatif — itu pilihan desain,
   bukan bug.

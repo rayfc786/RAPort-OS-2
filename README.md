@@ -24,11 +24,11 @@ The product is **RAPort OS**. It ships as three named editions rendered from a s
 matrix (`iso/versions.json`), each dimensioned for the laptop it runs on. Full table and
 rationale: **[docs/VERSIONS.md](docs/VERSIONS.md)**.
 
-| Edition | RAM | Boot mode | Features | ISO (est.) | For |
+| Edition | RAM | Boot mode | Features | ISO (built) | For |
 |---|---|---|---|---|---|
-| **RAPort OS Nano** | ≥ 2 GB (3 rec) | **whole system in RAM** (`rd.live.ram=1`) — MiniOS technique | 6 | ~1.15 GB | netbooks, 2 GB laptops, rescue USB |
-| **RAPort OS Air** | ≥ 4 GB (6 rec) | hybrid: rootfs from media, session in RAM | 13 | ~2.1 GB | daily 4–6 GB laptops, dual-boot |
-| **RAPort OS Pro** | ≥ 8 GB (16 rec) | disk install (btrfs + snapper) | 33 | ~3.4 GB | workstations, creative, enterprise |
+| **RAPort OS Nano** | ≥ 2 GB (3 rec) | **whole system in RAM** (`rd.live.ram=1`) — MiniOS technique | 6 | **2.1 GB** | netbooks, 2 GB laptops, rescue USB |
+| **RAPort OS Air** | ≥ 4 GB (6 rec) | hybrid: rootfs from media, session in RAM | 13 | **3.2 GB** | daily 4–6 GB laptops, dual-boot |
+| **RAPort OS Pro** | ≥ 8 GB (16 rec) | disk install (btrfs + snapper) | 33 | **5.3 GB** | workstations, creative, enterprise |
 
 Every edition keeps the **same RAPort OS UI** (Win11-inspired XFCE shell, 8 PowerTools
 pages, 12 layouts) — only the feature set and the boot strategy change:
@@ -41,6 +41,12 @@ pages, 12 layouts) — only the feature set and the boot strategy change:
   phone link, OneDrive, Timeshift, firewall.
 * **Pro** adds everything Winux Pro ($35) and Zorin Pro ($49) reserve for paying
   customers — creative suite, productivity, gaming stack, enterprise — for free.
+
+**The three ISOs are already built by CI** — open the latest run under
+[Actions](https://github.com/rayfc786/RAPort-OS-2/actions) and download
+`raport-os-iso-nano` / `-air` / `-pro` (2.1 / 3.2 / 5.3 GB, each with `SHA256SUMS`).
+They are hybrid BIOS+UEFI images: `dd` them to a USB stick or feed them to a VM. Details:
+**[docs/VERSIONS.md](docs/VERSIONS.md) §5**.
 
 Kickstarts are **generated**, never hand-edited:
 

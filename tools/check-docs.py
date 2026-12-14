@@ -209,8 +209,16 @@ def main() -> int:
     for e in editions:
         want(f"VERSIONS.md documents edition {e.get('id')}",
              e.get("name", "??") in vdoc, f"no row for {e.get('name')}")
-    want("VERSIONS.md warns that ISO size is an estimate",
-         "perkiraan" in vdoc.lower() or "estimate" in vdoc.lower(), "no honesty note on size")
+    want("VERSIONS.md says where the ISO sizes come from",
+         any(k in vdoc.lower() for k in ("hasil build", "build ci", "diukur", "measured")),
+         "no note on the origin of the ISO sizes")
+    missing_sizes = []
+    for e in editions:
+        gb = e.get("iso", {}).get("measured_mb", 0) / 1000
+        if not any(f"{gb:.1f}".replace(".", sep) in vdoc for sep in (",", ".")):
+            missing_sizes.append(f"{e.get('id')}={gb:.1f} GB")
+    want("VERSIONS.md quotes the measured ISO size of every edition", not missing_sizes,
+         f"missing in VERSIONS.md: {missing_sizes}")
     want("docs/RAM-BOOT.md exists", (ROOT / "docs/RAM-BOOT.md").exists(), "missing RAM explainer")
     want("docs/ISO-BUILD.md exists", (ROOT / "docs/ISO-BUILD.md").exists(), "missing ISO guide")
     want("RAM-BOOT.md explains the Fedora translation of copy2ram",

@@ -38,10 +38,12 @@
         "persistence": "opsional: changes.dat di USB (rd.live.overlay=LABEL=RAPORTCHANGES)"
       },
       "iso": {
-        "estimated_mb": 1150,
+        "estimated_mb": 2100,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 6144
+        "build_disk_mb": 6144,
+        "measured_mb": 2100,
+        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",
@@ -95,10 +97,12 @@
         "persistence": "instal ke disk (Anaconda) atau changes.dat"
       },
       "iso": {
-        "estimated_mb": 2100,
+        "estimated_mb": 3200,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 12288
+        "build_disk_mb": 12288,
+        "measured_mb": 3200,
+        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",
@@ -159,10 +163,12 @@
         "persistence": "instal ke disk (Anaconda, btrfs + snapper)"
       },
       "iso": {
-        "estimated_mb": 3400,
+        "estimated_mb": 5300,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 20480
+        "build_disk_mb": 20480,
+        "measured_mb": 5300,
+        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",
