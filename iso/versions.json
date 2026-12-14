@@ -41,7 +41,7 @@
         "estimated_mb": 1150,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 5120
+        "build_disk_mb": 6144
       },
       "features": [
         "shell",
@@ -98,7 +98,7 @@
         "estimated_mb": 2100,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 7168
+        "build_disk_mb": 12288
       },
       "features": [
         "shell",
@@ -162,7 +162,7 @@
         "estimated_mb": 3400,
         "compression": "zstd-19",
         "desktop": "xfce",
-        "build_disk_mb": 11264
+        "build_disk_mb": 20480
       },
       "features": [
         "shell",

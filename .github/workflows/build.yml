@@ -216,9 +216,14 @@ jobs:
           set -eux
           dnf -y install --setopt=install_weak_deps=False \
             git tar gzip xz which findutils procps-ng util-linux dnf-plugins-core curl
+          # anaconda runs on this container (--dirinstall), so the host needs the
+          # SELinux policy tooling and the GRUB/syslinux modules used to build the
+          # boot images, not just the lorax front-end.
           dnf -y install --setopt=install_weak_deps=False \
             lorax pykickstart anaconda-tui anaconda-install-env-deps \
-            xorriso squashfs-tools syslinux isomd5sum createrepo_c
+            xorriso squashfs-tools syslinux isomd5sum createrepo_c \
+            policycoreutils grub2-tools grub2-pc-modules grub2-efi-x64-modules \
+            shim-x64 mtools dosfstools e2fsprogs
           nproc; free -m | head -2; df -h / /var/tmp | tail -3
 
       - name: Checkout RAPort-OS-2
