@@ -1,6 +1,6 @@
 # RAPort OS — verification report
 
-Generated: 2026-12-14 07:22 UTC · host: 41e1909bf5bc · user: root
+Generated: 2026-12-14 07:28 UTC · host: ba57aa83873a · user: root
 Base: Fedora Linux 45 (Container Image)
 
 **Summary: 32 passed · 0 failed · 2 warnings**
