@@ -1,4 +1,4 @@
-# Zorin OS 18.1 → RAPort OS 2 · feature extraction & cross-check
+# Zorin OS 18.1 → RAPort OS · feature extraction & cross-check
 
 
 > Rincian per-fitur lengkap: **docs/FEATURE-CATALOG-ID.md** (bagian B).
@@ -9,7 +9,7 @@ Xfce 4.20 for Lite). Target: **Fedora + XFCE 4.20**.
 
 Three kinds of "features" exist in a paid distribution, and they are not equal:
 
-| Kind | Example | What RAPort OS 2 does |
+| Kind | Example | What RAPort OS does |
 |---|---|---|
 | **Arrangement / behaviour** (a configuration, not protected expression) | the 8 "premium" layouts: centred Windows 11 panel, macOS top bar + dock, Ubuntu top bar + left dock, ChromeOS shelf, Cinnamon panel … | **Re-implemented from published specs** — `scripts/raport-layout.sh`, 12 presets, free for everyone |
 | **Free open-source applications** | Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++, Deskflow, Network Displays, KDE Connect | **Catalogued for one-click install** from Fedora/RPM Fusion/Flathub — these are FOSS, the paid edition only pre-installs them |
@@ -20,7 +20,7 @@ functionality** — every premium layout is a set of panel/dock/menu parameters,
 "Pro app" is free software from the same repositories. It is **no** for redistribution:
 the paid ISO, its wallpapers and its installer are copyrighted, and third-party mirrors of
 the Pro image (e.g. `hclcdev12/Zorin-OS-Pro`) are not a licence to use or redistribute
-them. RAPort OS 2 therefore ships independently authored assets only.
+them. RAPort OS therefore ships independently authored assets only.
 
 ## Layout parity
 
@@ -43,7 +43,7 @@ All eight Pro layouts are present → **8/8**.
 
 ## Feature parity
 
-| # | Zorin feature | Engine in Zorin | RAPort OS 2 implementation | Status |
+| # | Zorin feature | Engine in Zorin | RAPort OS implementation | Status |
 |---|---|---|---|---|
 | 1 | Zorin Appearance (layout/theme/font/panel tool) | GTK app + gsettings | **PowerTools → Layouts / Personalization** (GTK3, real xfconf backend) + `raport-layout` CLI | ✅ |
 | 2 | Zorin Connect (phone link) | GSConnect fork | KDE Connect from Fedora repos (`kdeconnectd`), catalogued | 🔵 |
@@ -55,7 +55,7 @@ All eight Pro layouts are present → **8/8**.
 | 8 | Jelly animations / desktop cube | GNOME extensions | not portable to a non-compositing WM | ⛔ |
 | 9 | PPAs / Ubuntu base | apt | dnf + RPM Fusion + Flatpak equivalent | 🟡 |
 | 10 | Software store | GNOME Software + Snap | dnfdragora/Flatpak + PowerTools catalogue | 🟡 |
-| 11 | Discreet "Lite" edition on Xfce 4.20 | Zorin Lite | **RAPort OS 2 *is* the Xfce build** — every layout works on 4.20 | ✅ |
+| 11 | Discreet "Lite" edition on Xfce 4.20 | Zorin Lite | **RAPort OS *is* the Xfce build** — every layout works on 4.20 | ✅ |
 | 12 | Pro wallpapers | handpicked art | 3 original bloom wallpapers rendered by `tools/gen-assets.py` | 🟡 |
 | 13 | Pro installation support | paid email support | documented troubleshooting + CI verification report | ⛔ |
 | 14 | Upgrade between editions | Upgrade Zorin app | not applicable (single free edition, no tiers) | ⛔ |

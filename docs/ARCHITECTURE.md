@@ -1,8 +1,8 @@
-# RAPort OS 2 — architecture
+# RAPort OS — architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                        RAPort OS 2 (Fedora XFCE)                         │
+│                        RAPort OS (Fedora XFCE)                         │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Shell layer      Xfce4-panel taskbar · whisker Start · xfwm4 decorations │
 │                  RAPort-Win11 / -Dark GTK3 themes · bloom wallpapers      │

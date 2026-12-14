@@ -231,11 +231,11 @@ set_wallpaper "$BG/raport-bloom-light.png"
 # demo folder so Thunar photographs like Explorer with real content
 DEMO="$HOME/RAPort-Workstation"
 mkdir -p "$DEMO"/{Documents,Projects,Media,Backups}
-printf 'RAPort OS 2 workstation\n======================\nEdition: Professional Workstation\n' > "$DEMO/README.txt"
+printf 'RAPort OS workstation\n======================\nEdition: Professional Workstation\n' > "$DEMO/README.txt"
 for f in "Q4-Report.docx" "Client-Proposal.pdf" "Budget-2026.xlsx" "Onboarding.pptx"; do
-  printf 'RAPort OS 2 demo document\n' > "$DEMO/Documents/$f"
+  printf 'RAPort OS demo document\n' > "$DEMO/Documents/$f"
 done
-printf '#!/usr/bin/env bash\necho "hello from RAPort OS 2"\n' > "$DEMO/Projects/deploy.sh"
+printf '#!/usr/bin/env bash\necho "hello from RAPort OS"\n' > "$DEMO/Projects/deploy.sh"
 mkdir -p "$DEMO/Media/Wallpapers" && cp -f "$BG"/*.png "$DEMO/Media/Wallpapers/" 2>/dev/null
 touch "$DEMO/Backups/workstation-2026-12-08.tar.zst"
 
@@ -327,7 +327,7 @@ fi
 
 # ---------------------------------------------------------------- 12. notification
 if command -v notify-send >/dev/null 2>&1; then
-  notify-send -i "preferences-desktop-theme" -a "RAPort OS 2" -t 20000 \
+  notify-send -i "preferences-desktop-theme" -a "RAPort OS" -t 20000 \
     "Shell profile applied" \
     "19 workstation features catalogued · RAPort-Win11-Dark · taskbar ready" >>"$LOGF" 2>&1 || true
   shot 12-notification-center 2.5

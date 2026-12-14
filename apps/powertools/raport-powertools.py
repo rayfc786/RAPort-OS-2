@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RAPort PowerTools - the RAPort OS 2 control center.
+RAPort PowerTools - the RAPort OS control center.
 
 A native GTK3 settings surface for Fedora XFCE that mirrors the Windows 11
 Settings experience shipped by Winux ("PowerTools"), but drives real XFCE /
@@ -408,7 +408,7 @@ class PowerTools(Gtk.Window):
         t = Gtk.Label(label="PowerTools", xalign=0)
         t.get_style_context().add_class("raport-h2")
         brand.pack_start(t, False, False, 0)
-        brand.pack_start(sub("RAPort OS 2 · Settings"), False, False, 0)
+        brand.pack_start(sub("RAPort OS · Settings"), False, False, 0)
         bar.pack_start(brand, False, False, 0)
 
         search = Gtk.SearchEntry()
@@ -500,7 +500,7 @@ class PowerTools(Gtk.Window):
         d = distro()
         hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         hero.get_style_context().add_class("raport-hero")
-        h1 = Gtk.Label(label="RAPort OS 2", xalign=0)
+        h1 = Gtk.Label(label="RAPort OS", xalign=0)
         h1.get_style_context().add_class("raport-h1")
         hero.pack_start(h1, False, False, 0)
         hero.pack_start(sub("Professional workstation edition · Windows 11-class shell "
@@ -786,10 +786,10 @@ class PowerTools(Gtk.Window):
     # ---- about ----
     def page_about(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        box.pack_start(title("About RAPort OS 2", "raport-h1"), False, False, 0)
+        box.pack_start(title("About RAPort OS", "raport-h1"), False, False, 0)
         hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         hero.get_style_context().add_class("raport-hero")
-        hero.pack_start(sub("RAPort OS 2 is a Fedora XFCE respin that ships a "
+        hero.pack_start(sub("RAPort OS is a Fedora XFCE respin that ships a "
                             "Windows 11-class shell — taskbar, Start, themed window "
                             "decorations, PowerTools — plus a professional workstation "
                             "feature set, all built from source in GitHub Actions."),
@@ -806,7 +806,7 @@ class PowerTools(Gtk.Window):
                      ("Build", read(SHARE / "build-info.txt") or "local checkout")):
             g.pack_start(kv_row(k, v), False, False, 0)
         box.pack_start(card(g), False, False, 0)
-        box.pack_start(sub("RAPort OS 2 is not affiliated with Microsoft or Canonical. "
+        box.pack_start(sub("RAPort OS is not affiliated with Microsoft or Canonical. "
                            "Windows is a trademark of Microsoft Corporation."),
                        False, False, 0)
         return box

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the XFCE desktop stack + tooling needed to build, verify and
-# screenshot RAPort OS 2 inside a Fedora container (GitHub Actions).
+# screenshot RAPort OS inside a Fedora container (GitHub Actions).
 set -euo pipefail
 echo "== Fedora: $(cat /etc/fedora-release) =="
 dnf -y makecache >/dev/null

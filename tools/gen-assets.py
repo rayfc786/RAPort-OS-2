@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RAPort OS 2 - asset generator.
+RAPort OS - asset generator.
 
 Produces, with zero third-party downloads:
   * assets/wallpapers/*.png         original "bloom" style wallpapers (16:9)
@@ -310,7 +310,7 @@ def xfwm4_assets():
         bl.save(os.path.join(XF, f"bottom-left-{state}.png"))
         bl.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(XF, f"bottom-right-{state}.png"))
 
-    themerc = """# RAPort OS 2 - Win11-like window decorations for xfwm4
+    themerc = """# RAPort OS - Win11-like window decorations for xfwm4
 active_text_color=#ffffff
 active_text_shadow_color=#000000
 active_text_shadow_delta_x=0

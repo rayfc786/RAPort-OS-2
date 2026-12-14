@@ -1,6 +1,6 @@
-# RAPort OS 2 — aktivasi lengkap dengan satu klik
+# RAPort OS — aktivasi lengkap dengan satu klik
 
-> **Satu perintah, semua fitur.** Skrip ini mengaktifkan seluruh paket fitur RAPort OS 2
+> **Satu perintah, semua fitur.** Skrip ini mengaktifkan seluruh paket fitur RAPort OS
 > — shell Windows 11, 12 layout desktop, katalog 33 fitur, dukungan aplikasi Windows,
 > suite kreatif & produktivitas, phone link, codec media, tumpukan gaming, backup,
 > sampai remote access — dengan dukungan Fedora, RPM Fusion, dan Flathub.
@@ -21,7 +21,7 @@ Tanpa argumen lain, skrip akan menampilkan ringkasan rencana lalu meminta konfir
 Permintaan aslinya: "ambil semua fitur Winux dan Zorin OS termasuk versi Pro, dari hasil
 ekstrak ISO". Yang bisa dipertanggungjawabkan dan yang tidak:
 
-| Objek | Status | Perlakuan di RAPort OS 2 |
+| Objek | Status | Perlakuan di RAPort OS |
 |---|---|---|
 | **Perilaku/konfigurasi** (posisi panel, dock, menu, ukuran ikon, sisi tombol, skema warna) | bukan objek hak cipta — konfigurasi fungsional | **direkonstruksi** dari dokumentasi publik → `raport-layout` (12 preset) |
 | **Aplikasi yang dibundel versi Pro** (Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++, Deskflow, Network Displays, KDE Connect) | perangkat lunak bebas (GPL/LGPL/MIT) | **dipasang dari repo resmi** Fedora/RPM Fusion/Flathub |

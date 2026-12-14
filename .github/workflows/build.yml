@@ -1,6 +1,6 @@
-name: RAPort OS 2 · build · verify · screenshot
+name: RAPort OS · build · verify · screenshot
 
-# Builds the whole RAPort OS 2 shell inside a real Fedora container, boots an
+# Builds the whole RAPort OS shell inside a real Fedora container, boots an
 # actual XFCE session on Xvfb, photographs every surface of the desktop, and
 # publishes the screenshots + verification report back into this repository.
 
@@ -66,6 +66,20 @@ jobs:
       - name: Check documentation consistency
         run: python3 tools/check-docs.py
 
+      - name: Render edition kickstarts (Nano · Air · Pro)
+        run: |
+          python3 tools/build-iso.py --list
+          python3 tools/build-iso.py --validate
+          python3 tools/build-iso.py --render-all --outdir iso/generated
+          for f in iso/generated/*.ks; do
+            echo "--- $f"; grep -E '^(lang|services|%packages)' "$f" | head -3
+          done
+
+      - name: Extract reference material (MiniOS · Winux · Zorin)
+        run: |
+          python3 tools/extract-reference.py --all || python3 tools/extract-reference.py --offline --all
+          cat reference/REPORT.md
+
       - name: Dry-run the one-click installer
         run: |
           chmod +x installer/raport-full.sh
@@ -94,7 +108,7 @@ jobs:
           done
           echo "gtk: $(pkg-config --modversion gtk+-3.0 2>/dev/null || echo n/a)"
 
-      - name: Apply the RAPort OS 2 shell profile
+      - name: Apply the RAPort OS shell profile
         run: bash scripts/apply-profile.sh --ci
 
       - name: Verify profile (themes · xfconf · PowerTools · GTK CSS)
@@ -109,7 +123,7 @@ jobs:
       - name: Show captured artefacts
         if: always()
         run: |
-          echo "### RAPort OS 2 capture summary" >> $GITHUB_STEP_SUMMARY
+          echo "### RAPort OS capture summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
           ls -lh screenshots/*.png 2>/dev/null | awk '{print $9"  "$5}' >> $GITHUB_STEP_SUMMARY || true
@@ -118,6 +132,15 @@ jobs:
             | sed 's/^/- /' >> $GITHUB_STEP_SUMMARY || true
           echo "" >> $GITHUB_STEP_SUMMARY
           sed -n '1,12p' verify-report.md 2>/dev/null >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Upload reference additions
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-os-2-reference
+          path: |
+            reference/
+            iso/generated/
+          if-no-files-found: warn
 
       - name: Upload screenshots + logs
         if: always()

@@ -1,4 +1,4 @@
-# RAPort OS 2 — laporan pengerjaan (Bahasa Indonesia)
+# RAPort OS — laporan pengerjaan (Bahasa Indonesia)
 
 **Repository:** <https://github.com/rayfc786/RAPort-OS-2>
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
@@ -65,7 +65,7 @@ Kontak sheet: `docs/gallery.png` (18 gambar) · banner: `docs/hero.png`.
 
 Ringkasan `docs/FEATURE-MATRIX.md` (26 baris: **20 ✅ ported**, **4 🔵 install sekali-klik**, **2 ⛔ tidak berlaku**).
 
-| Fitur khas Winux | Padanan di RAPort OS 2 | Status |
+| Fitur khas Winux | Padanan di RAPort OS | Status |
 |---|---|---|
 | Start menu Windows 11 | Whisker Menu + CSS RAPort, tombol `Super` | ✅ |
 | Taskbar tengah + aksen | `xfce4-panel` 46 px, RGBA transparan, indikator aksen | ✅ |
@@ -125,7 +125,7 @@ dengan format tanggal/jam Indonesia-friendly.
 Pertanyaan Anda: bisakah fitur penuh didapat tanpa membayar lisensi? **Bisa, untuk
 fungsinya** — dan sudah dikerjakan:
 
-| Fitur berbayar | Edisi berbayar | Cara RAPort OS 2 menyediakannya gratis |
+| Fitur berbayar | Edisi berbayar | Cara RAPort OS menyediakannya gratis |
 |---|---|---|
 | Control Panel/Settings ala Windows | Winux **Pro $35** | **PowerTools**: 8 halaman + katalog **33 fitur** (dari 19), backend xfconf/dnf asli |
 | 8 "premium layout" (macOS, Win11, ChromeOS, Ubuntu, elementary, Cinnamon, Compact, Windows Classic) | Zorin OS **Pro $49** | `raport-layout` + PowerTools → **Layouts**: **12 preset** direkonstruksi dari spesifikasi publik |
@@ -210,13 +210,58 @@ Ringkasan status dari katalog:
 
 | Referensi | ✅ native | 🔵 satu-klik (FOSS) | 🟡 padanan lain | ⛔ tidak portabel |
 |---|---|---|---|---|
-| Winux (38) | 14 | 17 | 7 | 0 |
-| Zorin (30) | 17 | 11 | 1 | 1 |
+| Winux (38) | 12 | 18 | 8 | 0 |
+| Zorin (30) | 16 | 10 | 3 | 1 |
 
 Bagian **E** katalog memetakan ke-33 id di `features.json` ke baris fitur referensi, sehingga
 tidak ada fitur yang "hilang" antara katalog, GUI PowerTools, dan skrip `raport-full`.
 README juga memuat penjelasan naratif per fitur (bagian *"Every feature of the reference
 editions, explained"*), seperti yang Anda minta.
+
+## 4f. Tiga edisi: Nano · Air · Pro (permintaan terakhir)
+
+Pertanyaan aslinya: *"apakah bisa extract MiniOS sehingga bisa jalan di RAM, lalu terapkan
+pada Fedora, dan buat versi masing-masing sesuai spesifikasi laptop?"* Jawabannya **bisa,
+dengan tiga batasan yang jujur**:
+
+1. **Yang di-extract adalah sistem build-nya, bukan ISO-nya.** `tools/extract-reference.py`
+   meng-*clone* [`minios-linux/minios-live`](https://github.com/minios-linux/minios-live)
+   (GPL-2.0) dengan `--depth 1`, membaca `build.conf` dan parameter boot live, lalu
+   menulis `reference/minios.json`. Iso MiniOS tidak diunduh, tidak dibundel.
+2. **Toolkit Debian-nya tidak dipakai.** `livekit`, `apt-cacher-ng`, `chroot` Debian tidak
+   bisa jalan di Fedora. Yang dipindahkan adalah *arsitektur*-nya: SquashFS read-only +
+   overlay di tmpfs + salin ke RAM (`copy2ram`/`toram`).
+3. **Padanan Fedora-nya nyata dan terdokumentasi**: `copy2ram` → `rd.live.ram=1`,
+   overlay → `rd.live.overlay.overlayfs=1` + `dmsquash-live-autooverlay`, persistensi →
+   `rd.live.overlay=LABEL=RAPORTCHANGES`, plus zram `ram/2` (zstd) dan `vm.swappiness=180`.
+   Selengkapnya di **[RAM-BOOT.md](RAM-BOOT.md)**.
+
+| Edisi | RAM min | Mode boot | Fitur | ISO (perkiraan) | Untuk siapa |
+|---|---|---|---|---|---|
+| **RAPort OS Nano** | 2 GB (3 GB nyaman) | **seluruh sistem di RAM**, media bisa dicabut | 6 entri fitur | ~1,15 GB | netbook/laptop 2 GB, USB darurat |
+| **RAPort OS Air** | 4 GB (6 GB nyaman) | hybrid: rootfs dari media, sesi di RAM | 13 entri fitur | ~2,1 GB | laptop harian 4–6 GB |
+| **RAPort OS Pro** | 8 GB (16 GB nyaman) | instal ke disk (btrfs + snapper) | 33 entri fitur | ~3,4 GB | workstation, kreatif, enterprise |
+
+UI-nya **sama di ketiganya** (shell Windows 11, 8 halaman PowerTools, 12 layout) — yang
+berbeda hanya isi fitur dan strategi boot. Matriks lengkap: **[VERSIONS.md](VERSIONS.md)**;
+cara membangun ISO per edisi: **[ISO-BUILD.md](ISO-BUILD.md)**.
+
+Semua kickstart **dihasilkan** dari `iso/versions.json`:
+
+```bash
+python3 tools/build-iso.py --list        # cetak matriks
+python3 tools/build-iso.py --validate    # 0 masalah: setiap feature id ada di features.json
+python3 tools/build-iso.py --render-all  # → iso/generated/raport-os-{nano,air,pro}.ks
+python3 tools/extract-reference.py --all # MiniOS clone + katalog Winux/Zorin → reference/
+```
+
+Keduanya **dijalankan di GitHub Actions pada setiap push** (langkah *Render edition
+kickstarts* dan *Extract reference material*), hasilnya diunggah sebagai artefak
+`raport-os-2-reference`. Jadi ekstraksi dan ketiga kickstart terus dibuktikan, bukan
+sekadar diklaim. Workspace ini tetap hanya dipakai sebagai **development tree** (Agent
+Mode): tidak ada build ISO atau operasi root di sini.
+
+---
 
 ## 5. Keterbatasan yang jujur (bukan disembunyikan)
 
@@ -256,7 +301,7 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
   kritik publik yang menyebutnya "potential scam" (klaim berlebihan + dokumentasi minim,
   komunitas kecil, dokumen berbahasa Portugis). Tier **Pro ($35)** membuka Control
   Panel/Settings bergaya Windows.
-* Karena itu RAPort OS 2 **tidak** memakai aset atau merek Microsoft/Winux: semua tema,
+* Karena itu RAPort OS **tidak** memakai aset atau merek Microsoft/Winux: semua tema,
   wallpaper, ikon, dan logo dibuat ulang (`tools/gen-assets.py`), dan proyek tetap
   GPLv3 milik sendiri.
 
@@ -267,15 +312,16 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Yang diperiksa | Hasil |
 |---|---|
 | Commit `main` | `800a8c6` + auto-commit CI `a09c24d`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **48056312694** — **19/19 langkah sukses** (1 dilewati sesuai desain), termasuk *Check documentation consistency* (39/39) dan *Dry-run the one-click installer* |
+| Workflow terakhir (repo ini) | run **48056312694** — **19/19 langkah sukses**, sekarang ditambah langkah *Render edition kickstarts* + *Extract reference material* |
 | Verifikasi shell | `verify-report.md` regenerated `2026-12-08 11:40 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
 | Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`), `raport-os-2-diagnostics` |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
+| Edisi | **3** — Nano (6 entri, RAM ≥2 GB), Air (13 entri, ≥4 GB), Pro (33 entri, ≥8 GB) — sumber tunggal `iso/versions.json` |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
-| Konsistensi dokumen | `tools/check-docs.py` → **39/39 PASS** di CI (angka & katalog fitur diuji terhadap kode di setiap build) |
-| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 2.0.0 · build 20261208.1210 · Fedora Linux 45` |
+| Konsistensi dokumen | `tools/check-docs.py` → **98 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261208.1210 · Fedora Linux 45` |
 
 Gate dokumentasi bekerja dua arah: kalau nanti ada yang menambah screenshot, fitur, atau
 layout tanpa memperbarui laporan, **build akan gagal** dengan pesan yang menyebut angka

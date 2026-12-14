@@ -1,4 +1,4 @@
-# Winux → RAPort OS 2 · feature extraction & cross-check
+# Winux → RAPort OS · feature extraction & cross-check
 
 
 > Rincian per-fitur (38 Winux + 30 Zorin) beserta bukti: **docs/FEATURE-CATALOG-ID.md**.
@@ -6,12 +6,12 @@ Reference: **Winux 11 / Linuxfx / Wubuntu** (Ubuntu 24.04 + KDE Plasma shell the
 like Windows 11). Target: **Fedora XFCE spin**, XFCE 4.20 + Xfwm4 on Wayland-less X11.
 
 The table below is the cross-check you asked for: every signature Winux feature, how
-Winux implements it, whether XFCE can carry it, and what RAPort OS 2 actually ships.
+Winux implements it, whether XFCE can carry it, and what RAPort OS actually ships.
 
 Legend — ✅ ported natively · 🟡 ported with a different engine · 🔵 supplied as a
 one-click install (licence/hardware dependent) · ⛔ not applicable to XFCE
 
-| # | Winux feature | Winux engine | XFCE equivalent in RAPort OS 2 | Status |
+| # | Winux feature | Winux engine | XFCE equivalent in RAPort OS | Status |
 |---|---|---|---|---|
 | 1 | Windows 11 Start menu | KDE Kickoff + Win11 theme | `xfce4-whiskermenu-plugin` + RAPort-Win11-Dark CSS, Super = Start | ✅ |
 | 2 | Centered taskbar | KDE panel + themes | `xfce4-panel` 46 px, translucent `background-rgba`, tasklist with accent underline | ✅ |
@@ -47,14 +47,14 @@ one-click install (licence/hardware dependent) · ⛔ not applicable to XFCE
   `popup_opacity` and CSS translucency instead of true backdrop blur.
 * **Live wallpapers** — `xfdesktop` has no animated wallpaper API. Recipe shipped
   (`xwinwrap` + `mpv`) but not enabled by default (battery/CPU cost).
-* **Microsoft-branded assets** (Windows logo, Segoe UI, Win11 wallpapers). RAPort OS 2
+* **Microsoft-branded assets** (Windows logo, Segoe UI, Win11 wallpapers). RAPort OS
   deliberately ships **original artwork and free fonts** (Noto Sans / DejaVu) so the
   respin is redistributable and trademark-clean.
 * **KDE-only applets** — replaced by XFCE panel plugins listed above.
 
 ## Professional / enterprise additions XFCE does better than Winux
 
-| Feature | RAPort OS 2 implementation |
+| Feature | RAPort OS implementation |
 |---|---|
 | Reproducible builds | everything built + verified + screenshotted in GitHub Actions (`.github/workflows/build.yml`) |
 | Machine-readable feature state | `scripts/verify-profile.sh` → `/usr/share/raport-os/features-state.json`, surfaced in PowerTools |
@@ -66,10 +66,10 @@ one-click install (licence/hardware dependent) · ⛔ not applicable to XFCE
 
 ## The paid tiers, unlocked by re-implementation (not by piracy)
 
-Both reference distributions gate features behind a one-time payment. RAPort OS 2 ships
+Both reference distributions gate features behind a one-time payment. RAPort OS ships
 that functionality for free, because none of it needs a licence *key* — only work:
 
-| Paid feature | Vendor tier | Why it costs money | What RAPort OS 2 ships |
+| Paid feature | Vendor tier | Why it costs money | What RAPort OS ships |
 |---|---|---|---|
 | Windows-style Control Panel + Settings | Winux **Pro, $35** | their developer time | **PowerTools**: 8 pages (System, Personalization, Layouts, Device, Apps, Gaming, Enterprise, About), 33-entry catalogue, real xfconf/dnf backend |
 | Windows 10/11 theme switching | Winux free/Pro split | curated themes | RAPort-Win11 / -Dark + 6 accent colours + light mode |

@@ -1,4 +1,4 @@
-/* RAPort OS 2 - Win11-inspired light shell theme (built on Adwaita) */
+/* RAPort OS - Win11-inspired light shell theme (built on Adwaita) */
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
 
 @define-color raport_accent        #2f6bff;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAPort OS 2 - verify that the shell profile is complete, and emit machine
+# RAPort OS - verify that the shell profile is complete, and emit machine
 # readable state consumed by RAPort PowerTools + the CI report.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -67,7 +67,7 @@ PY
 fi
 
 {
-  echo "# RAPort OS 2 — verification report"
+  echo "# RAPort OS — verification report"
   echo
   echo "Generated: $(date -u +'%Y-%m-%d %H:%M UTC') · host: $(cat /proc/sys/kernel/hostname 2>/dev/null || echo raport-os) · user: $(id -un)"
   echo "Base: $(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release)"
@@ -101,7 +101,7 @@ print(f"feature state -> {state_dir}/features-state.json ({installed}/{len(man['
 PY
 
 cat > "$STATE_DIR/build-info.txt" <<BI
-RAPort OS 2.0.0 · build $(date -u +%Y%m%d.%H%M) · $(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release) · kernel $(uname -r)
+RAPort OS 1.0.0 · build $(date -u +%Y%m%d.%H%M) · $(sed -n 's/^PRETTY_NAME="\(.*\)"/\1/p' /etc/os-release) · kernel $(uname -r)
 BI
 cp "$STATE_DIR/build-info.txt" "$ROOT/docs/BUILD-INFO.txt" 2>/dev/null || true
 

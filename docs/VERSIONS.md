@@ -1,0 +1,104 @@
+# RAPort OS — tiga edisi (Nano · Air · Pro)
+
+Nama produk sekarang **RAPort OS** (repo tetap `RAPort-OS-2` untuk kelanjutan riwayat).
+Ketiga edisi memakai **UI yang sama** (tema Windows 11 `RAPort-Win11`, panel, PowerTools,
+12 layout) — bedanya **isi fitur** dan **cara boot**, disesuaikan dengan spesifikasi laptop
+yang jadi sasaran.
+
+Sumber data (satu tempat, dipakai generator): **`iso/versions.json`** → dirender menjadi
+kickstart oleh `tools/build-iso.py`.
+
+| | **RAPort OS Nano** | **RAPort OS Air** | **RAPort OS Pro** |
+|---|---|---|---|
+| Garis keturunan | MiniOS | MiniOS + Winux | Winux + Zorin + MiniOS |
+| RAM minimum | **2 GB** (3 GB nyaman) | **4 GB** | **8 GB** |
+| RAM rekomendasi | 3 GB | 6 GB | 16 GB |
+| CPU | dual-core 1,6 GHz | quad-core 2,0 GHz | quad-core 2,5 GHz |
+| Penyimpanan | **tanpa disk** (USB 8 GB) | 32 GB (atau live USB 16 GB) | 64 GB |
+| Cara boot | **seluruh sistem di RAM** (`rd.live.ram=1`) | hybrid: rootfs dari media, sesi di RAM | instal ke disk (btrfs + snapper) |
+| Ukuran ISO (perkiraan) | ~1,15 GB | ~2,1 GB | ~3,4 GB |
+| Jumlah fitur katalog | **6** | **13** | **33** |
+| Layout & tema RAPort | ✅ | ✅ | ✅ |
+| PowerTools (8 halaman) | ✅ | ✅ | ✅ |
+| Windows app support (Wine) | – | ✅ | ✅ |
+| LibreOffice / ONLYOFFICE | – | ✅ | ✅ |
+| Phone link (KDE Connect) | – | ✅ | ✅ |
+| Media codec + VLC | – | ✅ | ✅ |
+| Suite kreatif (Kdenlive/GIMP/Inkscape/Blender/Ardour) | – | – | ✅ |
+| Gaming (Steam/Heroic/MangoHud/GameMode) | – | – | ✅ |
+| Enterprise (AD, firewalld, backup, remote, Cockpit) | firewall saja | firewall + backup | lengkap |
+| Flatpak (Bottles, ONLYOFFICE, MissionCenter) | – | 1 app | 3 app |
+| Target khas | netbook/laptop lama, mesin uji, USB darurat | laptop harian 4–6 GB | laptop/desktop kerja & kreatif |
+
+---
+
+## 1. RAPort OS Nano — "hidup di RAM"
+
+Diturunkan dari cara kerja MiniOS: root filesystem SquashFS (zstd) disalin ke tmpfs saat
+boot sehingga **media bisa dicabut**, perubahan sesi ditulis ke overlay di RAM, dan swap
+terkompresi (zram `ram/2`) menjaga mesin 2 GB tetap responsif.
+
+* Isi: shell RAPort (tema + panel + Whisker + 12 layout), PowerTools, browser, arsip,
+  Flatpak dasar, pengunduh (yt-dlp), firewall.
+* Tanpa: Office, Wine, suite kreatif, gaming.
+* Boot: `rd.live.ram=1 rd.live.overlay.overlayfs=1` — detail di
+  **[RAM-BOOT.md](RAM-BOOT.md)**.
+* Cocok untuk: laptop 2 GB, netbook, USB pemulihan, mesin presentasi.
+
+## 2. RAPort OS Air — seimbang
+
+Mode **hybrid**: rootfs dibaca dari media (hemat RAM), sesi tetap di RAM; bisa juga
+diinstal ke disk 32 GB. Semua fitur "Winux Free" aktif: Windows App Support, Office,
+phone link, codec, backup, firewall, OneDrive.
+
+* Isi: semua milik Nano + Wine/winetricks, LibreOffice, codec + VLC, KDE Connect,
+  rclone, Timeshift, ONLYOFFICE (Flatpak).
+* Cocok untuk: laptop harian 4–6 GB, mahasiswa/kantor, dual-boot dengan Windows.
+
+## 3. RAPort OS Pro — semuanya
+
+Seluruh 33 fitur katalog: apa yang di Winux dibuka lewat **Pro ($35)** dan di Zorin lewat
+**Pro ($49)** — PowerTools penuh, 8 layout premium, suite kreatif, produktivitas,
+gaming stack, enterprise — tanpa biaya lisensi.
+
+* Isi: semua milik Air + Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++,
+  Deskflow, Network Displays, Steam/Heroic/MangoHud/GameMode, Cockpit, AD/SSSD,
+  ZFS/snapper, xrdp/FreeRDP, WireGuard.
+* Instalasi: Anaconda, btrfs + snapper, SELinux enforcing.
+* Cocok untuk: laptop/desktop 8 GB+, pekerja kreatif, admin sistem.
+
+---
+
+## 4. Memilih edisi
+
+```
+RAM  2 GB  → Nano   (wajib: sistem hidup di RAM)
+RAM  4 GB  → Air    (default; hemat, semua fitur harian)
+RAM  8 GB+ → Pro    (semua fitur, termasuk yang berbayar di distro lain)
+```
+
+Menaikkan edisi tidak menghapus data: `sudo raport-full --profile <core|pro|creative|enterprise>`
+menambah paket fitur ke instalasi yang sudah ada (lihat `docs/FULL-INSTALL.md`).
+
+---
+
+## 5. Membangun / merender ulang
+
+```bash
+python3 tools/build-iso.py --list                 # matriks edisi
+python3 tools/build-iso.py --validate             # cek fitur vs features.json
+python3 tools/build-iso.py --render-all --outdir iso/generated
+```
+
+Keluaran: `iso/generated/raport-os-{nano,air,pro}.ks` + `cmdline-<edisi>.txt` + salinan
+konfigurasi `iso/ram/`. Build ISO sebenarnya (butuh host privileged/KVM) dijelaskan di
+`docs/ISO-BUILD.md`; verifikasi otomatis di CI ada di `.github/workflows/build.yml`
+(langkah *Render edition kickstarts* dan *Extract reference material*).
+
+## 6. Batas jujur
+
+* ISO belum dibangun di CI (runner tanpa `/dev/kvm`); yang diverifikasi adalah kickstart,
+  matriks edisi, dan konfigurasi RAM.
+* Ukuran ISO adalah **perkiraan** dari daftar paket, bukan hasil kompresi nyata.
+* Nano tidak bisa menjalankan aplikasi Windows atau suite kreatif — itu pilihan desain,
+  bukan bug.

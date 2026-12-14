@@ -1,4 +1,28 @@
-# Building the RAPort OS 2 ISO (Fedora respin)
+# Building the RAPort OS ISO (Fedora respin)
+
+> **Tiga edisi.** Semua kickstart di repo ini **dihasilkan** dari `iso/versions.json`
+> oleh `tools/build-iso.py` — jangan diedit tangan. Lihat `docs/VERSIONS.md` untuk
+> matriks Nano / Air / Pro dan `docs/RAM-BOOT.md` untuk edisi yang hidup di RAM.
+>
+> ```bash
+> python3 tools/build-iso.py --list        # matriks edisi
+> python3 tools/build-iso.py --validate    # fitur vs apps/powertools/features.json
+> python3 tools/build-iso.py --render-all --outdir iso/generated
+> ```
+>
+> Lalu bangun per edisi:
+>
+> ```bash
+> for e in nano air pro; do
+>   sudo livemedia-creator --ks iso/generated/raport-os-$e.ks --no-virt \
+>     --project "RAPort OS $(tr '[:lower:]' '[:upper:]' <<< ${e:0:1})${e:1}" \
+>     --releasever 45 --resultdir /var/tmp/raport-$e \
+>     --iso-only --iso-name RAPort-OS-$e-x86_64.iso --volid RAPORT_$e
+> done
+> ```
+>
+> Nano memakai `rd.live.ram=1`, Air `hybrid`, Pro `disk`; `iso/generated/cmdline-<edisi>.txt`
+> berisi parameter kernel yang harus ditempel ke bootloader (dibaca `%post --nochroot`).
 
 The ISO job is intentionally **separate** from the screenshot pipeline: an ISO build
 needs loop devices and ~20 GB, so it is run on a Fedora host (or a privileged

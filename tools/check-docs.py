@@ -110,6 +110,19 @@ def main() -> int:
          stated.get("Zorin") == zorin_rows, f"header says {stated.get('Zorin')}")
     want("README explains the reference features",
          "FEATURE-CATALOG-ID" in readme, "README.md does not link the feature catalogue")
+    for ed, prefix in (("Winux", "W"), ("Zorin", "Z")):
+        rows = re.findall(rf"^\| {prefix}\d{{2}} \|(.*)$", catalog, re.M)
+        cnt = {"✅": 0, "🔵": 0, "🟡": 0, "⛔": 0}
+        for r in rows:
+            for mark in cnt:
+                if mark in r:
+                    cnt[mark] += 1
+                    break
+        m = re.search(rf"\*\*Ringkasan {ed}:\*\* (\d+) ✅ · (\d+) 🔵 · (\d+) 🟡 · (\d+) ⛔", catalog)
+        stated = tuple(int(x) for x in m.groups()) if m else None
+        want(f"catalogue {ed} status summary matches the rows",
+             stated == (cnt["✅"], cnt["🔵"], cnt["🟡"], cnt["⛔"]),
+             f"document says {stated}, rows say {tuple(cnt.values())}")
     want("README mentions the layout switcher",
          "raport-layout" in readme, "README.md does not document raport-layout")
 
@@ -125,6 +138,92 @@ def main() -> int:
                             if int(n) != good and int(n) < 100})
             want(f"{doc_name}: no stale '{word}' count {stale or ''}".strip(),
                  not stale, f"stale {word} counts {stale} (should be {good})")
+
+    # ---- editions matrix (iso/versions.json) + the docs that explain it ----------
+    import os
+    vpath = "iso/versions.json"
+    want("iso/versions.json exists", (ROOT / vpath).exists(), "missing editions matrix")
+    versions = json.loads(read(ROOT / vpath)) if (ROOT / vpath).exists() else {}
+    editions = versions.get("editions", [])
+    want("three editions defined", len(editions) == 3,
+         f"found {len(editions)} editions: {[e.get('id') for e in editions]}")
+    want("edition ids are unique and named nano/air/pro",
+         sorted(e.get("id") for e in editions) == ["air", "nano", "pro"],
+         f"ids = {[e.get('id') for e in editions]}")
+    for e in editions:
+        eid = e.get("id", "?")
+        for key in ("name", "target_hw", "boot", "iso", "features"):
+            want(f"edition {eid} defines {key}", key in e, f"{eid} lacks {key}")
+        want(f"edition {eid} has a display name", bool(e.get("name")), f"{eid} has no name")
+        want(f"edition {eid} ships at least one feature", bool(e.get("features")),
+             f"{eid} feature list is empty")
+        want(f"edition {eid} feature ids exist in features.json",
+             not [f for f in e.get("features", []) if f not in feature_ids],
+             f"unknown ids {[f for f in e.get('features', []) if f not in feature_ids]}")
+        want(f"edition {eid} declares its RAM floor",
+             bool(e.get("target_hw", {}).get("ram_min_gb")), f"{eid} target_hw.ram_min_gb missing")
+        want(f"edition {eid} declares its boot mode",
+             bool(e.get("boot", {}).get("mode")), f"{eid} boot.mode missing")
+        want(f"edition {eid} declares an ISO estimate",
+             bool(e.get("iso", {}).get("estimated_mb")), f"{eid} iso.estimated_mb missing")
+    if editions:
+        by_id = {e.get("id"): e for e in editions}
+        nano, air, pro = by_id.get("nano", {}), by_id.get("air", {}), by_id.get("pro", {})
+        want("nano boots the whole system into RAM",
+             "rd.live.ram=1" in nano.get("boot", {}).get("kernel_args", []),
+             "nano kernel_args lack rd.live.ram=1")
+        want("nano uses an overlayfs session overlay",
+             any("overlayfs" in a for a in nano.get("boot", {}).get("kernel_args", [])),
+             "nano kernel_args lack rd.live.overlay.overlayfs=1")
+        want("nano targets 2 GB machines",
+             nano.get("target_hw", {}).get("ram_min_gb", 99) <= 2,
+             f"nano ram_min_gb = {nano.get('target_hw', {}).get('ram_min_gb')}")
+        want("air is the hybrid middle tier",
+             air.get("boot", {}).get("mode") == "hybrid",
+             f"air boot.mode = {air.get('boot', {}).get('mode')}")
+        want("pro installs to disk",
+             pro.get("boot", {}).get("mode") == "disk",
+             f"pro boot.mode = {pro.get('boot', {}).get('mode')}")
+        want("no edition uses aufs",
+             not any("aufs" in str(e.get("boot", {})) for e in editions),
+             "aufs appears in an edition (Fedora uses overlayfs)")
+        want("feature sets grow Nano < Air < Pro",
+             len(nano.get("features", [])) < len(air.get("features", []))
+             < len(pro.get("features", [])),
+             "edition feature counts are not strictly increasing")
+        want("RAM floors grow Nano < Air < Pro",
+             nano.get("target_hw", {}).get("ram_min_gb", 0)
+             < air.get("target_hw", {}).get("ram_min_gb", 0)
+             < pro.get("target_hw", {}).get("ram_min_gb", 0),
+             "edition RAM floors are not strictly increasing")
+        want("ISO estimates grow Nano < Air < Pro",
+             nano.get("iso", {}).get("estimated_mb", 0)
+             < air.get("iso", {}).get("estimated_mb", 0)
+             < pro.get("iso", {}).get("estimated_mb", 0),
+             "edition ISO estimates are not strictly increasing")
+
+    vdoc = read(ROOT / "docs/VERSIONS.md")
+    want("docs/VERSIONS.md exists", bool(vdoc), "missing editions document")
+    for e in editions:
+        want(f"VERSIONS.md documents edition {e.get('id')}",
+             e.get("name", "??") in vdoc, f"no row for {e.get('name')}")
+    want("VERSIONS.md warns that ISO size is an estimate",
+         "perkiraan" in vdoc.lower() or "estimate" in vdoc.lower(), "no honesty note on size")
+    want("docs/RAM-BOOT.md exists", (ROOT / "docs/RAM-BOOT.md").exists(), "missing RAM explainer")
+    want("docs/ISO-BUILD.md exists", (ROOT / "docs/ISO-BUILD.md").exists(), "missing ISO guide")
+    want("RAM-BOOT.md explains the Fedora translation of copy2ram",
+         "rd.live.ram=1" in read(ROOT / "docs/RAM-BOOT.md"), "no rd.live.ram=1 in RAM-BOOT.md")
+    want("README introduces the three editions",
+         "docs/VERSIONS.md" in readme and "docs/RAM-BOOT.md" in readme,
+         "README.md does not link VERSIONS.md / RAM-BOOT.md")
+    want("build-iso.py and extract-reference.py exist",
+         (ROOT / "tools/build-iso.py").exists() and (ROOT / "tools/extract-reference.py").exists(),
+         "generator tools missing")
+    wf = read(ROOT / ".github/workflows/build.yml")
+    want("CI renders the edition kickstarts", "build-iso.py --render-all" in wf,
+         "workflow does not render kickstarts")
+    want("CI runs the reference extractor", "extract-reference.py" in wf,
+         "workflow does not extract references")
 
     failed = 0
     for label, ok, detail in checks:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAPort OS 2 - apply the Win11-class shell profile to the current (or root) account.
+# RAPort OS - apply the Win11-class shell profile to the current (or root) account.
 #
 #   scripts/apply-profile.sh            # user install (~/.themes, ~/.config, ~/.local)
 #   sudo scripts/apply-profile.sh --system   # system-wide install (/usr/share, /usr/local/bin)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAPort OS 2 - feature installer for an existing Fedora XFCE installation.
+# RAPort OS - feature installer for an existing Fedora XFCE installation.
 #
 #   sudo ./installer/install.sh --profile core        # shell only (fast)
 #   sudo ./installer/install.sh --profile pro         # + wine, apps, gaming, codecs
@@ -38,7 +38,7 @@ PY
 )
 
 if [[ "$PROFILE" == "list" ]]; then exit 0; fi
-echo "== RAPort OS 2 profile: $PROFILE · ${#PKGS[@]} packages =="
+echo "== RAPort OS profile: $PROFILE · ${#PKGS[@]} packages =="
 [[ $DRY == 1 ]] && { printf '  %s\n' "${PKGS[@]}"; exit 0; }
 
 if [[ "$(id -u)" != 0 ]]; then

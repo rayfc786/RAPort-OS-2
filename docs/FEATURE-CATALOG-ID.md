@@ -2,13 +2,13 @@
 
 Dokumen ini mendaftar **setiap fitur yang dipasarkan** oleh kedua distro referensi —
 termasuk yang hanya ada di edisi **berbayar** — lalu menjelaskan **apa isinya**, **bagaimana
-RAPort OS 2 menyediakannya**, **status**, dan **bukti yang bisa dicek**.
+RAPort OS menyediakannya**, **status**, dan **bukti yang bisa dicek**.
 
 Cara membaca kolom **Status**:
 
 | Simbol | Arti |
 |---|---|
-| ✅ | diimplementasikan **native** di RAPort OS 2 (shell/tema/PowerTools/CLI milik sendiri) |
+| ✅ | diimplementasikan **native** di RAPort OS (shell/tema/PowerTools/CLI milik sendiri) |
 | 🔵 | perangkat lunak bebas yang dipasang **satu klik** dari Fedora / RPM Fusion / Flathub |
 | 🟡 | ada padanannya, tetapi mesinnya berbeda (dan itu dijelaskan) |
 | ⛔ | tidak dapat dipindahkan ke XFCE, atau memang bukan perangkat lunak (jasa/pemasaran) |
@@ -26,7 +26,7 @@ Cara membaca kolom **Status**:
 
 Total: **38 fitur** (Pro ditandai di kolom edisi).
 
-| # | Fitur (edisi) | Apa itu | Implementasi di RAPort OS 2 | Status | Bukti / perintah |
+| # | Fitur (edisi) | Apa itu | Implementasi di RAPort OS | Status | Bukti / perintah |
 |---|---|---|---|---|---|
 | W01 | Basis Ubuntu 24.04 LTS | distro induk Debian-based | Basis **Fedora** (RPM) — target yang Anda minta; semua padanan memakai paket Fedora | 🟡 | `docs/ISO-BUILD.md`, `installer/install-ci-deps.sh` |
 | W02 | Desktop KDE Plasma 5 | shell KDE | Shell **XFCE 4.20** yang dibentuk ulang jadi Windows 11 | 🟡 | `screenshots/01-desktop.png` |
@@ -65,9 +65,9 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 | W35 | Dukungan ZFS | filesystem ZFS | `zfs-fuse` + `snapper`/`btrfs` untuk snapshot | 🔵 | fitur `zfs` |
 | W36 | Python + Git preinstalled | tooling developer | `python3`, `git` (dasar Fedora) + `code` opsional | ✅ | `installer/install-ci-deps.sh` |
 | W37 | Satu tombol pindah Win10 ↔ Win11 / light–dark | tema global | PowerTools → Personalization (Dark/Light) + `raport-layout win11/win10` | ✅ | screenshot 13, 15 |
-| W38 | Lisensi GPLv3 | lisensi kode | RAPort OS 2 juga **GPLv3** (`LICENSE`) | ✅ | `LICENSE` |
+| W38 | Lisensi GPLv3 | lisensi kode | RAPort OS juga **GPLv3** (`LICENSE`) | ✅ | `LICENSE` |
 
-**Ringkasan Winux:** 14 ✅ · 17 🔵 · 7 🟡 · 0 ⛔ — dari 38 fitur.
+**Ringkasan Winux:** 12 ✅ · 18 🔵 · 8 🟡 · 0 ⛔ — dari 38 fitur.
 
 ---
 
@@ -75,7 +75,7 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 
 Total: **30 fitur** (Pro ditandai di kolom edisi).
 
-| # | Fitur (edisi) | Apa itu | Implementasi di RAPort OS 2 | Status | Bukti / perintah |
+| # | Fitur (edisi) | Apa itu | Implementasi di RAPort OS | Status | Bukti / perintah |
 |---|---|---|---|---|---|
 | Z01 | Basis GNOME 46 / Ubuntu 24.04 (Core/Pro) | desktop GNOME dimodifikasi | XFCE 4.20 + shell sendiri | 🟡 | `docs/FEATURE-MATRIX-ZORIN.md` |
 | Z02 | Zorin Appearance (satu aplikasi untuk semua tampilan) | layout, tema, aksen, font, panel | **PowerTools** 8 halaman + `raport-layout` CLI | ✅ | screenshot 04, 14 |
@@ -83,7 +83,7 @@ Total: **30 fitur** (Pro ditandai di kolom edisi).
 | Z04 | **Touch layout** (Core) | target sentuh besar | preset `touch` (panel 62 px, ikon 44 px) | ✅ | `raport-layout touch` |
 | Z05 | **Windows List-like layout** (Core) | judul jendela di taskbar | preset `winlist` (`show-labels=true`) | ✅ | `raport-layout winlist` |
 | Z06 | **GNOME Shell-like layout** (Core) | top bar + overview | preset `gnome` (panel atas `p=11`) | ✅ | `raport-layout gnome` |
-| Z07 | **Windows 11-like layout** (Pro) | taskbar tengah mengambang | preset `win11` — **default RAPort OS 2** | ✅ | `screenshots/01-desktop.png` |
+| Z07 | **Windows 11-like layout** (Pro) | taskbar tengah mengambang | preset `win11` — **default RAPort OS** | ✅ | `screenshots/01-desktop.png` |
 | Z08 | **macOS-like layout** (Pro) | top bar + dock bawah, tombol kiri | preset `macos` (panel-2 dock; tema `…-LeftBtn` untuk tombol kiri) | ✅ | `screenshots/16-layout-macos.png` |
 | Z09 | **Windows Classic layout** (Pro) | taskbar klasik + label | preset `winclassic` | ✅ | `raport-layout winclassic` |
 | Z10 | **ChromeOS-like layout** (Pro) | shelf mengambang | preset `chromeos` (56 % lebar, 48 px) | ✅ | `raport-layout chromeos` |
@@ -108,7 +108,7 @@ Total: **30 fitur** (Pro ditandai di kolom edisi).
 | Z29 | Snap Assist / Tiling Shell (6 tata letak) | tiling bergaya Windows | snap `Super+←/→/↑` di xfwm4 + helper | ✅ | `screenshots/11-window-snapping.png` |
 | Z30 | Jelly animation · Desktop Cube · instalasi satu klik · dukungan instalasi | efek & jasa | ⛔ tidak portabel ke WM tanpa komposit / berupa jasa berbayar | ⛔ | `docs/FEATURE-MATRIX-ZORIN.md` |
 
-**Ringkasan Zorin:** 17 ✅ · 11 🔵 · 1 🟡 · 1 ⛔ — dari 30 fitur.
+**Ringkasan Zorin:** 16 ✅ · 10 🔵 · 3 🟡 · 1 ⛔ — dari 30 fitur.
 *(Z02–Z15 = Zorin Appearance + 12 layout: seluruh 8 layout Pro tersedia gratis di sini.)*
 
 ---

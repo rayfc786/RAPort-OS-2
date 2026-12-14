@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# raport-full — ONE CLICK: activate every RAPort OS 2 feature pack.
+# raport-full — ONE CLICK: activate every RAPort OS feature pack.
 #
 #   sudo raport-full                       # everything (default profile: full)
 #   sudo raport-full --profile core        # shell + everyday apps only
@@ -124,7 +124,7 @@ PY
 PLAN="$(resolve)" || die "could not resolve the feature plan"
 
 if [[ "$PROFILE" == "list" ]]; then
-  printf '%sRAPort OS 2 · feature catalogue (%s)%s\n\n' "$B" "$VERSION" "$D"
+  printf '%sRAPort OS · feature catalogue (%s)%s\n\n' "$B" "$VERSION" "$D"
   printf '%s\n' "$PLAN"
   printf '\nprofiles: core · pro · creative · enterprise · full (default)\n'
   exit 0
@@ -143,7 +143,7 @@ done <<< "$PLAN"
 HAVE_DNF=0; command -v dnf >/dev/null 2>&1 && HAVE_DNF=1
 HAVE_FLATPAK=0; command -v flatpak >/dev/null 2>&1 && HAVE_FLATPAK=1
 
-step "RAPort OS 2 · one-click activation"
+step "RAPort OS · one-click activation"
 say "profile    : ${B}${PROFILE}${D}   (${#FEAT_IDS[@]} features · ${#DNF[@]} dnf packages · ${#FLAT[@]} flatpaks)"
 say "repo root  : $ROOT"
 say "log        : $LOG"
@@ -251,7 +251,7 @@ if [[ $WANT_NVIDIA == 1 && $HAVE_DNF == 1 ]]; then
 fi
 
 # ------------------------------------------------------------ shell + layout + state
-step "Applying the RAPort OS 2 shell profile"
+step "Applying the RAPort OS shell profile"
 if [[ -x "$ROOT/scripts/apply-profile.sh" || -f "$ROOT/scripts/apply-profile.sh" ]]; then
   if bash "$ROOT/scripts/apply-profile.sh" --system >>"$LOG" 2>&1; then
     say "  shell profile applied (themes · panel · xfconf · launchers)"
@@ -304,7 +304,7 @@ fi
 printf '\n  Next: log out and back in (or run %sxfce4-panel -r%s), then open %sPowerTools → Layouts%s\n' "$A" "$D" "$A" "$D"
 
 if [[ $NOTIFY == 1 ]] && command -v notify-send >/dev/null 2>&1; then
-  notify-send -a "RAPort OS 2" -i preferences-system \
+  notify-send -a "RAPort OS" -i preferences-system \
     "Feature activation finished" \
     "$PROFILE · ${#OK[@]} packages ready · ${#FAILED[@]} skipped — log: $LOG" 2>/dev/null || true
 fi

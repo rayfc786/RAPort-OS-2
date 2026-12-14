@@ -17,7 +17,7 @@ disk=$(df -h / 2>/dev/null | awk 'NR==2{print $3" / "$2" ("$5")"}')
 
 echo
 echo -e "${C}  ╭──────────────────────────────────────────────────────────╮${D}"
-echo -e "${C}  │${D} ${B}RAPort OS 2${D} ${G}· Professional Workstation${D}                     ${C}│${D}"
+echo -e "${C}  │${D} ${B}RAPort OS${D} ${G}· Professional Workstation${D}                     ${C}│${D}"
 echo -e "${C}  ╰──────────────────────────────────────────────────────────╯${D}"
 echo
 echo -e "   ${A}${user}@${host}${D}   ${G}Win11-class shell on Fedora XFCE${D}"

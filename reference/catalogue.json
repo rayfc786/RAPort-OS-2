@@ -1,0 +1,591 @@
+{
+  "winux": {
+    "total": 38,
+    "counts": {
+      "native": 12,
+      "oneclick": 18,
+      "equiv": 8,
+      "na": 0
+    },
+    "rows": [
+      {
+        "id": "W01",
+        "feature": "Basis Ubuntu 24.04 LTS",
+        "what": "distro induk Debian-based",
+        "implementation": "Basis **Fedora** (RPM) — target yang Anda minta; semua padanan memakai paket Fedora",
+        "status": "🟡",
+        "evidence": "`docs/ISO-BUILD.md`, `installer/install-ci-deps.sh`"
+      },
+      {
+        "id": "W02",
+        "feature": "Desktop KDE Plasma 5",
+        "what": "shell KDE",
+        "implementation": "Shell **XFCE 4.20** yang dibentuk ulang jadi Windows 11",
+        "status": "🟡",
+        "evidence": "`screenshots/01-desktop.png`"
+      },
+      {
+        "id": "W03",
+        "feature": "Tema Windows 10/11",
+        "what": "tema KDE",
+        "implementation": "Tema asli `RAPort-Win11` + `-Dark` (GTK3 + xfwm4), dibuat `tools/gen-assets.py`",
+        "status": "✅",
+        "evidence": "`theme/RAPort-Win11*`, screenshot 03–06"
+      },
+      {
+        "id": "W04",
+        "feature": "Skin PowerTools RedSand W10/W11 (Pro)",
+        "what": "tampilan aplikasi setting",
+        "implementation": "PowerTools 8 halaman dengan dark/light + 6 warna aksen + CSS sendiri",
+        "status": "✅",
+        "evidence": "`apps/powertools/raport-powertools.py`"
+      },
+      {
+        "id": "W05",
+        "feature": "Kernel 6.14",
+        "what": "kernel baru untuk hardware baru",
+        "implementation": "Kernel Fedora (rilis bergulir), bukan bagian yang dikirim repo",
+        "status": "🟡",
+        "evidence": "`uname -r` di banner terminal"
+      },
+      {
+        "id": "W06",
+        "feature": "Repo driver NVIDIA",
+        "what": "driver proprietary siap pakai",
+        "implementation": "`sudo raport-full --nvidia` (RPM Fusion + `akmod-nvidia`)",
+        "status": "🔵",
+        "evidence": "`installer/raport-full.sh --nvidia`"
+      },
+      {
+        "id": "W07",
+        "feature": "Mesa terbaru (Kisak PPA)",
+        "what": "driver grafis mutakhir",
+        "implementation": "`mesa-*` + `rpmfusion-nonfree` (jalur Fedora)",
+        "status": "🟡",
+        "evidence": "profil `pro`"
+      },
+      {
+        "id": "W08",
+        "feature": "Dukungan BIOS legacy + EFI",
+        "what": "boot di mesin lama/baru",
+        "implementation": "Dijelaskan di `docs/ISO-BUILD.md` (kickstart + GRUB EFI/legacy)",
+        "status": "🟡",
+        "evidence": "`iso/raport-os.ks`"
+      },
+      {
+        "id": "W09",
+        "feature": "Dukungan Android + Play Store + OpenGL",
+        "what": "aplikasi Android",
+        "implementation": "`waydroid` (butuh modul kernel)",
+        "status": "🔵",
+        "evidence": "`raport-full --profile creative`, fitur `android`"
+      },
+      {
+        "id": "W10",
+        "feature": "GUI OneDrive",
+        "what": "sinkronisasi OneDrive",
+        "implementation": "`rclone` + template PowerTools + mount FUSE",
+        "status": "🔵",
+        "evidence": "fitur `onedrive`"
+      },
+      {
+        "id": "W11",
+        "feature": "Live wallpaper native",
+        "what": "wallpaper bergerak",
+        "implementation": "resep `xwinwrap` + `mpv` di dokumen (tidak default karena Xvfb/WM tanpa komposit)",
+        "status": "🟡",
+        "evidence": "`docs/FEATURE-MATRIX.md` baris 4/⛔…"
+      },
+      {
+        "id": "W12",
+        "feature": "Microsoft Edge",
+        "what": "browser bawaan",
+        "implementation": "Edge/Chromium dari PowerTools (Chromium default di ISO)",
+        "status": "🔵",
+        "evidence": "fitur `browsers`"
+      },
+      {
+        "id": "W13",
+        "feature": "Thunderbird",
+        "what": "klien email",
+        "implementation": "`thunderbird`",
+        "status": "🔵",
+        "evidence": "`sudo dnf install thunderbird`"
+      },
+      {
+        "id": "W14",
+        "feature": "HardInfo (info sistem)",
+        "what": "panel hardware",
+        "implementation": "`raport-fetch` (banner 9 baris) + PowerTools → Device & Performance",
+        "status": "✅",
+        "evidence": "`screenshots/08-terminal.png`"
+      },
+      {
+        "id": "W15",
+        "feature": "ONLYOFFICE",
+        "what": "office kompatibel MS",
+        "implementation": "LibreOffice di ISO + **ONLYOFFICE dari Flathub**",
+        "status": "🔵",
+        "evidence": "fitur `onlyoffice`"
+      },
+      {
+        "id": "W16",
+        "feature": "Login screen Active Directory",
+        "what": "login domain korporat",
+        "implementation": "`realmd`/`sssd`/`adcli` + `lightdm-gtk-greeter`",
+        "status": "🔵",
+        "evidence": "fitur `activedirectory`, `identity`"
+      },
+      {
+        "id": "W17",
+        "feature": "MissionCenter",
+        "what": "monitor sistem modern",
+        "implementation": "Flatpak `io.missioncenter.MissionCenter` + `xfce4-taskmanager` bertema",
+        "status": "🔵",
+        "evidence": "fitur `monitoring`, screenshot 09"
+      },
+      {
+        "id": "W18",
+        "feature": "**PowerTools Free + Pro key ($35)**",
+        "what": "Control Panel/Settings ala Windows, Pro membuka panel tambahan",
+        "implementation": "**PowerTools gratis penuh**: System, Personalization, Layouts, Device, Apps, Gaming, Enterprise, About + katalog 33 fitur",
+        "status": "✅",
+        "evidence": "screenshot 03–06, 14"
+      },
+      {
+        "id": "W19",
+        "feature": "Wine stable",
+        "what": "menjalankan `.exe`/`.msi`",
+        "implementation": "`wine` + `winetricks` + aksi Thunar \"Run with Wine\"",
+        "status": "✅",
+        "evidence": "fitur `wine`"
+      },
+      {
+        "id": "W20",
+        "feature": "Microsoft Teams",
+        "what": "klien rapat",
+        "implementation": "Flatpak `com.github.IsmaelMartinez.teams_for_linux`",
+        "status": "🔵",
+        "evidence": "`flatpak install flathub com.github.IsmaelMartinez.teams_for_linux`"
+      },
+      {
+        "id": "W21",
+        "feature": "Koleksi wallpaper Win11",
+        "what": "aset Microsoft",
+        "implementation": "**3 wallpaper orisinal** \"bloom\" (teal/biru/merah) dirender prosedural",
+        "status": "✅",
+        "evidence": "`assets/wallpapers/*.png`, screenshot 04"
+      },
+      {
+        "id": "W22",
+        "feature": "Google Chrome",
+        "what": "browser kedua",
+        "implementation": "`chromium` (paket Fedora) + Chrome via PowerTools",
+        "status": "🔵",
+        "evidence": "fitur `browsers`"
+      },
+      {
+        "id": "W23",
+        "feature": "4K Video Downloader",
+        "what": "unduh video",
+        "implementation": "`yt-dlp` (+ GUI QDMagnet/Qt)",
+        "status": "🔵",
+        "evidence": "fitur `downloader`"
+      },
+      {
+        "id": "W24",
+        "feature": "Oracle Java",
+        "what": "runtime Java",
+        "implementation": "`java-21-openjdk` / `java-latest-openjdk`",
+        "status": "🔵",
+        "evidence": "`sudo dnf install java-21-openjdk`"
+      },
+      {
+        "id": "W25",
+        "feature": "Heroic Games Launcher",
+        "what": "Epic/GOG/Amazon",
+        "implementation": "Flatpak `com.heroicgameslauncher.hgl`",
+        "status": "🔵",
+        "evidence": "fitur `heroic`"
+      },
+      {
+        "id": "W26",
+        "feature": "MangoHud + Feral GameMode",
+        "what": "overlay FPS + optimasi",
+        "implementation": "`mangohud`, `gamemode`, `goverlay` (RPM Fusion)",
+        "status": "🔵",
+        "evidence": "fitur `mangohud`"
+      },
+      {
+        "id": "W27",
+        "feature": "Steam terpasang",
+        "what": "toko game",
+        "implementation": "`steam` (RPM Fusion)",
+        "status": "🔵",
+        "evidence": "fitur `steam`"
+      },
+      {
+        "id": "W28",
+        "feature": "WinBoat + Docker (aplikasi Windows)",
+        "what": "container Windows penuh",
+        "implementation": "`wine`+`winetricks` (ringan) atau **Bottles** (sandbox, Flathub)",
+        "status": "🟡",
+        "evidence": "fitur `wine`, `bottles`"
+      },
+      {
+        "id": "W29",
+        "feature": "Start menu/taskbar/ikon/right-click ala Windows",
+        "what": "shell theming",
+        "implementation": "Whisker Menu + panel 46 px + tema ikon + menu Thunar kustom",
+        "status": "✅",
+        "evidence": "screenshot 01, 02, 07"
+      },
+      {
+        "id": "W30",
+        "feature": "Wallpaper & tema stok Win11",
+        "what": "aset Microsoft",
+        "implementation": "diganti artwork orisinal (tidak menyalin aset Microsoft)",
+        "status": "🟡",
+        "evidence": "`tools/gen-assets.py`"
+      },
+      {
+        "id": "W31",
+        "feature": "Konsole/Dolphin bergaya Terminal/Explorer",
+        "what": "theming aplikasi",
+        "implementation": "`xfce4-terminal` dengan profil RAPort + Thunar gaya Explorer",
+        "status": "✅",
+        "evidence": "screenshot 07, 08"
+      },
+      {
+        "id": "W32",
+        "feature": "Shortcut Office web-app",
+        "what": "tautan PWA",
+        "implementation": "launcher `raport-*.desktop` + katalog PowerTools",
+        "status": "🔵",
+        "evidence": "`assets/apps/`"
+      },
+      {
+        "id": "W33",
+        "feature": "Kebutuhan rendah (2 GB RAM, dual-core)",
+        "what": "optimasi ringan",
+        "implementation": "XFCE 4.20 memang lebih ringan dari KDE; PowerTools/daemon minim",
+        "status": "✅",
+        "evidence": "`docs/ARCHITECTURE.md`"
+      },
+      {
+        "id": "W34",
+        "feature": "Firewall ufw",
+        "what": "firewall",
+        "implementation": "`firewalld` + `firewall-config` (padanan Fedora)",
+        "status": "🔵",
+        "evidence": "fitur `firewall`"
+      },
+      {
+        "id": "W35",
+        "feature": "Dukungan ZFS",
+        "what": "filesystem ZFS",
+        "implementation": "`zfs-fuse` + `snapper`/`btrfs` untuk snapshot",
+        "status": "🔵",
+        "evidence": "fitur `zfs`"
+      },
+      {
+        "id": "W36",
+        "feature": "Python + Git preinstalled",
+        "what": "tooling developer",
+        "implementation": "`python3`, `git` (dasar Fedora) + `code` opsional",
+        "status": "✅",
+        "evidence": "`installer/install-ci-deps.sh`"
+      },
+      {
+        "id": "W37",
+        "feature": "Satu tombol pindah Win10 ↔ Win11 / light–dark",
+        "what": "tema global",
+        "implementation": "PowerTools → Personalization (Dark/Light) + `raport-layout win11/win10`",
+        "status": "✅",
+        "evidence": "screenshot 13, 15"
+      },
+      {
+        "id": "W38",
+        "feature": "Lisensi GPLv3",
+        "what": "lisensi kode",
+        "implementation": "RAPort OS juga **GPLv3** (`LICENSE`)",
+        "status": "✅",
+        "evidence": "`LICENSE`"
+      }
+    ]
+  },
+  "zorin": {
+    "total": 30,
+    "counts": {
+      "native": 16,
+      "oneclick": 10,
+      "equiv": 3,
+      "na": 1
+    },
+    "rows": [
+      {
+        "id": "Z01",
+        "feature": "Basis GNOME 46 / Ubuntu 24.04 (Core/Pro)",
+        "what": "desktop GNOME dimodifikasi",
+        "implementation": "XFCE 4.20 + shell sendiri",
+        "status": "🟡",
+        "evidence": "`docs/FEATURE-MATRIX-ZORIN.md`"
+      },
+      {
+        "id": "Z02",
+        "feature": "Zorin Appearance (satu aplikasi untuk semua tampilan)",
+        "what": "layout, tema, aksen, font, panel",
+        "implementation": "**PowerTools** 8 halaman + `raport-layout` CLI",
+        "status": "✅",
+        "evidence": "screenshot 04, 14"
+      },
+      {
+        "id": "Z03",
+        "feature": "**Windows-like layout** (Core)",
+        "what": "taskbar bawah + start kiri",
+        "implementation": "preset `win10`",
+        "status": "✅",
+        "evidence": "`screenshots/15-layout-win10.png`"
+      },
+      {
+        "id": "Z04",
+        "feature": "**Touch layout** (Core)",
+        "what": "target sentuh besar",
+        "implementation": "preset `touch` (panel 62 px, ikon 44 px)",
+        "status": "✅",
+        "evidence": "`raport-layout touch`"
+      },
+      {
+        "id": "Z05",
+        "feature": "**Windows List-like layout** (Core)",
+        "what": "judul jendela di taskbar",
+        "implementation": "preset `winlist` (`show-labels=true`)",
+        "status": "✅",
+        "evidence": "`raport-layout winlist`"
+      },
+      {
+        "id": "Z06",
+        "feature": "**GNOME Shell-like layout** (Core)",
+        "what": "top bar + overview",
+        "implementation": "preset `gnome` (panel atas `p=11`)",
+        "status": "✅",
+        "evidence": "`raport-layout gnome`"
+      },
+      {
+        "id": "Z07",
+        "feature": "**Windows 11-like layout** (Pro)",
+        "what": "taskbar tengah mengambang",
+        "implementation": "preset `win11` — **default RAPort OS**",
+        "status": "✅",
+        "evidence": "`screenshots/01-desktop.png`"
+      },
+      {
+        "id": "Z08",
+        "feature": "**macOS-like layout** (Pro)",
+        "what": "top bar + dock bawah, tombol kiri",
+        "implementation": "preset `macos` (panel-2 dock; tema `…-LeftBtn` untuk tombol kiri)",
+        "status": "✅",
+        "evidence": "`screenshots/16-layout-macos.png`"
+      },
+      {
+        "id": "Z09",
+        "feature": "**Windows Classic layout** (Pro)",
+        "what": "taskbar klasik + label",
+        "implementation": "preset `winclassic`",
+        "status": "✅",
+        "evidence": "`raport-layout winclassic`"
+      },
+      {
+        "id": "Z10",
+        "feature": "**ChromeOS-like layout** (Pro)",
+        "what": "shelf mengambang",
+        "implementation": "preset `chromeos` (56 % lebar, 48 px)",
+        "status": "✅",
+        "evidence": "`raport-layout chromeos`"
+      },
+      {
+        "id": "Z11",
+        "feature": "**Compact panel layout** (Pro)",
+        "what": "panel kecil, hemat ruang",
+        "implementation": "preset `compact` (32 %, 30 px, autohide)",
+        "status": "✅",
+        "evidence": "`raport-layout compact`"
+      },
+      {
+        "id": "Z12",
+        "feature": "**Ubuntu-like layout** (Pro)",
+        "what": "top bar + dock kiri",
+        "implementation": "preset `ubuntu` (dock vertikal `p=5`)",
+        "status": "✅",
+        "evidence": "`screenshots/17-layout-ubuntu.png`"
+      },
+      {
+        "id": "Z13",
+        "feature": "**elementary OS-like layout** (Pro)",
+        "what": "top bar + dock tengah",
+        "implementation": "preset `elementary`",
+        "status": "✅",
+        "evidence": "`raport-layout elementary`"
+      },
+      {
+        "id": "Z14",
+        "feature": "**Cinnamon-like layout** (Pro)",
+        "what": "panel gelap penuh",
+        "implementation": "preset `cinnamon` (42 px + `background-rgba` gelap)",
+        "status": "✅",
+        "evidence": "`raport-layout cinnamon`"
+      },
+      {
+        "id": "Z15",
+        "feature": "Panel mengambang + sudut membulat (18.0)",
+        "what": "desain panel baru",
+        "implementation": "panel `p=12` (tengah, mengambang) + sudut membulat di tema xfwm4",
+        "status": "✅",
+        "evidence": "screenshot 01"
+      },
+      {
+        "id": "Z16",
+        "feature": "Zorin Connect (phone link)",
+        "what": "notifikasi, file, clipboard, remote",
+        "implementation": "**KDE Connect** (proyek bebas yang sama keluarganya)",
+        "status": "🔵",
+        "evidence": "fitur `phone-connect`"
+      },
+      {
+        "id": "Z17",
+        "feature": "Windows App Support + database 240+ installer",
+        "what": "deteksi `.exe` dan alternatifnya",
+        "implementation": "`wine` + aksi Thunar + katalog PowerTools (33 entri)",
+        "status": "✅",
+        "evidence": "fitur `wine`, `features.json`"
+      },
+      {
+        "id": "Z18",
+        "feature": "Suite kreatif: video editor (Pro)",
+        "what": "editing video multi-track",
+        "implementation": "`kdenlive`",
+        "status": "🔵",
+        "evidence": "fitur `videoedit`"
+      },
+      {
+        "id": "Z19",
+        "feature": "Suite kreatif: image editor (Pro)",
+        "what": "editor foto/PSD",
+        "implementation": "`gimp`",
+        "status": "🔵",
+        "evidence": "fitur `photoedit`"
+      },
+      {
+        "id": "Z20",
+        "feature": "Suite kreatif: ilustrasi (Pro)",
+        "what": "vektor",
+        "implementation": "`inkscape`",
+        "status": "🔵",
+        "evidence": "fitur `vector`"
+      },
+      {
+        "id": "Z21",
+        "feature": "Suite kreatif: DAW (Pro)",
+        "what": "audio workstation",
+        "implementation": "`ardour8`",
+        "status": "🔵",
+        "evidence": "fitur `audio`"
+      },
+      {
+        "id": "Z22",
+        "feature": "Suite kreatif: animasi & 3D (Pro)",
+        "what": "3D + animasi",
+        "implementation": "`blender`",
+        "status": "🔵",
+        "evidence": "fitur `3d`"
+      },
+      {
+        "id": "Z23",
+        "feature": "Produktivitas: manajer tugas (Pro)",
+        "what": "to-do + sinkron",
+        "implementation": "`planify`",
+        "status": "🔵",
+        "evidence": "fitur `tasks`"
+      },
+      {
+        "id": "Z24",
+        "feature": "Produktivitas: catatan tulisan tangan (Pro)",
+        "what": "anotasi PDF/pen",
+        "implementation": "`xournalpp`",
+        "status": "🔵",
+        "evidence": "fitur `notes`"
+      },
+      {
+        "id": "Z25",
+        "feature": "Produktivitas: Deskflow (Pro)",
+        "what": "satu keyboard/mouse lintas komputer",
+        "implementation": "`deskflow`",
+        "status": "🔵",
+        "evidence": "fitur `deskflow`"
+      },
+      {
+        "id": "Z26",
+        "feature": "Produktivitas: Network Displays (Pro)",
+        "what": "layar nirkabel",
+        "implementation": "`gnome-network-displays`",
+        "status": "🔵",
+        "evidence": "fitur `netdisplay`"
+      },
+      {
+        "id": "Z27",
+        "feature": "Wallpaper abstrak eksklusif (Pro)",
+        "what": "aset seni",
+        "implementation": "3 wallpaper bloom orisinal",
+        "status": "🟡",
+        "evidence": "`assets/wallpapers/`"
+      },
+      {
+        "id": "Z28",
+        "feature": "Toko aplikasi (Ubuntu/Flatpak/Snap)",
+        "what": "software center",
+        "implementation": "Flatpak + Flathub + `dnf`/`dnfdragora` (padanan)",
+        "status": "🟡",
+        "evidence": "`installer/raport-full.sh`"
+      },
+      {
+        "id": "Z29",
+        "feature": "Snap Assist / Tiling Shell (6 tata letak)",
+        "what": "tiling bergaya Windows",
+        "implementation": "snap `Super+←/→/↑` di xfwm4 + helper",
+        "status": "✅",
+        "evidence": "`screenshots/11-window-snapping.png`"
+      },
+      {
+        "id": "Z30",
+        "feature": "Jelly animation · Desktop Cube · instalasi satu klik · dukungan instalasi",
+        "what": "efek & jasa",
+        "implementation": "⛔ tidak portabel ke WM tanpa komposit / berupa jasa berbayar",
+        "status": "⛔",
+        "evidence": "`docs/FEATURE-MATRIX-ZORIN.md`"
+      }
+    ]
+  },
+  "editions": [
+    {
+      "id": "nano",
+      "name": "RAPort OS Nano",
+      "features": 6,
+      "ram_min_gb": 2,
+      "boot": "ram"
+    },
+    {
+      "id": "air",
+      "name": "RAPort OS Air",
+      "features": 13,
+      "ram_min_gb": 4,
+      "boot": "hybrid"
+    },
+    {
+      "id": "pro",
+      "name": "RAPort OS Pro",
+      "features": 33,
+      "ram_min_gb": 8,
+      "boot": "disk"
+    }
+  ]
+}

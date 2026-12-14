@@ -50,7 +50,7 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-d.text((PAD + 4, 26), "RAPort OS 2 — Fedora XFCE, Windows 11-class shell",
+d.text((PAD + 4, 26), "RAPort OS — Fedora XFCE, Windows 11-class shell",
        font=font(34, True), fill=(240, 243, 250))
 d.text((PAD + 4, 66), "captured headlessly on Xvfb in GitHub Actions", font=font(19),
        fill=(120, 160, 255))

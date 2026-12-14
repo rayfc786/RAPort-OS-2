@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAPort OS 2 - headless screenshot pipeline (outer harness).
+# RAPort OS - headless screenshot pipeline (outer harness).
 #
 # Starts Xvfb, then boots a *real* XFCE session as an unprivileged desktop user
 # inside a private D-Bus session, lets capture-inner.sh drive + photograph the

@@ -1,4 +1,4 @@
-# RAPort OS 2 - Fedora XFCE respin kickstart (Professional Workstation edition)
+# RAPort OS - Fedora XFCE respin kickstart (Professional Workstation edition)
 # Build:  livemedia-creator --ks iso/raport-os.ks --iso-only --releasever 45
 # See docs/ISO-BUILD.md
 text
@@ -86,12 +86,12 @@ usermod -aG wheel raport 2>/dev/null || true
 
 # ---- release identity --------------------------------------------------
 cat > /etc/raport-os-release <<'REL'
-RAPort OS 2.0.0 (Professional Workstation)
+RAPort OS 1.0.0 (Professional Workstation)
 Base: Fedora Linux with XFCE
 Shell: RAPort Win11 shell - PowerTools, taskbar, Win11 decorations
 Support: https://github.com/rayfc786/RAPort-OS-2
 REL
-sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="RAPort OS 2 (Professional Workstation)"/' /etc/os-release
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="RAPort OS (Professional Workstation)"/' /etc/os-release
 %end
 
 %post --nochroot

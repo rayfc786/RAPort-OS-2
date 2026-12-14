@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=RAPort Full Setup
-Comment=Activate every RAPort OS 2 feature pack (one click)
+Comment=Activate every RAPort OS feature pack (one click)
 Exec=pkexec /usr/local/bin/raport-full --yes --notify
 Icon=system-software-install
 Terminal=true
