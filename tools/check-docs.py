@@ -166,6 +166,8 @@ def main() -> int:
              bool(e.get("boot", {}).get("mode")), f"{eid} boot.mode missing")
         want(f"edition {eid} declares an ISO estimate",
              bool(e.get("iso", {}).get("estimated_mb")), f"{eid} iso.estimated_mb missing")
+        want(f"edition {eid} declares a build disk size",
+             bool(e.get("iso", {}).get("build_disk_mb")), f"{eid} iso.build_disk_mb missing")
     if editions:
         by_id = {e.get("id"): e for e in editions}
         nano, air, pro = by_id.get("nano", {}), by_id.get("air", {}), by_id.get("pro", {})
@@ -259,6 +261,9 @@ def main() -> int:
          "kickstart does not install the shell payload")
     want("kickstart keeps MiniOS-style plumbings",
          "dracut-live" in ks and "zram-generator" in ks, "live plumbing packages missing")
+    want("kickstart declares a root partition for livemedia-creator",
+         "part / --fstype=ext4" in ks and "clearpart" in ks,
+         "no part/clearpart lines — livemedia-creator cannot size the image")
 
     failed = 0
     for label, ok, detail in checks:

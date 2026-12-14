@@ -51,6 +51,10 @@ firewall --enabled --service=mdns
 network --bootproto=dhcp --device=link --activate
 # install source: the Fedora release this edition is built from
 url --url="{repo_url}"
+# livemedia-creator --no-virt installs into a loopback disk image, so the
+# kickstart must declare a root partition; the ISO itself is built from it.
+clearpart --all --initlabel
+part / --fstype=ext4 --size={build_disk_mb}
 rootpw --plaintext raport
 user --name=raport --groups=wheel --plaintext --password=raport
 {services_line}
@@ -276,6 +280,7 @@ def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR,
         boot_mode=ed["boot"]["mode"],
         ram_post=(RAM_POST if ed["boot"]["mode"] != "disk" else ZRAM_ONLY_POST),
         payload_dir=payload_dir, repo_url=repo_url,
+        build_disk_mb=ed["iso"].get("build_disk_mb", 8192),
         flatpak_post=flatpak_post(ed)).replace("live-plumbing", LIVE_PLUMBING.rstrip())
 
     dest = outdir / f"raport-os-{ed['id']}.ks"

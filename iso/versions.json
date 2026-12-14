@@ -7,7 +7,9 @@
       "id": "nano",
       "name": "RAPort OS Nano",
       "tagline": "Seluruh sistem berjalan di RAM — turunan ide MiniOS, basis Fedora",
-      "lineage": ["minios"],
+      "lineage": [
+        "minios"
+      ],
       "target_hw": {
         "ram_min_gb": 2,
         "ram_recommended_gb": 3,
@@ -25,20 +27,47 @@
           "quiet",
           "rhgb"
         ],
-        "squashfs": { "compression": "zstd", "block_size": 1048576 },
-        "zram": { "size": "ram/2", "algorithm": "zstd" },
+        "squashfs": {
+          "compression": "zstd",
+          "block_size": 1048576
+        },
+        "zram": {
+          "size": "ram/2",
+          "algorithm": "zstd"
+        },
         "persistence": "opsional: changes.dat di USB (rd.live.overlay=LABEL=RAPORTCHANGES)"
       },
-      "iso": { "estimated_mb": 1150, "compression": "zstd-19", "desktop": "xfce" },
-      "features": ["shell", "layouts", "archive", "flatpak", "browsers", "downloader"],
-      "packages_extra": ["xfce4-panel", "xfwm4", "xfce4-terminal", "thunar", "zram-generator"],
+      "iso": {
+        "estimated_mb": 1150,
+        "compression": "zstd-19",
+        "desktop": "xfce",
+        "build_disk_mb": 5120
+      },
+      "features": [
+        "shell",
+        "layouts",
+        "archive",
+        "flatpak",
+        "browsers",
+        "downloader"
+      ],
+      "packages_extra": [
+        "xfce4-panel",
+        "xfwm4",
+        "xfce4-terminal",
+        "thunar",
+        "zram-generator"
+      ],
       "notes": "Tanpa LibreOffice/Wine/creative suite. Target: laptop lama 2 GB, netbook, mesin uji."
     },
     {
       "id": "air",
       "name": "RAPort OS Air",
       "tagline": "Seimbangan: Windows-app support + office + phone link, tetap ringan",
-      "lineage": ["minios", "winux"],
+      "lineage": [
+        "minios",
+        "winux"
+      ],
       "target_hw": {
         "ram_min_gb": 4,
         "ram_recommended_gb": 6,
@@ -55,22 +84,55 @@
           "quiet",
           "rhgb"
         ],
-        "squashfs": { "compression": "zstd", "block_size": 1048576 },
-        "zram": { "size": "ram/3", "algorithm": "zstd" },
+        "squashfs": {
+          "compression": "zstd",
+          "block_size": 1048576
+        },
+        "zram": {
+          "size": "ram/3",
+          "algorithm": "zstd"
+        },
         "persistence": "instal ke disk (Anaconda) atau changes.dat"
       },
-      "iso": { "estimated_mb": 2100, "compression": "zstd-19", "desktop": "xfce" },
-      "features": ["shell", "layouts", "wine", "flatpak", "onlyoffice", "browsers", "archive",
-                   "onedrive", "codecs", "firewall", "backup", "phone-connect", "downloader"],
-      "packages_extra": ["libreoffice-writer", "libreoffice-calc", "libreoffice-impress",
-                         "zram-generator", "timeshift"],
+      "iso": {
+        "estimated_mb": 2100,
+        "compression": "zstd-19",
+        "desktop": "xfce",
+        "build_disk_mb": 7168
+      },
+      "features": [
+        "shell",
+        "layouts",
+        "wine",
+        "flatpak",
+        "onlyoffice",
+        "browsers",
+        "archive",
+        "onedrive",
+        "codecs",
+        "firewall",
+        "backup",
+        "phone-connect",
+        "downloader"
+      ],
+      "packages_extra": [
+        "libreoffice-writer",
+        "libreoffice-calc",
+        "libreoffice-impress",
+        "zram-generator",
+        "timeshift"
+      ],
       "notes": "Default rekomendasi untuk laptop 4-6 GB. Semua fitur Winux 'Free' + Windows App Support."
     },
     {
       "id": "pro",
       "name": "RAPort OS Pro",
       "tagline": "Semua fitur Winux + Zorin (termasuk yang di sana berbayar), satu instalasi",
-      "lineage": ["winux", "zorin", "minios"],
+      "lineage": [
+        "winux",
+        "zorin",
+        "minios"
+      ],
       "target_hw": {
         "ram_min_gb": 8,
         "ram_recommended_gb": 16,
@@ -81,20 +143,75 @@
       },
       "boot": {
         "mode": "disk",
-        "kernel_args": ["quiet", "rhgb", "zswap.enabled=1"],
-        "squashfs": { "compression": "zstd", "block_size": 1048576 },
-        "zram": { "size": "ram/4", "algorithm": "zstd" },
+        "kernel_args": [
+          "quiet",
+          "rhgb",
+          "zswap.enabled=1"
+        ],
+        "squashfs": {
+          "compression": "zstd",
+          "block_size": 1048576
+        },
+        "zram": {
+          "size": "ram/4",
+          "algorithm": "zstd"
+        },
         "persistence": "instal ke disk (Anaconda, btrfs + snapper)"
       },
-      "iso": { "estimated_mb": 3400, "compression": "zstd-19", "desktop": "xfce" },
-      "features": ["shell", "layouts", "wine", "flatpak", "onlyoffice", "browsers", "archive",
-                   "onedrive", "steam", "heroic", "mangohud", "codecs", "obs", "activedirectory",
-                   "firewall", "backup", "zfs", "remoteaccess", "identity", "monitoring",
-                   "phone-connect", "videoedit", "photoedit", "vector", "3d", "audio", "tasks",
-                   "notes", "deskflow", "netdisplay", "bottles", "android", "downloader"],
-      "packages_extra": ["kdenlive", "gimp", "inkscape", "blender", "ardour8", "planify",
-                         "xournalpp", "deskflow", "gnome-network-displays", "snapper",
-                         "virtualbox-guest-additions"],
+      "iso": {
+        "estimated_mb": 3400,
+        "compression": "zstd-19",
+        "desktop": "xfce",
+        "build_disk_mb": 11264
+      },
+      "features": [
+        "shell",
+        "layouts",
+        "wine",
+        "flatpak",
+        "onlyoffice",
+        "browsers",
+        "archive",
+        "onedrive",
+        "steam",
+        "heroic",
+        "mangohud",
+        "codecs",
+        "obs",
+        "activedirectory",
+        "firewall",
+        "backup",
+        "zfs",
+        "remoteaccess",
+        "identity",
+        "monitoring",
+        "phone-connect",
+        "videoedit",
+        "photoedit",
+        "vector",
+        "3d",
+        "audio",
+        "tasks",
+        "notes",
+        "deskflow",
+        "netdisplay",
+        "bottles",
+        "android",
+        "downloader"
+      ],
+      "packages_extra": [
+        "kdenlive",
+        "gimp",
+        "inkscape",
+        "blender",
+        "ardour8",
+        "planify",
+        "xournalpp",
+        "deskflow",
+        "gnome-network-displays",
+        "snapper",
+        "virtualbox-guest-additions"
+      ],
       "notes": "33 fitur katalog aktif. Setara Winux Pro + Zorin OS Pro tanpa biaya lisensi."
     }
   ]
