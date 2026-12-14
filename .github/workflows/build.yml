@@ -237,7 +237,8 @@ jobs:
         run: |
           set -eux
           ED="${{ matrix.edition }}"
-          mkdir -p "/var/tmp/result-$ED" "/var/tmp/lmc-$ED"
+          # livemedia-creator refuses to start if these already exist
+          rm -rf "/var/tmp/result-$ED" "/var/tmp/lmc-$ED" "/var/tmp/build-$ED.log"
           livemedia-creator \
             --make-iso \
             --no-virt \
@@ -248,9 +249,9 @@ jobs:
             --iso-name "RAPort-OS-$ED-x86_64.iso" \
             --resultdir "/var/tmp/result-$ED" \
             --tmp "/var/tmp/lmc-$ED" \
-            --logfile "/var/tmp/lmc-$ED/build.log"
+            --logfile "/var/tmp/build-$ED.log"
           ls -lh "/var/tmp/result-$ED"
-          tail -20 "/var/tmp/lmc-$ED/build.log" || true
+          tail -30 "/var/tmp/build-$ED.log" || true
 
       - name: Checksum + summary
         run: |
@@ -287,7 +288,7 @@ jobs:
         with:
           name: raport-os-iso-${{ matrix.edition }}-logs
           path: |
-            /var/tmp/lmc-${{ matrix.edition }}/*.log
+            /var/tmp/build-${{ matrix.edition }}.log
             /var/tmp/result-${{ matrix.edition }}/*.log
             /tmp/raport-payload/ks/raport-os-${{ matrix.edition }}.ks
           retention-days: 14
