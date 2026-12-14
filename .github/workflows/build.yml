@@ -9,8 +9,8 @@ on:
     branches: [main]
     paths-ignore:
       - 'screenshots/**'
-      - 'docs/gallery.png'
-      - 'docs/hero.png'
+      - 'docs/SHOTS.md'
+      - 'iso/generated/**'
       - '**/*.md'
   pull_request:
   workflow_dispatch:
@@ -19,6 +19,10 @@ on:
         description: 'Skip dependency install (faster re-run, needs warm image)'
         type: boolean
         default: false
+      build_iso:
+        description: 'Build the three live ISOs after the shell job passes'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -118,7 +122,7 @@ jobs:
         run: bash scripts/capture-screenshots.sh
 
       - name: Compose documentation gallery
-        run: python3 tools/gen-gallery.py || echo "gallery step skipped"
+        run: python3 tools/gen-shots.py
 
       - name: Show captured artefacts
         if: always()
@@ -184,3 +188,108 @@ jobs:
           git -C "$WS" commit -m "ci(fedora-${{ matrix.fedora }}): refresh shell screenshots + verification report [skip ci]"
           git -C "$WS" push origin "HEAD:${GITHUB_REF_NAME}" || echo "push skipped"
           exit 0
+
+  # ---------------------------------------------------------------------------
+  # Real ISO build. Runs after the shell job has proved the desktop works, in a
+  # privileged Fedora container (livemedia-creator needs mount/loop privileges),
+  # one job per edition. The ISO is uploaded as a workflow artefact.
+  # ---------------------------------------------------------------------------
+  iso-build:
+    name: ISO · RAPort OS ${{ matrix.edition }}
+    needs: [shell-build]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.build_iso ||
+      contains(github.event.head_commit.message || '', '[iso]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [nano, air, pro]
+    container:
+      image: fedora:45
+      options: --user root --privileged
+
+    steps:
+      - name: Bootstrap the ISO toolchain
+        run: |
+          set -eux
+          dnf -y install --setopt=install_weak_deps=False \
+            git tar gzip xz which findutils procps-ng util-linux dnf-plugins-core curl
+          dnf -y install --setopt=install_weak_deps=False \
+            lorax pykickstart anaconda-tui anaconda-install-env-deps \
+            xorriso squashfs-tools syslinux isomd5sum createrepo_c
+          nproc; free -m | head -2; df -h / /var/tmp | tail -3
+
+      - name: Checkout RAPort-OS-2
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Render kickstart + payload
+        run: |
+          set -eux
+          python3 tools/build-iso.py --validate
+          bash tools/build-payload.sh "${{ matrix.edition }}" /tmp/raport-payload
+          tar -tzf /tmp/raport-payload/repo.tar.gz | head -20
+
+      - name: Build the live ISO (livemedia-creator, no-virt)
+        run: |
+          set -eux
+          ED="${{ matrix.edition }}"
+          mkdir -p "/var/tmp/result-$ED" "/var/tmp/lmc-$ED"
+          livemedia-creator \
+            --make-iso \
+            --no-virt \
+            --ks "/tmp/raport-payload/ks/raport-os-$ED.ks" \
+            --project "RAPort OS" \
+            --releasever 45 \
+            --volid "RAPORT_OS_$(echo "$ED" | tr '[:lower:]' '[:upper:]')" \
+            --iso-name "RAPort-OS-$ED-x86_64.iso" \
+            --title "RAPort OS $(echo "$ED" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')" \
+            --resultdir "/var/tmp/result-$ED" \
+            --tmp "/var/tmp/lmc-$ED" \
+            --repo https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
+            --logfile "/var/tmp/lmc-$ED/build.log"
+          ls -lh "/var/tmp/result-$ED"
+
+      - name: Checksum + summary
+        run: |
+          set -eux
+          ED="${{ matrix.edition }}"
+          ISO=$(ls "/var/tmp/result-$ED"/*.iso | head -1)
+          sha256sum "$ISO" | tee "/var/tmp/result-$ED/SHA256SUMS"
+          SIZE=$(du -h "$ISO" | cut -f1)
+          {
+            echo "### RAPort OS $ED — ISO built"
+            echo ""
+            echo '```'
+            cat "/var/tmp/result-$ED/SHA256SUMS"
+            echo '```'
+            echo ""
+            echo "- ukuran: **$SIZE**"
+            echo "- boot: \`$(cat /tmp/raport-payload/cmdline.txt)\`"
+          } >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload the ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-os-iso-${{ matrix.edition }}
+          path: |
+            /var/tmp/result-${{ matrix.edition }}/*.iso
+            /var/tmp/result-${{ matrix.edition }}/SHA256SUMS
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload build logs (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-os-iso-${{ matrix.edition }}-logs
+          path: |
+            /var/tmp/lmc-${{ matrix.edition }}/*.log
+            /var/tmp/result-${{ matrix.edition }}/*.log
+            /tmp/raport-payload/ks/raport-os-${{ matrix.edition }}.ks
+          retention-days: 14
+          if-no-files-found: warn

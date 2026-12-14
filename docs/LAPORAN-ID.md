@@ -30,7 +30,7 @@ Alur tiap push pada `main`:
 5. `scripts/capture-screenshots.sh` menyalakan Xvfb, login sebagai user `raport` di dalam
    `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **18 screenshot**
    1920×1080 → artefak `raport-os-2-shell-screenshots` + `raport-os-2-diagnostics`.
-6. `tools/gen-gallery.py` merakit `docs/gallery.png` (kontak sheet) dan `docs/hero.png`.
+6. `tools/gen-shots.py` menulis `docs/SHOTS.md` — indeks 18 screenshot **terpisah** (tanpa montase).
 
 Job **gagal** kalau jumlah screenshot < 5, jadi badge hijau berarti shell benar-benar
 ter-render — bukan sekadar skrip selesai.
@@ -57,7 +57,7 @@ ter-render — bukan sekadar skrip selesai.
 | 17 | `17-layout-ubuntu.png` | Layout Ubuntu: top bar + **dock vertikal kiri** |
 | 18 | `18-desktop-final.png` | Desktop akhir setelah semua scene |
 
-Kontak sheet: `docs/gallery.png` (18 gambar) · banner: `docs/hero.png`.
+Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (18 berkas) · indeks: `docs/SHOTS.md`.
 
 ---
 

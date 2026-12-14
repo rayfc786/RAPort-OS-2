@@ -225,6 +225,41 @@ def main() -> int:
     want("CI runs the reference extractor", "extract-reference.py" in wf,
          "workflow does not extract references")
 
+    # ---- screenshots must stay separate files, never a montage -------------------
+    shots_dir = ROOT / "screenshots"
+    shot_files = sorted(p.name for p in shots_dir.glob("*.png"))
+    want("screenshots exist as separate PNG files", len(shot_files) >= 18,
+         f"found {len(shot_files)} png in screenshots/")
+    want("no combined gallery image is shipped",
+         not (ROOT / "docs/gallery.png").exists() and not (ROOT / "docs/hero.png").exists(),
+         "docs/gallery.png or docs/hero.png still present")
+    want("docs/SHOTS.md indexes the screenshots", (ROOT / "docs/SHOTS.md").exists(),
+         "missing docs/SHOTS.md")
+    shotsmd = read(ROOT / "docs/SHOTS.md")
+    missing_links = [f for f in shot_files if f"../screenshots/{f}" not in shotsmd]
+    want("SHOTS.md links every screenshot individually", not missing_links,
+         f"unlisted: {missing_links[:3]}")
+    want("README embeds the screenshots individually",
+         "docs/SHOTS.md" in readme and "docs/gallery.png" not in readme,
+         "README still points at the montage")
+
+    # ---- the ISO build is wired into CI ----------------------------------------
+    want("CI has an iso-build job", "iso-build:" in wf, "no iso-build job in build.yml")
+    want("iso-build uses livemedia-creator --make-iso",
+         "--make-iso" in wf and "livemedia-creator" in wf, "no livemedia-creator invocation")
+    want("iso-build uploads the ISO as an artefact",
+         "raport-os-iso-${{ matrix.edition }}" in wf, "no ISO artefact upload")
+    want("iso-build depends on the shell job", "needs: [shell-build]" in wf,
+         "iso-build does not wait for the shell job")
+    want("payload builder exists", (ROOT / "tools/build-payload.sh").exists(),
+         "missing tools/build-payload.sh")
+    ks = read(ROOT / "tools/build-iso.py")
+    want("kickstart injects the RAPort payload",
+         "repo.tar.gz" in ks and "apply-profile.sh --system" in ks,
+         "kickstart does not install the shell payload")
+    want("kickstart keeps MiniOS-style plumbings",
+         "dracut-live" in ks and "zram-generator" in ks, "live plumbing packages missing")
+
     failed = 0
     for label, ok, detail in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {label}" + ("" if ok else f"  ({detail})"))

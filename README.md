@@ -56,19 +56,25 @@ and the three kickstarts are re-proved constantly rather than trusted.
 
 ---
 
-## Shell gallery (captured headlessly in GitHub Actions)
+## Shell gallery — every screenshot is a separate file
 
-![RAPort OS shell](docs/gallery.png)
+There is **no contact sheet and no montage**: each surface of the shell is its own PNG in
+[`screenshots/`](screenshots), captured headlessly in GitHub Actions. Full list with
+captions: **[docs/SHOTS.md](docs/SHOTS.md)**.
 
 | | |
 |---|---|
-| ![desktop](screenshots/01-desktop.png) **Desktop** — translucent taskbar, original bloom wallpaper | ![start](screenshots/02-start-menu.png) **Start menu** — Super opens Whisker |
-| ![powertools](screenshots/03-powertools-home.png) **PowerTools** — System overview | ![personalization](screenshots/04-powertools-personalization.png) **Personalization** — themes, accents, wallpaper |
-| ![apps](screenshots/05-powertools-apps.png) **Apps & Features** — dnf catalogue | ![enterprise](screenshots/06-powertools-enterprise.png) **Enterprise & Security** |
-| ![files](screenshots/07-thunar-files.png) **Thunar** — Explorer-style | ![terminal](screenshots/08-terminal.png) **Terminal** |
-| ![taskmanager](screenshots/09-taskmanager.png) **Task Manager** | ![snapping](screenshots/11-window-snapping.png) **Win11 snapping** — `Super+←/→` |
+| ![desktop](screenshots/01-desktop.png) **01 · Desktop** — translucent taskbar, original bloom wallpaper | ![start](screenshots/02-start-menu.png) **02 · Start menu** — `Super` opens Whisker |
+| ![powertools](screenshots/03-powertools-home.png) **03 · PowerTools** — System overview | ![personalization](screenshots/04-powertools-personalization.png) **04 · Personalization** — themes, accents, wallpaper |
+| ![apps](screenshots/05-powertools-apps.png) **05 · Apps & Features** — dnf catalogue | ![enterprise](screenshots/06-powertools-enterprise.png) **06 · Enterprise & Security** |
+| ![files](screenshots/07-thunar-files.png) **07 · Thunar** — Explorer-style files | ![terminal](screenshots/08-terminal.png) **08 · Terminal** |
+| ![taskmanager](screenshots/09-taskmanager.png) **09 · Task Manager** | ![appfinder](screenshots/10-app-finder.png) **10 · App Finder** — `Super+R` |
+| ![snapping](screenshots/11-window-snapping.png) **11 · Win11 snapping** — `Super+←/→` | ![notifications](screenshots/12-notification-center.png) **12 · Notification centre** |
+| ![light](screenshots/13-light-mode.png) **13 · Light shell mode** | ![layouts](screenshots/14-powertools-layouts.png) **14 · PowerTools layouts** |
+| ![win10](screenshots/15-layout-win10.png) **15 · Windows-like layout** | ![macos](screenshots/16-layout-macos.png) **16 · macOS layout** — top bar + dock, buttons left |
+| ![ubuntu](screenshots/17-layout-ubuntu.png) **17 · Ubuntu layout** — top bar + left dock | ![final](screenshots/18-desktop-final.png) **18 · Desktop, final state** |
 
-*(Images are produced by the pipeline itself — no mockups.)*
+*(Images are produced by the pipeline itself — no mockups, no stitched overview image.)*
 
 ---
 
@@ -132,7 +138,7 @@ container: fedora:45                     # real Fedora, not a mock
 → scripts/apply-profile.sh --ci          # install theme + xfconf profile
 → scripts/verify-profile.sh              # gates + features-state.json + report
 → scripts/capture-screenshots.sh         # Xvfb :99 → xfce4-session → 14 shots
-→ tools/gen-gallery.py                   # docs/gallery.png, docs/hero.png
+→ tools/gen-shots.py                     # docs/SHOTS.md (satu gambar per tampilan)
 → artifacts + auto-commit to screenshots/
 ```
 
@@ -159,7 +165,7 @@ theme/      RAPort-Win11, RAPort-Win11-Dark (GTK3 CSS + xfwm4 assets)
 config/     full xfconf desktop profile (panel, xfwm4, xsettings, shortcuts…)
 apps/       PowerTools (GTK3) + features.json catalogue
 scripts/    apply-profile · verify-profile · capture-screenshots · raport-win
-tools/      gen-assets.py · gen-gallery.py
+tools/      gen-assets.py · gen-shots.py · build-iso.py · build-payload.sh
 iso/        raport-os.ks (Fedora respin kickstart)
 docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 ```

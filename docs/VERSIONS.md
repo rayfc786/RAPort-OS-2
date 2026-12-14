@@ -90,6 +90,11 @@ python3 tools/build-iso.py --validate             # cek fitur vs features.json
 python3 tools/build-iso.py --render-all --outdir iso/generated
 ```
 
+Setiap edisi juga **dibangun jadi ISO nyata** oleh job `iso-build` di GitHub Actions
+(`livemedia-creator --make-iso --no-virt` di container Fedora 45 privileged). Artefak:
+`raport-os-iso-{nano,air,pro}` berisi `RAPort-OS-<edisi>-x86_64.iso` + `SHA256SUMS`.
+Cara memicu dan detail perintahnya: **[ISO-BUILD.md](ISO-BUILD.md) §0**.
+
 Keluaran: `iso/generated/raport-os-{nano,air,pro}.ks` + `cmdline-<edisi>.txt` + salinan
 konfigurasi `iso/ram/`. Build ISO sebenarnya (butuh host privileged/KVM) dijelaskan di
 `docs/ISO-BUILD.md`; verifikasi otomatis di CI ada di `.github/workflows/build.yml`
@@ -97,8 +102,9 @@ konfigurasi `iso/ram/`. Build ISO sebenarnya (butuh host privileged/KVM) dijelas
 
 ## 6. Batas jujur
 
-* ISO belum dibangun di CI (runner tanpa `/dev/kvm`); yang diverifikasi adalah kickstart,
-  matriks edisi, dan konfigurasi RAM.
-* Ukuran ISO adalah **perkiraan** dari daftar paket, bukan hasil kompresi nyata.
+* ISO dibangun tanpa KVM (`--no-virt`), jadi yang diuji-coba adalah *pembangunan* ISO-nya;
+  boot-nya sendiri tidak difoto secara otomatis di CI.
+* Ukuran ISO di tabel adalah **perkiraan** dari daftar paket; ukuran sebenarnya muncul di
+  ringkasan setiap job `iso-build`.
 * Nano tidak bisa menjalankan aplikasi Windows atau suite kreatif — itu pilihan desain,
   bukan bug.

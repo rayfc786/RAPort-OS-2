@@ -5,15 +5,22 @@
     tools/build-iso.py --render nano --out /tmp/nano.ks
     tools/build-iso.py --render-all --outdir iso/generated
     tools/build-iso.py --validate            # check the matrix against features.json
+    tools/build-iso.py --payload /tmp/raport-payload --render-all
 
 The editions are the product ladder (Nano / Air / Pro). Everything that decides what a
 release contains lives in iso/versions.json; this script only renders it into a kickstart
 plus the RAM-boot configuration files, so an ISO build stays reproducible.
+
+The rendered kickstart expects a *payload* directory on the build host (created by
+`tools/build-payload.sh`): a tarball of this repository plus the RAM configuration and the
+edition's kernel command line. `%post --nochroot` copies it into the installed tree, then
+`apply-profile.sh --system` turns it into the RAPort OS desktop.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = ROOT / "iso/versions.json"
 FEATURES = ROOT / "apps/powertools/features.json"
 RAMDIR = ROOT / "iso/ram"
+
+PAYLOAD_DIR = "/tmp/raport-payload"
 
 HEADER = """\
 # RAPort OS — generated kickstart ({edition_id})
@@ -32,71 +41,146 @@ HEADER = """\
 lang en_US.UTF-8
 keyboard us
 timezone Asia/Jakarta --utc
-selinux --enforcing
+# Permissive: the squashfs is assembled outside a live SELinux policy, so enforcing
+# would refuse to label the tmpfs overlay at boot. The installed system keeps the
+# SELinux tooling and can be switched to enforcing afterwards.
+selinux --permissive
 firewall --enabled --service=mdns
 network --bootproto=dhcp --device=link --activate
-rootpw --lock
+rootpw --plaintext raport
 user --name=raport --groups=wheel --plaintext --password=raport
 {services_line}
 
 %packages --ignoremissing --excludedocs
 @xfce-desktop
+live-plumbing
 {groups}
 {packages}
 %end
 
-%post --log=/root/raport-post.log
+# ---------------------------------------------------------------------------
+# %post --nochroot runs on the build host: copy the RAPort OS payload (theme,
+# shell profile, PowerTools, scripts, RAM config) into the installed tree and
+# drop the kernel command line onto the live medium.
+# ---------------------------------------------------------------------------
+%post --nochroot --log=/root/raport-payload.log
 set -x
-# --- branding + shell -------------------------------------------------------
+PAYLOAD={payload_dir}
+mkdir -p "$INSTALL_ROOT/opt/raport-os"
+tar -xzf "$PAYLOAD/repo.tar.gz" -C "$INSTALL_ROOT/opt/raport-os"
+install -d -m 0755 "$INSTALL_ROOT/opt/raport-os/iso/ram"
+cp -f "$PAYLOAD"/ram/. "$INSTALL_ROOT/opt/raport-os/iso/ram/" 2>/dev/null || true
+cp -f "$PAYLOAD/cmdline.txt" "$INSTALL_ROOT/root/raport-cmdline.txt" 2>/dev/null || true
+cp -f "$PAYLOAD/cmdline.txt" "$LIVE_ROOT/raport-cmdline.txt" 2>/dev/null || true
+%end
+
+# ---------------------------------------------------------------------------
+# %post (chroot) turns that payload into the actual desktop.
+# ---------------------------------------------------------------------------
+%post --log=/root/raport-post.log
+set -eux
 install -d -m 0755 /usr/share/raport-os
 cat > /etc/raport-os-release <<'REL'
 NAME="{name}"
 ID=raport-os
+ID_LIKE=fedora
 EDITION={edition_id}
-VERSION=2.0.0
+VERSION=1.0.0
 BASE=Fedora
 RAM_MODE={boot_mode}
+PRETTY_NAME="{name} (Fedora, {boot_mode} boot)"
 REL
-cp /etc/raport-os-release /etc/os-release.raport
+cp -f /etc/raport-os-release /etc/os-release.raport
+
+# --- 1. the RAPort shell (themes, panel, PowerTools, launchers) -------------
+if [ -x /opt/raport-os/scripts/apply-profile.sh ]; then
+  /opt/raport-os/scripts/apply-profile.sh --system || echo "WARN: apply-profile rc=$?"
+fi
+
+# --- 2. RAM boot / zram (MiniOS lineage) -----------------------------------
 {ram_post}
-# --- Flatpak applications for this edition ----------------------------------
+
+# --- 3. services + skel ----------------------------------------------------
+systemctl enable lightdm.service 2>/dev/null || true
+systemctl enable NetworkManager.service 2>/dev/null || true
+systemctl enable firewalld.service 2>/dev/null || true
+systemctl set-default graphical.target 2>/dev/null || true
+install -d -m 0700 /etc/skel/.config
+for d in gtk-3.0 xfce4 Thunar raport-os; do
+  if [ -d "/root/.config/$d" ]; then cp -a "/root/.config/$d" /etc/skel/.config/; fi
+done
+if [ -d /home/raport ]; then
+  cp -a /etc/skel/.config/. /home/raport/.config/ 2>/dev/null || true
+  chown -R raport:raport /home/raport 2>/dev/null || true
+fi
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-raport-autologin.conf <<'LDM'
+[Seat:*]
+autologin-user=raport
+autologin-user-timeout=0
+user-session=xfce
+LDM
+
+# --- 4. welcome + optional Flatpak -----------------------------------------
+cat > /usr/local/bin/raport-welcome <<'WEL'
+#!/bin/sh
+notify-send -a "RAPort OS" -i raport-powertools \\
+  "RAPort OS $(awk -F= '/^EDITION=/{{print $2}}' /etc/raport-os-release)" \\
+  "Super = Start · Super+E files · Super+R run · Super+I PowerTools · Super+Left/Right snap"
+WEL
+chmod 0755 /usr/local/bin/raport-welcome
+cat > /etc/xdg/autostart/raport-welcome.desktop <<'WELD'
+[Desktop Entry]
+Type=Application
+Name=RAPort OS welcome
+Exec=/usr/local/bin/raport-welcome
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+WELD
 {flatpak_post}
-# --- first-boot layout ------------------------------------------------------
+
+# --- 5. first-boot layout --------------------------------------------------
 if command -v raport-layout >/dev/null 2>&1; then
-  su - raport -c 'raport-layout win11' || true
+  raport-layout win11 >/dev/null 2>&1 || true
 fi
-
-# --- enable the configured feature state ------------------------------------
-if [ -f /usr/share/raport-os/features-state.json ]; then
-  cp /usr/share/raport-os/features-state.json /home/raport/.config/raport-os/ 2>/dev/null || true
-fi
+echo "{name}" > /usr/share/raport-os/edition
+du -sh /usr/share/themes/RAPort-Win11* 2>/dev/null || true
+df -h / | tail -1
 %end
+"""
 
-%post --nochroot --log=/root/raport-post-nochroot.log
-set -x
-# files that must exist on the live medium itself
-mkdir -p "$LIVE_ROOT/LiveOS" 2>/dev/null || true
-cp {live_cmdline} "$LIVE_ROOT"/raport-cmdline.txt 2>/dev/null || true
-%end
+# The package list every edition needs to be a bootable live medium.
+LIVE_PLUMBING = """\
+livesys-scripts
+dracut-live
+dmsquash-live
+zram-generator
+squashfs-tools
+isomd5sum
+lightdm
+xfce4-session
+NetworkManager-wifi
 """
 
 RAM_POST = """\
 # --- RAM boot (MiniOS lineage) --------------------------------------------
-dnf -y install zram-generator squashfs-tools dracut-live 2>/dev/null || true
-install -D -m 0644 /etc/raport-os/zram-generator.conf /etc/systemd/zram-generator.conf
-install -D -m 0644 /etc/raport-os/99-raport-ram.conf /etc/sysctl.d/99-raport-ram.conf
-install -D -m 0644 /etc/raport-os/dracut-live.conf /etc/dracut.conf.d/50-raport-live.conf
-install -D -m 0755 /etc/raport-os/raport-ram-info.sh /usr/local/bin/raport-ram-info
-dracut -f --regenerate-all 2>/dev/null || true
+install -D -m 0644 /opt/raport-os/iso/ram/zram-generator.conf /etc/systemd/zram-generator.conf
+install -D -m 0644 /opt/raport-os/iso/ram/99-raport-ram.conf /etc/sysctl.d/99-raport-ram.conf
+install -D -m 0644 /opt/raport-os/iso/ram/dracut-live.conf /etc/dracut.conf.d/50-raport-live.conf
+install -D -m 0755 /opt/raport-os/iso/ram/raport-ram-info.sh /usr/local/bin/raport-ram-info
+systemctl enable systemd-zram-setup@zram0.service 2>/dev/null || true
+"""
+
+ZRAM_ONLY_POST = """\
+# --- disk edition: zram as swap accelerator, rootfs stays on disk ----------
+install -D -m 0644 /opt/raport-os/iso/ram/zram-generator.conf /etc/systemd/zram-generator.conf
+install -D -m 0644 /opt/raport-os/iso/ram/99-raport-ram.conf /etc/sysctl.d/99-raport-ram.conf
 systemctl enable systemd-zram-setup@zram0.service 2>/dev/null || true
 """
 
 
 def load() -> dict:
     return json.loads(VERSIONS.read_text())
-
-
-FLATPAK_RE = None
 
 
 def _catalogue() -> dict[str, dict]:
@@ -158,7 +242,7 @@ def flatpak_post(ed: dict) -> str:
     for f in flats:
         lines.append(f"flatpak install -y --noninteractive flathub {f} 2>/dev/null || true")
     lines += ["FLAT", "chmod +x /usr/share/raport-os/flatpak-setup.sh",
-              "cat > /etc/xdg/autostart/raport-flatpak.desktop <<\'AD\'",
+              "cat > /etc/xdg/autostart/raport-flatpak.desktop <<'AD'",
               "[Desktop Entry]", "Type=Application", "Name=RAPort Flatpak setup",
               "Exec=/usr/share/raport-os/flatpak-setup.sh", "Hidden=false",
               "OnlyShowIn=XFCE;", "X-GNOME-Autostart-enabled=true", "AD",
@@ -166,37 +250,29 @@ def flatpak_post(ed: dict) -> str:
     return "\n".join(lines)
 
 
-def render(ed: dict, data: dict, outdir: Path) -> Path:
+def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR) -> Path:
+    outdir.mkdir(parents=True, exist_ok=True)
     ramdir = outdir / "ram"
-    if ed["boot"]["mode"] != "disk":
-        ramdir.mkdir(parents=True, exist_ok=True)
-        for f in ("zram-generator.conf", "99-raport-ram.conf", "dracut-live.conf",
-                  "raport-ram-info.sh"):
-            (ramdir / f).write_bytes((RAMDIR / f).read_bytes())
+    ramdir.mkdir(exist_ok=True)
+    for f in ("zram-generator.conf", "99-raport-ram.conf", "dracut-live.conf",
+              "raport-ram-info.sh"):
+        shutil.copy2(RAMDIR / f, ramdir / f)
 
     groups = "\n".join(f"@{g}" for g in ed.get("groups", []))
-    dnf_pkgs, flat_pkgs = edition_packages(ed)
-    packages = "\n".join(dnf_pkgs)
-    services_line = ("services --enabled=sshd,firewalld,zram-generator"
-                     if ed["id"] != "nano" else "services --enabled=firewalld")
-    ram_post = RAM_POST.replace("/etc/raport-os/zram-generator.conf",
-                                str(ramdir / "zram-generator.conf")) \
-                       .replace("/etc/raport-os/99-raport-ram.conf",
-                                str(ramdir / "99-raport-ram.conf")) \
-                       .replace("/etc/raport-os/dracut-live.conf",
-                                str(ramdir / "dracut-live.conf")) \
-                       .replace("/etc/raport-os/raport-ram-info.sh",
-                                str(ramdir / "raport-ram-info.sh"))
-    if ed["boot"]["mode"] == "disk":
-        ram_post = RAM_POST.replace("rd.live.ram=1", "")  # zram only, no RAM rootfs
+    dnf_pkgs, _ = edition_packages(ed)
     cmdline = outdir / f"cmdline-{ed['id']}.txt"
     cmdline.write_text(" ".join(ed["boot"]["kernel_args"]) + "\n")
 
-    body = HEADER.format(edition_id=ed["id"], name=ed["name"], tagline=ed["tagline"],
-                         groups=groups, packages=packages, services_line=services_line,
-                         boot_mode=ed["boot"]["mode"], ram_post=ram_post,
-                         live_cmdline=str(cmdline),
-                         flatpak_post=flatpak_post(ed))
+    body = HEADER.format(
+        edition_id=ed["id"], name=ed["name"], tagline=ed["tagline"],
+        groups=groups, packages="\n".join(dnf_pkgs),
+        services_line=("services --enabled=sshd,firewalld,zram-generator"
+                       if ed["id"] != "nano" else "services --enabled=firewalld"),
+        boot_mode=ed["boot"]["mode"],
+        ram_post=(RAM_POST if ed["boot"]["mode"] != "disk" else ZRAM_ONLY_POST),
+        payload_dir=payload_dir,
+        flatpak_post=flatpak_post(ed)).replace("live-plumbing", LIVE_PLUMBING.rstrip())
+
     dest = outdir / f"raport-os-{ed['id']}.ks"
     dest.write_text(body)
     return dest
@@ -209,6 +285,7 @@ def main() -> int:
     ap.add_argument("--render-all", action="store_true")
     ap.add_argument("--outdir", default=str(ROOT / "iso/generated"))
     ap.add_argument("--out")
+    ap.add_argument("--payload", default=PAYLOAD_DIR)
     ap.add_argument("--validate", action="store_true")
     args = ap.parse_args()
 
@@ -237,14 +314,10 @@ def main() -> int:
         print(f"unknown edition: {args.render}", file=sys.stderr)
         return 2
     for ed in targets:
+        dest = render(ed, data, outdir, payload_dir=args.payload)
         if args.out:
-            outdir = Path(args.out).parent
-            outdir.mkdir(parents=True, exist_ok=True)
-            dest = render(ed, data, outdir)
             Path(args.out).write_text(dest.read_text())
             dest = Path(args.out)
-        else:
-            dest = render(ed, data, outdir)
         print(f"rendered {ed['id']:6s} -> {dest} ({dest.stat().st_size} bytes, "
               f"{len(ed['features'])} features, boot={ed['boot']['mode']})")
     return 0

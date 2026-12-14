@@ -28,6 +28,35 @@ The ISO job is intentionally **separate** from the screenshot pipeline: an ISO b
 needs loop devices and ~20 GB, so it is run on a Fedora host (or a privileged
 runner), while every push validates the kickstart instead.
 
+## 0. The GitHub Actions path (what the repo actually does)
+
+The `iso-build` job in `.github/workflows/build.yml` builds a real bootable ISO per
+edition, **after** the shell job has proved the desktop renders:
+
+```bash
+# local equivalent of what the workflow runs inside fedora:45 (privileged)
+dnf -y install lorax pykickstart anaconda-tui anaconda-install-env-deps \
+               xorriso squashfs-tools syslinux isomd5sum createrepo_c
+bash tools/build-payload.sh nano /tmp/raport-payload      # repo tarball + ks + cmdline
+livemedia-creator --make-iso --no-virt \
+  --ks /tmp/raport-payload/ks/raport-os-nano.ks \
+  --project "RAPort OS" --releasever 45 --volid RAPORT_OS_NANO \
+  --iso-name RAPort-OS-nano-x86_64.iso --title "RAPort OS Nano" \
+  --resultdir /var/tmp/result-nano --tmp /var/tmp/lmc-nano \
+  --repo https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
+  --logfile /var/tmp/lmc-nano/build.log
+```
+
+Trigger it with *Run workflow* → **build_iso = true** (`workflow_dispatch`), or push a
+commit whose message contains `[iso]`. Artefacts: `raport-os-iso-nano`, `-air`, `-pro`
+(each `*.iso` + `SHA256SUMS`, 30 days) and `raport-os-iso-<edition>-logs` (anaconda +
+livemedia-creator logs, kickstart as built).
+
+The ISO ships the whole RAPort OS desktop, not just a package list: `%post --nochroot`
+unpacks `repo.tar.gz` (theme, panel profile, PowerTools, `raport-layout`, `raport-full`)
+into the image, then `apply-profile.sh --system` installs it system-wide, so the live
+session boots straight into the Win11-class shell with autologin (`raport`/`raport`).
+
 ## 1. On a Fedora workstation
 
 ```bash

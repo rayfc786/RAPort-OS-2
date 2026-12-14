@@ -1,0 +1,103 @@
+# RAPort OS — screenshot index (satu gambar per tampilan)
+
+Setiap tampilan disimpan sebagai **berkas PNG terpisah** di `screenshots/`.
+Tidak ada kontak sheet / montase: galeri gabungan sengaja dihapus supaya tiap
+gambar bisa dibuka, dibandingkan, dan dipakai sendiri-sendiri.
+
+Total: **18** gambar, semuanya diambil otomatis di GitHub Actions
+(XFCE di atas Xvfb, bukan mockup).
+
+| # | Tampilan | Berkas |
+|---|---|---|
+| 1 | Desktop — Win11-class taskbar, original bloom wallpaper | [`screenshots/01-desktop.png`](../screenshots/01-desktop.png) |
+| 2 | Start menu — `Super` opens Whisker | [`screenshots/02-start-menu.png`](../screenshots/02-start-menu.png) |
+| 3 | PowerTools — System overview | [`screenshots/03-powertools-home.png`](../screenshots/03-powertools-home.png) |
+| 4 | PowerTools — Personalization (themes, accents, wallpapers) | [`screenshots/04-powertools-personalization.png`](../screenshots/04-powertools-personalization.png) |
+| 5 | PowerTools — Apps & Features (dnf catalogue) | [`screenshots/05-powertools-apps.png`](../screenshots/05-powertools-apps.png) |
+| 6 | PowerTools — Enterprise & Security | [`screenshots/06-powertools-enterprise.png`](../screenshots/06-powertools-enterprise.png) |
+| 7 | Thunar — Explorer-style file manager | [`screenshots/07-thunar-files.png`](../screenshots/07-thunar-files.png) |
+| 8 | RAPort Terminal | [`screenshots/08-terminal.png`](../screenshots/08-terminal.png) |
+| 9 | Task Manager | [`screenshots/09-taskmanager.png`](../screenshots/09-taskmanager.png) |
+| 10 | App Finder (`Super+R`) | [`screenshots/10-app-finder.png`](../screenshots/10-app-finder.png) |
+| 11 | Window snapping — `Super+Left/Right` | [`screenshots/11-window-snapping.png`](../screenshots/11-window-snapping.png) |
+| 12 | Notification centre | [`screenshots/12-notification-center.png`](../screenshots/12-notification-center.png) |
+| 13 | Light shell mode | [`screenshots/13-light-mode.png`](../screenshots/13-light-mode.png) |
+| 14 | PowerTools — 12 desktop layouts | [`screenshots/14-powertools-layouts.png`](../screenshots/14-powertools-layouts.png) |
+| 15 | Layout — Windows-like (bottom panel, buttons right) | [`screenshots/15-layout-win10.png`](../screenshots/15-layout-win10.png) |
+| 16 | Layout — macOS (top bar + centred dock, buttons left) | [`screenshots/16-layout-macos.png`](../screenshots/16-layout-macos.png) |
+| 17 | Layout — Ubuntu (top bar + left dock) | [`screenshots/17-layout-ubuntu.png`](../screenshots/17-layout-ubuntu.png) |
+| 18 | Desktop — final state of the captured session | [`screenshots/18-desktop-final.png`](../screenshots/18-desktop-final.png) |
+
+---
+
+## 1. Desktop — Win11-class taskbar, original bloom wallpaper
+
+![01-desktop](../screenshots/01-desktop.png)
+
+## 2. Start menu — `Super` opens Whisker
+
+![02-start-menu](../screenshots/02-start-menu.png)
+
+## 3. PowerTools — System overview
+
+![03-powertools-home](../screenshots/03-powertools-home.png)
+
+## 4. PowerTools — Personalization (themes, accents, wallpapers)
+
+![04-powertools-personalization](../screenshots/04-powertools-personalization.png)
+
+## 5. PowerTools — Apps & Features (dnf catalogue)
+
+![05-powertools-apps](../screenshots/05-powertools-apps.png)
+
+## 6. PowerTools — Enterprise & Security
+
+![06-powertools-enterprise](../screenshots/06-powertools-enterprise.png)
+
+## 7. Thunar — Explorer-style file manager
+
+![07-thunar-files](../screenshots/07-thunar-files.png)
+
+## 8. RAPort Terminal
+
+![08-terminal](../screenshots/08-terminal.png)
+
+## 9. Task Manager
+
+![09-taskmanager](../screenshots/09-taskmanager.png)
+
+## 10. App Finder (`Super+R`)
+
+![10-app-finder](../screenshots/10-app-finder.png)
+
+## 11. Window snapping — `Super+Left/Right`
+
+![11-window-snapping](../screenshots/11-window-snapping.png)
+
+## 12. Notification centre
+
+![12-notification-center](../screenshots/12-notification-center.png)
+
+## 13. Light shell mode
+
+![13-light-mode](../screenshots/13-light-mode.png)
+
+## 14. PowerTools — 12 desktop layouts
+
+![14-powertools-layouts](../screenshots/14-powertools-layouts.png)
+
+## 15. Layout — Windows-like (bottom panel, buttons right)
+
+![15-layout-win10](../screenshots/15-layout-win10.png)
+
+## 16. Layout — macOS (top bar + centred dock, buttons left)
+
+![16-layout-macos](../screenshots/16-layout-macos.png)
+
+## 17. Layout — Ubuntu (top bar + left dock)
+
+![17-layout-ubuntu](../screenshots/17-layout-ubuntu.png)
+
+## 18. Desktop — final state of the captured session
+
+![18-desktop-final](../screenshots/18-desktop-final.png)
