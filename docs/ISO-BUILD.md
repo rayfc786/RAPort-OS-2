@@ -30,6 +30,12 @@ runner), while every push validates the kickstart instead.
 
 ## 0. The GitHub Actions path (what the repo actually does)
 
+> `--make-iso` is deliberately **not** used: its boot-image stage calls
+> `grub2-mkimage -O i386-pc-eltorito`, which needs a module set the Fedora 45
+> container does not ship, so it fails after the full install. `--make-pxe-live`
+> produces the same runtime (`vmlinuz`, `initrd.img`, `LiveOS/squashfs.img`) and
+> `tools/assemble-iso.sh` builds a hybrid BIOS+UEFI ISO from it with xorriso.
+
 The `iso-build` job in `.github/workflows/build.yml` builds a real bootable ISO per
 edition, **after** the shell job has proved the desktop renders:
 
@@ -38,13 +44,16 @@ edition, **after** the shell job has proved the desktop renders:
 dnf -y install lorax pykickstart anaconda-tui anaconda-install-env-deps \
                xorriso squashfs-tools syslinux isomd5sum createrepo_c
 bash tools/build-payload.sh nano /tmp/raport-payload      # repo tarball + ks + cmdline
-livemedia-creator --make-iso --no-virt \
+# 1) anaconda installs the edition into a loopback image and squashes it
+livemedia-creator --make-pxe-live --no-virt \
   --ks /tmp/raport-payload/ks/raport-os-nano.ks \
-  --project "RAPort OS" --releasever 45 --volid RAPORT_OS_NANO \
-  --iso-name RAPort-OS-nano-x86_64.iso --title "RAPort OS Nano" \
-  --resultdir /var/tmp/result-nano --tmp /var/tmp/lmc-nano \
-  --repo https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
-  --logfile /var/tmp/lmc-nano/build.log
+  --project "RAPort OS" --releasever 45 \
+  --resultdir /var/tmp/pxe-nano --tmp /var/tmp/lmc-nano \
+  --logfile /var/tmp/build-nano.log
+
+# 2) the ISO9660/El Torito assembly is done here (BIOS isolinux + UEFI shim/grub)
+bash tools/assemble-iso.sh nano /var/tmp/pxe-nano \
+     /var/tmp/result-nano/RAPort-OS-nano-x86_64.iso
 ```
 
 Trigger it with *Run workflow* → **build_iso = true** (`workflow_dispatch`), or push a

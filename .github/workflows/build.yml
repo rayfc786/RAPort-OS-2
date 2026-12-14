@@ -238,27 +238,32 @@ jobs:
           bash tools/build-payload.sh "${{ matrix.edition }}" /tmp/raport-payload
           tar -tzf /tmp/raport-payload/repo.tar.gz | head -20
 
-      - name: Build the live ISO (livemedia-creator, no-virt)
+      - name: Build the live runtime (livemedia-creator --make-pxe-live)
         run: |
           set -eux
           ED="${{ matrix.edition }}"
-          # the result dir must NOT exist, but the --tmp working dir must exist
-          # (lorax.imgutils writes its staging files there)
-          rm -rf "/var/tmp/result-$ED" "/var/tmp/lmc-$ED" "/var/tmp/build-$ED.log"
+          rm -rf "/var/tmp/pxe-$ED" "/var/tmp/lmc-$ED" "/var/tmp/build-$ED.log"
           mkdir -p "/var/tmp/lmc-$ED"
           livemedia-creator \
-            --make-iso \
+            --make-pxe-live \
             --no-virt \
             --ks "/tmp/raport-payload/ks/raport-os-$ED.ks" \
             --project "RAPort OS" \
             --releasever 45 \
-            --volid "RAPORT_OS_$(echo "$ED" | tr '[:lower:]' '[:upper:]')" \
-            --iso-name "RAPort-OS-$ED-x86_64.iso" \
-            --resultdir "/var/tmp/result-$ED" \
+            --resultdir "/var/tmp/pxe-$ED" \
             --tmp "/var/tmp/lmc-$ED" \
             --logfile "/var/tmp/build-$ED.log"
+          find "/var/tmp/pxe-$ED" -maxdepth 3 -type f | head -30
+          du -sh "/var/tmp/pxe-$ED"
+
+      - name: Assemble the bootable ISO (xorriso · isolinux · UEFI)
+        run: |
+          set -eux
+          ED="${{ matrix.edition }}"
+          bash tools/assemble-iso.sh "$ED" "/var/tmp/pxe-$ED" \
+               "/var/tmp/result-$ED/RAPort-OS-$ED-x86_64.iso"
           ls -lh "/var/tmp/result-$ED"
-          tail -30 "/var/tmp/build-$ED.log" || true
+          tail -20 "/var/tmp/build-$ED.log" || true
 
       - name: Checksum + summary
         run: |

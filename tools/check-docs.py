@@ -247,8 +247,17 @@ def main() -> int:
 
     # ---- the ISO build is wired into CI ----------------------------------------
     want("CI has an iso-build job", "iso-build:" in wf, "no iso-build job in build.yml")
-    want("iso-build uses livemedia-creator --make-iso",
-         "--make-iso" in wf and "livemedia-creator" in wf, "no livemedia-creator invocation")
+    want("iso-build uses livemedia-creator --make-pxe-live",
+         "--make-pxe-live" in wf and "livemedia-creator" in wf,
+         "no livemedia-creator --make-pxe-live invocation")
+    want("iso-build assembles the ISO with xorriso", "assemble-iso.sh" in wf,
+         "workflow does not call tools/assemble-iso.sh")
+    want("assembler script exists", (ROOT / "tools/assemble-iso.sh").exists(),
+         "missing tools/assemble-iso.sh")
+    want("assembler writes a BIOS+UEFI hybrid image",
+         "isohybrid-mbr" in read(ROOT / "tools/assemble-iso.sh")
+         and "efiboot.img" in read(ROOT / "tools/assemble-iso.sh"),
+         "assembler lacks isolinux/EFI boot records")
     want("iso-build uploads the ISO as an artefact",
          "raport-os-iso-${{ matrix.edition }}" in wf, "no ISO artefact upload")
     want("iso-build depends on the shell job", "needs: [shell-build]" in wf,
