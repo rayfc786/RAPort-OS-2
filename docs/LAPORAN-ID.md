@@ -311,17 +311,17 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 
 | Yang diperiksa | Hasil |
 |---|---|
-| Commit `main` | `800a8c6` + auto-commit CI `a09c24d`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **48056312694** — **19/19 langkah sukses**, sekarang ditambah langkah *Render edition kickstarts* + *Extract reference material* |
-| Verifikasi shell | `verify-report.md` regenerated `2026-12-08 11:40 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
+| Commit `main` | `cb6e590` (edisi Nano/Air/Pro) + auto-commit CI `bf357b9`, working tree bersih, sinkron dengan `origin` |
+| Workflow terakhir (repo ini) | run **49229773363** — **19/19 langkah sukses** (1 dilewati sesuai desain), termasuk *Render edition kickstarts* dan *Extract reference material* |
+| Verifikasi shell | `verify-report.md` regenerated `2026-12-14 06:48 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
-| Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`), `raport-os-2-diagnostics` |
+| Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
 | Edisi | **3** — Nano (6 entri, RAM ≥2 GB), Air (13 entri, ≥4 GB), Pro (33 entri, ≥8 GB) — sumber tunggal `iso/versions.json` |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
 | Konsistensi dokumen | `tools/check-docs.py` → **98 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
-| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261208.1210 · Fedora Linux 45` |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261214.0648 · Fedora Linux 45` |
 
 Gate dokumentasi bekerja dua arah: kalau nanti ada yang menambah screenshot, fitur, atau
 layout tanpa memperbarui laporan, **build akan gagal** dengan pesan yang menyebut angka
