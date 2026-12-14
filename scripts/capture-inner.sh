@@ -43,6 +43,20 @@ close_all() {
 }
 
 dismiss_polkit() { # the auth agent's dialog must never end up in a screenshot
+  # D-Bus *re-activates* the agent as soon as it is killed, which is why a stray
+  # "XFCE PolicyKit Agent" window kept coming back. Disable activation entirely:
+  # a headless screenshot session has no password to type, so the dialog only ever
+  # covers the desktop.
+  for f in /usr/share/dbus-1/services/*[Pp]olicy[Kk]it* \
+           /usr/share/dbus-1/services/*polkit* \
+           /usr/share/dbus-1/services/org.xfce.PolicyKit1*; do
+    [ -e "$f" ] || continue
+    case "$f" in *.disabled) continue ;; esac
+    mv -f "$f" "$f.disabled" 2>/dev/null || true
+  done
+  for d in /etc/xdg/autostart/xfce-polkit.desktop /etc/xdg/autostart/polkit-gnome*.desktop; do
+    [ -e "$d" ] && printf 'Hidden=true\n' >> "$d" 2>/dev/null || true
+  done
   pkill -f xfce-polkit 2>/dev/null || true
   pkill -f polkit-gnome-authentication 2>/dev/null || true
   pkill -f "xfce4-polkit" 2>/dev/null || true
