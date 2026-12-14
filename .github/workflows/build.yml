@@ -246,12 +246,11 @@ jobs:
             --releasever 45 \
             --volid "RAPORT_OS_$(echo "$ED" | tr '[:lower:]' '[:upper:]')" \
             --iso-name "RAPort-OS-$ED-x86_64.iso" \
-            --title "RAPort OS $(echo "$ED" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')" \
             --resultdir "/var/tmp/result-$ED" \
             --tmp "/var/tmp/lmc-$ED" \
-            --repo https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
             --logfile "/var/tmp/lmc-$ED/build.log"
           ls -lh "/var/tmp/result-$ED"
+          tail -20 "/var/tmp/lmc-$ED/build.log" || true
 
       - name: Checksum + summary
         run: |

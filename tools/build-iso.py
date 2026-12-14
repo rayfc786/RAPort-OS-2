@@ -30,6 +30,8 @@ FEATURES = ROOT / "apps/powertools/features.json"
 RAMDIR = ROOT / "iso/ram"
 
 PAYLOAD_DIR = "/tmp/raport-payload"
+DEFAULT_REPO = ("https://download.fedoraproject.org/pub/fedora/linux/releases/"
+                "45/Everything/x86_64/os/")
 
 HEADER = """\
 # RAPort OS — generated kickstart ({edition_id})
@@ -47,6 +49,8 @@ timezone Asia/Jakarta --utc
 selinux --permissive
 firewall --enabled --service=mdns
 network --bootproto=dhcp --device=link --activate
+# install source: the Fedora release this edition is built from
+url --url="{repo_url}"
 rootpw --plaintext raport
 user --name=raport --groups=wheel --plaintext --password=raport
 {services_line}
@@ -250,7 +254,8 @@ def flatpak_post(ed: dict) -> str:
     return "\n".join(lines)
 
 
-def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR) -> Path:
+def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR,
+           repo_url: str = DEFAULT_REPO) -> Path:
     outdir.mkdir(parents=True, exist_ok=True)
     ramdir = outdir / "ram"
     ramdir.mkdir(exist_ok=True)
@@ -270,7 +275,7 @@ def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR) -
                        if ed["id"] != "nano" else "services --enabled=firewalld"),
         boot_mode=ed["boot"]["mode"],
         ram_post=(RAM_POST if ed["boot"]["mode"] != "disk" else ZRAM_ONLY_POST),
-        payload_dir=payload_dir,
+        payload_dir=payload_dir, repo_url=repo_url,
         flatpak_post=flatpak_post(ed)).replace("live-plumbing", LIVE_PLUMBING.rstrip())
 
     dest = outdir / f"raport-os-{ed['id']}.ks"
@@ -286,6 +291,7 @@ def main() -> int:
     ap.add_argument("--outdir", default=str(ROOT / "iso/generated"))
     ap.add_argument("--out")
     ap.add_argument("--payload", default=PAYLOAD_DIR)
+    ap.add_argument("--repo-url", default=DEFAULT_REPO)
     ap.add_argument("--validate", action="store_true")
     args = ap.parse_args()
 
@@ -314,7 +320,8 @@ def main() -> int:
         print(f"unknown edition: {args.render}", file=sys.stderr)
         return 2
     for ed in targets:
-        dest = render(ed, data, outdir, payload_dir=args.payload)
+        dest = render(ed, data, outdir, payload_dir=args.payload,
+                      repo_url=args.repo_url)
         if args.out:
             Path(args.out).write_text(dest.read_text())
             dest = Path(args.out)
