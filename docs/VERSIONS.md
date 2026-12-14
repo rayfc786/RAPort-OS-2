@@ -38,7 +38,8 @@ Diturunkan dari cara kerja MiniOS: root filesystem SquashFS (zstd) disalin ke tm
 boot sehingga **media bisa dicabut**, perubahan sesi ditulis ke overlay di RAM, dan swap
 terkompresi (zram `ram/2`) menjaga mesin 2 GB tetap responsif.
 
-* Isi: shell RAPort (tema + panel + Whisker + 12 layout), PowerTools, browser, arsip,
+* Isi: shell RAPort (tema + panel + Whisker + 12 layout), PowerTools, **Firefox** (tanpa
+  Chromium), arsip,
   Flatpak dasar, pengunduh (yt-dlp), firewall.
 * Tanpa: Office, Wine, suite kreatif, gaming.
 * Boot: `rd.live.ram=1 rd.live.overlay.overlayfs=1` — detail di

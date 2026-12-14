@@ -39,7 +39,7 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 | W09 | Dukungan Android + Play Store + OpenGL | aplikasi Android | `waydroid` (butuh modul kernel) | 🔵 | `raport-full --profile creative`, fitur `android` |
 | W10 | GUI OneDrive | sinkronisasi OneDrive | `rclone` + template PowerTools + mount FUSE | 🔵 | fitur `onedrive` |
 | W11 | Live wallpaper native | wallpaper bergerak | resep `xwinwrap` + `mpv` di dokumen (tidak default karena Xvfb/WM tanpa komposit) | 🟡 | `docs/FEATURE-MATRIX.md` baris 4/⛔… |
-| W12 | Microsoft Edge | browser bawaan | Edge/Chromium dari PowerTools (Chromium default di ISO) | 🔵 | fitur `browsers` |
+| W12 | Microsoft Edge | browser bawaan | Firefox sebagai browser bawaan (Edge/Chromium tidak dikirim) | 🟡 | fitur `browsers` |
 | W13 | Thunderbird | klien email | `thunderbird` | 🔵 | `sudo dnf install thunderbird` |
 | W14 | HardInfo (info sistem) | panel hardware | `raport-fetch` (banner 9 baris) + PowerTools → Device & Performance | ✅ | `screenshots/08-terminal.png` |
 | W15 | ONLYOFFICE | office kompatibel MS | LibreOffice di ISO + **ONLYOFFICE dari Flathub** | 🔵 | fitur `onlyoffice` |
@@ -49,7 +49,7 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 | W19 | Wine stable | menjalankan `.exe`/`.msi` | `wine` + `winetricks` + aksi Thunar "Run with Wine" | ✅ | fitur `wine` |
 | W20 | Microsoft Teams | klien rapat | Flatpak `com.github.IsmaelMartinez.teams_for_linux` | 🔵 | `flatpak install flathub com.github.IsmaelMartinez.teams_for_linux` |
 | W21 | Koleksi wallpaper Win11 | aset Microsoft | **3 wallpaper orisinal** "bloom" (teal/biru/merah) dirender prosedural | ✅ | `assets/wallpapers/*.png`, screenshot 04 |
-| W22 | Google Chrome | browser kedua | `chromium` (paket Fedora) + Chrome via PowerTools | 🔵 | fitur `browsers` |
+| W22 | Google Chrome | browser kedua | **tidak dikirim**: hanya Firefox (paket `firefox`); Chromium sengaja dihapus | 🟡 | `features.json` → `browsers` = [`firefox`] |
 | W23 | 4K Video Downloader | unduh video | `yt-dlp` (+ GUI QDMagnet/Qt) | 🔵 | fitur `downloader` |
 | W24 | Oracle Java | runtime Java | `java-21-openjdk` / `java-latest-openjdk` | 🔵 | `sudo dnf install java-21-openjdk` |
 | W25 | Heroic Games Launcher | Epic/GOG/Amazon | Flatpak `com.heroicgameslauncher.hgl` | 🔵 | fitur `heroic` |
@@ -67,7 +67,7 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 | W37 | Satu tombol pindah Win10 ↔ Win11 / light–dark | tema global | PowerTools → Personalization (Dark/Light) + `raport-layout win11/win10` | ✅ | screenshot 13, 15 |
 | W38 | Lisensi GPLv3 | lisensi kode | RAPort OS juga **GPLv3** (`LICENSE`) | ✅ | `LICENSE` |
 
-**Ringkasan Winux:** 12 ✅ · 18 🔵 · 8 🟡 · 0 ⛔ — dari 38 fitur.
+**Ringkasan Winux:** 12 ✅ · 16 🔵 · 10 🟡 · 0 ⛔ — dari 38 fitur.
 
 ---
 

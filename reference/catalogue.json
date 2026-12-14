@@ -3,8 +3,8 @@
     "total": 38,
     "counts": {
       "native": 12,
-      "oneclick": 18,
-      "equiv": 8,
+      "oneclick": 16,
+      "equiv": 10,
       "na": 0
     },
     "rows": [
@@ -100,8 +100,8 @@
         "id": "W12",
         "feature": "Microsoft Edge",
         "what": "browser bawaan",
-        "implementation": "Edge/Chromium dari PowerTools (Chromium default di ISO)",
-        "status": "🔵",
+        "implementation": "Firefox sebagai browser bawaan (Edge/Chromium tidak dikirim)",
+        "status": "🟡",
         "evidence": "fitur `browsers`"
       },
       {
@@ -180,9 +180,9 @@
         "id": "W22",
         "feature": "Google Chrome",
         "what": "browser kedua",
-        "implementation": "`chromium` (paket Fedora) + Chrome via PowerTools",
-        "status": "🔵",
-        "evidence": "fitur `browsers`"
+        "implementation": "**tidak dikirim**: hanya Firefox (paket `firefox`); Chromium sengaja dihapus",
+        "status": "🟡",
+        "evidence": "`features.json` → `browsers` = [`firefox`]"
       },
       {
         "id": "W23",

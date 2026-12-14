@@ -217,7 +217,7 @@ wallpapers are replaced by three procedurally rendered bloom wallpapers (✅); K
 Dolphin analogues are the RAPort terminal profile and Thunar (✅); one-click switching
 between Windows 10 / Windows 11 arrangements and light/dark (✅).
 
-**Winux — applications.** OneDrive via rclone (🔵); Edge/Chrome/Chromium (🔵); Thunderbird
+**Winux — applications.** OneDrive via rclone (🔵); Firefox only — Edge/Chrome not shipped (🟡); Thunderbird
 (🔵); ONLYOFFICE plus LibreOffice (🔵); Microsoft Teams via Flatpak (🔵); Oracle Java
 (`java-21-openjdk`, 🔵); 4K Video Downloader replaced by `yt-dlp` (🔵); HardInfo replaced by
 `raport-fetch` and the PowerTools device page (✅); Office web-app shortcuts become

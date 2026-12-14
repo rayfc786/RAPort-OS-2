@@ -59,13 +59,12 @@
     },
     {
       "id": "browsers",
-      "name": "Edge / Chrome / Firefox browsers",
+      "name": "Firefox (default browser)",
       "category": "apps",
-      "description": "Familiar browsers for people migrating from Windows; Chromium-based defaults available.",
+      "description": "Firefox as the single, pre-installed browser — the Windows-migration flow uses Firefox with the RAPort profile; Chromium is deliberately not shipped (one browser, less attack surface, smaller ISO).",
       "check": "firefox",
       "packages": [
-        "firefox",
-        "chromium"
+        "firefox"
       ],
       "icon": "web-browser",
       "tier": "core"

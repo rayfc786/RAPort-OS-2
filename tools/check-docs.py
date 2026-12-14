@@ -235,6 +235,20 @@ def main() -> int:
     want("CI runs the reference extractor", "extract-reference.py" in wf,
          "workflow does not extract references")
 
+    # ---- one browser only: Chromium must not be shipped ---------------------------
+    cat_json = read(APP.parent / "features.json")
+    br = [f for f in json.loads(cat_json)["features"] if f["id"] == "browsers"]
+    want("the browser feature ships Firefox only",
+         br and br[0]["packages"] == ["firefox"], f"browsers packages = {br and br[0]['packages']}")
+    shipped_pkgs = sorted({p for f in json.loads(cat_json)["features"]
+                           for p in (f.get("packages") or [])})
+    want("no feature installs chromium any more",
+         not [p for p in shipped_pkgs if "chromium" in p.lower()],
+         f"chromium still installed by: {[p for p in shipped_pkgs if 'chromium' in p.lower()]}")
+    ks_all = read(ROOT / "tools/build-iso.py")
+    want("the kickstart template does not mention chromium",
+         "chromium" not in ks_all, "chromium appears in the kickstart template")
+
     # ---- screenshots must stay separate files, never a montage -------------------
     shots_dir = ROOT / "screenshots"
     shot_files = sorted(p.name for p in shots_dir.glob("*.png"))

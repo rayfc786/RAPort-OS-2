@@ -77,7 +77,7 @@ sudo raport-full --yes --notify     # tanpa konfirmasi, kirim notifikasi desktop
 | Menjalankan `.exe` / `.msi` | Winux Wine, Zorin Windows App Support | `wine`, `winetricks`, `cabextract` + aksi Thunar |
 | Sandbox aplikasi Windows | Winux WinBoat | Flatpak `com.usebottles.bottles` |
 | Office | Winux ONLYOFFICE, Zorin LibreOffice | `libreoffice*` + Flatpak `org.onlyoffice.desktopeditors` |
-| Browser | Winux Edge/Chrome | `firefox`, `chromium` |
+| Browser | Winux Edge/Chrome | `firefox` (satu browser saja, Chromium tidak dipakai) |
 | Arsip 7z/RAR | Winux 7-Zip | `p7zip`, `p7zip-plugins`, `unrar`, `file-roller` |
 | OneDrive | Winux OneDrive GUI | `rclone` + template PowerTools |
 | Unduh video 4K | Winux 4K Video Downloader | `yt-dlp` |

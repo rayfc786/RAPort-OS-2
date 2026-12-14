@@ -22,7 +22,7 @@ one-click install (licence/hardware dependent) · ⛔ not applicable to XFCE
 | 7 | Windows 10 / 11 theme switch | KDE Global Themes | PowerTools → Personalization: Dark/Light shell + accent colour chips + taskbar position | ✅ |
 | 8 | Native OneDrive GUI | proprietary client | `rclone` + PowerTools entry + FUSE mount helper | 🔵 |
 | 9 | Wine / WinBoat for .exe & .msi | Wine + Docker + WinBoat | `wine` + Right-click **"Run with Wine"** Thunar action + `winetricks` | ✅ |
-| 10 | Microsoft Edge / Chrome preinstalled | deb packages | Firefox/Chromium in ISO; Edge/Chrome via PowerTools one-click | 🔵 |
+| 10 | Microsoft Edge / Chrome preinstalled | deb packages | **Firefox only** in the ISO (Chromium removed on request); Edge/Chrome via PowerTools one-click | 🟡 |
 | 11 | ONLYOFFICE / Office web apps | deb | LibreOffice in ISO (same file formats), ONLYOFFICE via PowerTools | 🔵 |
 | 12 | Mission Center (task manager) | Qt app | `xfce4-taskmanager` themed + optional Mission Center package | ✅ |
 | 13 | Steam + Heroic + MangoHud + GameMode | Flatpak/deb | PowerTools → Gaming category, dnf/RPM Fusion installs | 🔵 |

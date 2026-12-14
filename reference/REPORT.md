@@ -21,6 +21,6 @@
 
 ## Winux / Zorin published features
 
-- Winux: 38 entries {'native': 12, 'oneclick': 18, 'equiv': 8, 'na': 0}
+- Winux: 38 entries {'native': 12, 'oneclick': 16, 'equiv': 10, 'na': 0}
 - Zorin: 30 entries {'native': 16, 'oneclick': 10, 'equiv': 3, 'na': 1}
 - Paid images were not downloaded; only published feature lists are used.
