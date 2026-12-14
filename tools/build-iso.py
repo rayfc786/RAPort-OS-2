@@ -275,7 +275,10 @@ def render(ed: dict, data: dict, outdir: Path, payload_dir: str = PAYLOAD_DIR,
     body = HEADER.format(
         edition_id=ed["id"], name=ed["name"], tagline=ed["tagline"],
         groups=groups, packages="\n".join(dnf_pkgs),
-        services_line=("services --enabled=sshd,firewalld,zram-generator"
+        # NB: zram-generator ships a systemd *generator*, not a unit — enabling
+        # "zram-generator" makes anaconda abort, so zram is enabled in %post via
+        # systemd-zram-setup@zram0.service instead.
+        services_line=("services --enabled=sshd,firewalld"
                        if ed["id"] != "nano" else "services --enabled=firewalld"),
         boot_mode=ed["boot"]["mode"],
         ram_post=(RAM_POST if ed["boot"]["mode"] != "disk" else ZRAM_ONLY_POST),

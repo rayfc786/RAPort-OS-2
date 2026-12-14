@@ -222,8 +222,8 @@ jobs:
           dnf -y install --setopt=install_weak_deps=False \
             lorax pykickstart anaconda-tui anaconda-install-env-deps \
             xorriso squashfs-tools syslinux isomd5sum createrepo_c \
-            policycoreutils grub2-tools grub2-pc-modules grub2-efi-x64-modules \
-            shim-x64 mtools dosfstools e2fsprogs
+            policycoreutils grub2-tools grub2-pc grub2-pc-modules \
+            grub2-efi-x64 grub2-efi-x64-modules shim-x64 mtools dosfstools e2fsprogs
           nproc; free -m | head -2; df -h / /var/tmp | tail -3
 
       - name: Checkout RAPort-OS-2
