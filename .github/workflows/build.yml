@@ -237,8 +237,10 @@ jobs:
         run: |
           set -eux
           ED="${{ matrix.edition }}"
-          # livemedia-creator refuses to start if these already exist
+          # the result dir must NOT exist, but the --tmp working dir must exist
+          # (lorax.imgutils writes its staging files there)
           rm -rf "/var/tmp/result-$ED" "/var/tmp/lmc-$ED" "/var/tmp/build-$ED.log"
+          mkdir -p "/var/tmp/lmc-$ED"
           livemedia-creator \
             --make-iso \
             --no-virt \
