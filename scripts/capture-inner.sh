@@ -17,11 +17,10 @@ shot() { # shot <name> [settle-seconds]
   local out="$SHOTS/$name.png"
   local ok=0
   sleep "$wait"
-  # a stray PolicyKit agent window has polluted shot 01 before — never again
-  if command -v wmctrl >/dev/null 2>&1 && wmctrl -l 2>/dev/null | grep -qi 'policykit'; then
-    dismiss_polkit
-    sleep 0.6
-  fi
+  # A stray authentication-agent window used to sit in the middle of every shot.
+  # Go by WM_CLASS (the title is localised and unreliable) and *unmap* it, which
+  # also works when D-Bus re-activates the agent a moment later.
+  hide_auth_dialogs
   if [[ $ok == 0 ]] && command -v scrot >/dev/null 2>&1; then
     scrot -o "$out" >>"$LOGF" 2>&1 && ok=1
   fi
@@ -42,6 +41,24 @@ close_all() {
   sleep 1.5
 }
 
+hide_auth_dialogs() {
+  command -v wmctrl >/dev/null 2>&1 || return 0
+  command -v xprop  >/dev/null 2>&1 || return 0
+  local id cls
+  for id in $(wmctrl -l 2>/dev/null | awk '{print $1}'); do
+    cls=$(xprop -id "$id" WM_CLASS 2>/dev/null || true)
+    case "$cls" in
+      *[Pp]olkit*|*[Aa]uthentication*|*[Xx]fce-polkit*)
+        log "hiding auth dialog $id ($cls)"
+        if command -v xdotool >/dev/null 2>&1; then
+          xdotool windowunmap "$id" 2>/dev/null || true
+        fi
+        wmctrl -i -c "$id" 2>/dev/null || true
+        ;;
+    esac
+  done
+}
+
 dismiss_polkit() { # the auth agent's dialog must never end up in a screenshot
   # D-Bus *re-activates* the agent as soon as it is killed, which is why a stray
   # "XFCE PolicyKit Agent" window kept coming back. Disable activation entirely:
@@ -60,6 +77,7 @@ dismiss_polkit() { # the auth agent's dialog must never end up in a screenshot
   pkill -f xfce-polkit 2>/dev/null || true
   pkill -f polkit-gnome-authentication 2>/dev/null || true
   pkill -f "xfce4-polkit" 2>/dev/null || true
+  hide_auth_dialogs
   if command -v wmctrl >/dev/null 2>&1; then
     wmctrl -l 2>/dev/null \
       | awk '/[Pp]olicy[Kk]it|[Aa]uthentication [Aa]gent/{print $1}' \
