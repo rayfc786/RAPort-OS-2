@@ -243,7 +243,15 @@ touch "$DEMO/Backups/workstation-2026-12-08.tar.zst"
 [ "${RAPORT_BTN_MATRIX:-0}" = 1 ] && decoration_matrix
 
 # ---------------------------------------------------------------- 1. desktop
+# Kill any authentication agent *before* the first shot: a stray "XFCE PolicyKit
+# Agent" dialog used to sit in the middle of the desktop screenshot.
+pkill -f xfce-polkit 2>/dev/null || true
+pkill -f polkit-gnome-authentication 2>/dev/null || true
+for wid in $(wmctrl -l 2>/dev/null | awk '/[Pp]olicy[Kk]it|[Aa]uthentication [Aa]gent/{print $1}'); do
+  wmctrl -i -c "$wid" 2>/dev/null || true
+done
 close_all
+sleep 1
 shot 01-desktop 3
 
 # ---------------------------------------------------------------- 2. start menu
