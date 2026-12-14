@@ -17,6 +17,11 @@ shot() { # shot <name> [settle-seconds]
   local out="$SHOTS/$name.png"
   local ok=0
   sleep "$wait"
+  # a stray PolicyKit agent window has polluted shot 01 before — never again
+  if command -v wmctrl >/dev/null 2>&1 && wmctrl -l 2>/dev/null | grep -qi 'policykit'; then
+    dismiss_polkit
+    sleep 0.6
+  fi
   if [[ $ok == 0 ]] && command -v scrot >/dev/null 2>&1; then
     scrot -o "$out" >>"$LOGF" 2>&1 && ok=1
   fi
@@ -35,6 +40,22 @@ close_all() {
     wmctrl -i -c "$id" 2>/dev/null
   done
   sleep 1.5
+}
+
+dismiss_polkit() { # the auth agent's dialog must never end up in a screenshot
+  pkill -f xfce-polkit 2>/dev/null || true
+  pkill -f polkit-gnome-authentication 2>/dev/null || true
+  pkill -f "xfce4-polkit" 2>/dev/null || true
+  if command -v wmctrl >/dev/null 2>&1; then
+    wmctrl -l 2>/dev/null \
+      | awk '/[Pp]olicy[Kk]it|[Aa]uthentication [Aa]gent/{print $1}' \
+      | while read -r id; do
+          [ -n "$id" ] || continue
+          command -v xdotool >/dev/null 2>&1 && xdotool windowactivate --sync "$id" 2>/dev/null
+          wmctrl -i -c "$id" 2>/dev/null || true
+        done
+  fi
+  sleep 0.4
 }
 
 wait_win() {
@@ -243,14 +264,10 @@ touch "$DEMO/Backups/workstation-2026-12-08.tar.zst"
 [ "${RAPORT_BTN_MATRIX:-0}" = 1 ] && decoration_matrix
 
 # ---------------------------------------------------------------- 1. desktop
-# Kill any authentication agent *before* the first shot: a stray "XFCE PolicyKit
-# Agent" dialog used to sit in the middle of the desktop screenshot.
-pkill -f xfce-polkit 2>/dev/null || true
-pkill -f polkit-gnome-authentication 2>/dev/null || true
-for wid in $(wmctrl -l 2>/dev/null | awk '/[Pp]olicy[Kk]it|[Aa]uthentication [Aa]gent/{print $1}'); do
-  wmctrl -i -c "$wid" 2>/dev/null || true
-done
+# no authentication agent may appear in the desktop screenshot
+dismiss_polkit
 close_all
+dismiss_polkit
 sleep 1
 shot 01-desktop 3
 
