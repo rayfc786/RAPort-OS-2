@@ -355,8 +355,8 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Yang diperiksa | Hasil |
 |---|---|
 | Commit `main` | `cb6e590` (edisi Nano/Air/Pro) + auto-commit CI `bf357b9`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **49229773363** — **19/19 langkah sukses** (1 dilewati sesuai desain), termasuk *Render edition kickstarts* dan *Extract reference material* |
-| Verifikasi shell | `verify-report.md` regenerated `2026-12-14 06:48 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
+| Workflow terakhir (repo ini) | run **49267332445** — job shell **sukses** (19/19 langkah); run ISO **49253482783** — **3/3 ISO sukses** |
+| Verifikasi shell | `verify-report.md` regenerated `2026-12-14 10:45 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
 | Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
@@ -364,8 +364,19 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | ISO nyata | **3 ISO** dibangun run `49253482783`: Nano 2,1 GB · Air 3,2 GB · Pro 5,3 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
-| Konsistensi dokumen | `tools/check-docs.py` → **98 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
-| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261214.0648 · Fedora Linux 45` |
+| Konsistensi dokumen | `tools/check-docs.py` → **118 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261214.1045 · Fedora Linux 45` |
+
+**Catatan perbaikan screenshot:** sempat ada dialog *XFCE PolicyKit Agent* yang menutupi
+tangkapan desktop. Penyebabnya: agen itu di-*kill* **setelah** shot 01, dan D-Bus
+mengaktifkannya lagi. Sekarang `shot()` memanggil `hide_auth_dialogs` sebelum setiap
+tangkapan — mencocokkan `WM_CLASS` lewat `xprop` lalu meng-*unmap* jendela — sehingga
+gambar desktop bersih.
+
+**Yang belum otomatis:** ISO belum pernah di-*boot* di CI (runner tanpa KVM). Yang
+diverifikasi otomatis adalah pembangunan ISO, struktur media (`LiveOS/squashfs.img`,
+`isolinux/isolinux.bin`, `images/efiboot.img`), dan `sha256sum`; uji boot di perangkat
+nyata masih perlu Anda lakukan.
 
 Gate dokumentasi bekerja dua arah: kalau nanti ada yang menambah screenshot, fitur, atau
 layout tanpa memperbarui laporan, **build akan gagal** dengan pesan yang menyebut angka
