@@ -28,7 +28,8 @@ log() { printf '\033[38;5;69m[iso]\033[0m %s\n' "$*"; }
 log "runtime tree: $RUNTIME"
 VMLINUZ=$(find "$RUNTIME" -type f \( -name 'vmlinuz*' \) | sort | head -1)
 INITRD=$(find "$RUNTIME" -type f \( -name 'initrd*.img' -o -name 'initramfs*.img' \) | sort | head -1)
-SQUASH=$(find "$RUNTIME" -type f -name 'squashfs.img' | sort | head -1)
+SQUASH=$(find "$RUNTIME" -type f \( -name 'live-rootfs.squashfs.img' -o -name 'squashfs.img' \
+                                             -o -name '*.squashfs.img' \) | sort | head -1)
 for f in VMLINUZ INITRD SQUASH; do
   [[ -n "${!f}" && -s "${!f}" ]] || { echo "missing $f in $RUNTIME" >&2; exit 2; }
 done
