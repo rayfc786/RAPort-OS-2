@@ -16,7 +16,7 @@ kickstart oleh `tools/build-iso.py`.
 | CPU | dual-core 1,6 GHz | quad-core 2,0 GHz | quad-core 2,5 GHz |
 | Penyimpanan | **tanpa disk** (USB 8 GB) | 32 GB (atau live USB 16 GB) | 64 GB |
 | Cara boot | **seluruh sistem di RAM** (`rd.live.ram=1`) | hybrid: rootfs dari media, sesi di RAM | instal ke disk (btrfs + snapper) |
-| Ukuran ISO (**hasil build CI**) | **2,1 GB** | **3,2 GB** | **5,3 GB** |
+| Ukuran ISO (**hasil build CI**) | **2,0 GB** | **3,1 GB** | **5,2 GB** |
 | Jumlah fitur katalog | **6** | **13** | **33** |
 | Layout & tema RAPort | ✅ | ✅ | ✅ |
 | PowerTools (8 halaman) | ✅ | ✅ | ✅ |
@@ -85,16 +85,16 @@ menambah paket fitur ke instalasi yang sudah ada (lihat `docs/FULL-INSTALL.md`).
 
 ## 5. Unduh ISO yang sudah jadi
 
-Ketiga ISO **sudah dibangun** oleh GitHub Actions (run `49253482783`) dan tersedia sebagai
+Ketiga ISO **sudah dibangun** oleh GitHub Actions (run `49296443611`, build Firefox-only) dan tersedia sebagai
 artefak — tidak perlu membangun sendiri:
 
 1. Buka **Actions → RAPort OS · build · verify · screenshot → run terbaru** di
    <https://github.com/rayfc786/RAPort-OS-2/actions>.
 2. Scroll ke bagian **Artifacts** di bawah ringkasan run.
 3. Unduh:
-   * `raport-os-iso-nano` → `RAPort-OS-nano-x86_64.iso` (**2,1 GB**) + `SHA256SUMS`
-   * `raport-os-iso-air` → `RAPort-OS-air-x86_64.iso` (**3,2 GB**) + `SHA256SUMS`
-   * `raport-os-iso-pro` → `RAPort-OS-pro-x86_64.iso` (**5,3 GB**) + `SHA256SUMS`
+   * `raport-os-iso-nano` → `RAPort-OS-nano-x86_64.iso` (**2,0 GB**) + `SHA256SUMS`
+   * `raport-os-iso-air` → `RAPort-OS-air-x86_64.iso` (**3,1 GB**) + `SHA256SUMS`
+   * `raport-os-iso-pro` → `RAPort-OS-pro-x86_64.iso` (**5,2 GB**) + `SHA256SUMS`
    * `raport-os-iso-<edisi>-logs` → log anaconda + livemedia-creator + kickstart apa adanya
 4. Tulis ke USB (BIOS **dan** UEFI didukung; ISO bersifat hybrid, ada isolinux + EFI shim):
 
@@ -135,6 +135,6 @@ konfigurasi `iso/ram/`. Build ISO sebenarnya (butuh host privileged/KVM) dijelas
   boot-nya sendiri belum difoto otomatis di CI. Struktur media sudah diperiksa
   (`LiveOS/squashfs.img`, `isolinux/isolinux.bin`, `images/efiboot.img`), tetapi
   **uji boot di perangkat nyata masih tugas Anda**.
-* Ukuran di tabel berasal dari ISO yang benar-benar dibangun run `49253482783`, bukan taksiran.
+* Ukuran di tabel berasal dari ISO yang benar-benar dibangun run `49296443611`, bukan taksiran.
 * Nano tidak bisa menjalankan aplikasi Windows atau suite kreatif — itu pilihan desain,
   bukan bug.

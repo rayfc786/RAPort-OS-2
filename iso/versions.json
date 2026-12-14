@@ -38,12 +38,12 @@
         "persistence": "opsional: changes.dat di USB (rd.live.overlay=LABEL=RAPORTCHANGES)"
       },
       "iso": {
-        "estimated_mb": 2100,
+        "estimated_mb": 2000,
         "compression": "zstd-19",
         "desktop": "xfce",
         "build_disk_mb": 6144,
-        "measured_mb": 2100,
-        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
+        "measured_mb": 2000,
+        "built_by": "GitHub Actions run 49296443611 (Firefox-only; livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",
@@ -97,12 +97,12 @@
         "persistence": "instal ke disk (Anaconda) atau changes.dat"
       },
       "iso": {
-        "estimated_mb": 3200,
+        "estimated_mb": 3100,
         "compression": "zstd-19",
         "desktop": "xfce",
         "build_disk_mb": 12288,
-        "measured_mb": 3200,
-        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
+        "measured_mb": 3100,
+        "built_by": "GitHub Actions run 49296443611 (Firefox-only; livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",
@@ -163,12 +163,12 @@
         "persistence": "instal ke disk (Anaconda, btrfs + snapper)"
       },
       "iso": {
-        "estimated_mb": 5300,
+        "estimated_mb": 5200,
         "compression": "zstd-19",
         "desktop": "xfce",
         "build_disk_mb": 20480,
-        "measured_mb": 5300,
-        "built_by": "GitHub Actions run 49253482783 (livemedia-creator --make-pxe-live + xorriso)"
+        "measured_mb": 5200,
+        "built_by": "GitHub Actions run 49296443611 (Firefox-only; livemedia-creator --make-pxe-live + xorriso)"
       },
       "features": [
         "shell",

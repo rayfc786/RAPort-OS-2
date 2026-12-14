@@ -266,13 +266,13 @@ Mode): tidak ada build ISO atau operasi root di sini.
 ## 4g. ISO nyata untuk ketiga edisi (dibangun & diterbitkan GitHub Actions)
 
 Sebelumnya repo hanya bisa *merender kickstart*. Sekarang **tiga ISO bootable benar-benar
-dibangun** oleh GitHub Actions — run **49253482783**, 4 job hijau (shell + 3 ISO):
+dibangun** oleh GitHub Actions — run **49296443611**, 4 job hijau (shell + 3 ISO):
 
 | Edisi | Nama berkas | Ukuran | Squashfs | Artefak CI |
 |---|---|---|---|---|
-| Nano | `RAPort-OS-nano-x86_64.iso` | **2,1 GB** | 1,8 GB | `raport-os-iso-nano` |
-| Air | `RAPort-OS-air-x86_64.iso` | **3,2 GB** | 2,9 GB | `raport-os-iso-air` |
-| Pro | `RAPort-OS-pro-x86_64.iso` | **5,3 GB** | 5,0 GB | `raport-os-iso-pro` |
+| Nano | `RAPort-OS-nano-x86_64.iso` | **2,0 GB** | 1,7 GB | `raport-os-iso-nano` |
+| Air | `RAPort-OS-air-x86_64.iso` | **3,1 GB** | 2,8 GB | `raport-os-iso-air` |
+| Pro | `RAPort-OS-pro-x86_64.iso` | **5,2 GB** | 4,9 GB | `raport-os-iso-pro` |
 
 Setiap artefak berisi ISO + `SHA256SUMS`; artefak `-logs` menyimpan log anaconda,
 log livemedia-creator, dan kickstart apa adanya (bisa diaudit).
@@ -286,6 +286,8 @@ log livemedia-creator, dan kickstart apa adanya (bisa diaudit).
 2. `tools/assemble-iso.sh` merakit ISO **hybrid**: isolinux untuk BIOS, shim+grub di
    `efiboot.img` (FAT 24 MB) untuk UEFI, `xorriso -as mkisofs` + `isohdpfx.bin`,
    `implantisomd5`, lalu `sha256sum`.
+
+Isi browser: **hanya Firefox** — Chromium dihapus atas permintaan (paket, katalog, dan seluruh dokumen sudah disesuaikan).
 
 Payload RAPort OS ikut masuk: `%post --nochroot` mengekstrak `repo.tar.gz` ke
 `/opt/raport-os`, lalu `scripts/apply-profile.sh --system` memasang tema, panel, PowerTools,
@@ -361,7 +363,7 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
 | Edisi | **3** — Nano (6 entri, RAM ≥2 GB), Air (13 entri, ≥4 GB), Pro (33 entri, ≥8 GB) — sumber tunggal `iso/versions.json` |
-| ISO nyata | **3 ISO** dibangun run `49253482783`: Nano 2,1 GB · Air 3,2 GB · Pro 5,3 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
+| ISO nyata | **3 ISO** dibangun run `49296443611`: Nano 2,0 GB · Air 3,1 GB · Pro 5,2 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
 | Konsistensi dokumen | `tools/check-docs.py` → **118 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
