@@ -4,7 +4,7 @@ Setiap tampilan disimpan sebagai **berkas PNG terpisah** di `screenshots/`.
 Tidak ada kontak sheet / montase: galeri gabungan sengaja dihapus supaya tiap
 gambar bisa dibuka, dibandingkan, dan dipakai sendiri-sendiri.
 
-Total: **18** gambar, semuanya diambil otomatis di GitHub Actions
+Total: **19** gambar, semuanya diambil otomatis di GitHub Actions
 (XFCE di atas Xvfb, bukan mockup) — dari build RAPort OS terbaru, bukan gambar lama.
 
 **RAPort OS** — kredit utama. *Inspired by* **MiniOS** (RAM boot), **Zorin OS Pro**
@@ -32,6 +32,7 @@ itu di dalam sistem (PowerTools → About → Lineage).
 | 16 | Layout — macOS (top bar + centred dock, buttons left) | [`screenshots/16-layout-macos.png`](../screenshots/16-layout-macos.png) |
 | 17 | Layout — Ubuntu (top bar + left dock) | [`screenshots/17-layout-ubuntu.png`](../screenshots/17-layout-ubuntu.png) |
 | 18 | Desktop — final state of the captured session | [`screenshots/18-desktop-final.png`](../screenshots/18-desktop-final.png) |
+| 19 | PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration | [`screenshots/19-credits-about.png`](../screenshots/19-credits-about.png) |
 
 ---
 
@@ -106,3 +107,7 @@ itu di dalam sistem (PowerTools → About → Lineage).
 ## 18. Desktop — final state of the captured session
 
 ![18-desktop-final](../screenshots/18-desktop-final.png)
+
+## 19. PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration
+
+![19-credits-about](../screenshots/19-credits-about.png)
