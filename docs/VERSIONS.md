@@ -85,7 +85,7 @@ menambah paket fitur ke instalasi yang sudah ada (lihat `docs/FULL-INSTALL.md`).
 
 ## 5. Unduh ISO yang sudah jadi
 
-Ketiga ISO **sudah dibangun** oleh GitHub Actions (run `49296443611`, build Firefox-only) dan tersedia sebagai
+Ketiga ISO **sudah dibangun** oleh GitHub Actions (run `49625073560`, build Firefox-only + halaman kredit) dan tersedia sebagai
 artefak — tidak perlu membangun sendiri:
 
 1. Buka **Actions → RAPort OS · build · verify · screenshot → run terbaru** di

@@ -267,7 +267,7 @@ Mode): tidak ada build ISO atau operasi root di sini.
 ## 4g. ISO nyata untuk ketiga edisi (dibangun & diterbitkan GitHub Actions)
 
 Sebelumnya repo hanya bisa *merender kickstart*. Sekarang **tiga ISO bootable benar-benar
-dibangun** oleh GitHub Actions — run **49296443611**, 4 job hijau (shell + 3 ISO):
+dibangun** oleh GitHub Actions — run **49625073560**, 4 job hijau (shell + 3 ISO, membawa halaman kredit):
 
 | Edisi | Nama berkas | Ukuran | Squashfs | Artefak CI |
 |---|---|---|---|---|
@@ -358,17 +358,17 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Yang diperiksa | Hasil |
 |---|---|
 | Commit `main` | `cb6e590` (edisi Nano/Air/Pro) + auto-commit CI `bf357b9`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **49267332445** — job shell **sukses** (19/19 langkah); run ISO **49253482783** — **3/3 ISO sukses** |
-| Verifikasi shell | `verify-report.md` regenerated `2026-12-14 10:45 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
+| Workflow terakhir (repo ini) | run **49625073560** — job shell **sukses** (19/19 langkah) + **3/3 ISO** sukses (membawa halaman kredit) |
+| Verifikasi shell | `verify-report.md` regenerated `2026-12-15 19:17 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **19** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
 | Artefak CI | `raport-os-2-shell-screenshots` (19 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
 | Edisi | **3** — Nano (6 entri, RAM ≥2 GB), Air (13 entri, ≥4 GB), Pro (33 entri, ≥8 GB) — sumber tunggal `iso/versions.json` |
-| ISO nyata | **3 ISO** dibangun run `49296443611`: Nano 2,0 GB · Air 3,1 GB · Pro 5,2 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
+| ISO nyata | **3 ISO** dibangun run `49625073560` (dengan halaman kredit): Nano 2,0 GB · Air 3,1 GB · Pro 5,2 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
-| Konsistensi dokumen | `tools/check-docs.py` → **122 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
-| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261214.1045 · Fedora Linux 45` |
+| Konsistensi dokumen | `tools/check-docs.py` → **133 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
+| Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261215.1917 · Fedora Linux 45` |
 
 **Catatan perbaikan screenshot:** sempat ada dialog *XFCE PolicyKit Agent* yang menutupi
 tangkapan desktop. Penyebabnya: agen itu di-*kill* **setelah** shot 01, dan D-Bus
