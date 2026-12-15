@@ -825,12 +825,10 @@ class PowerTools(Gtk.Window):
         ):
             lin.pack_start(kv_row(name, credit), False, False, 0)
         box.pack_start(card(lin), False, False, 0)
-        box.pack_start(sub("No code, artwork or package set is copied from Zorin OS Pro or "
-                           "Winux Pro; only publicly documented capabilities were studied and "
-                           "re-implemented. MiniOS is studied as GPL-2.0 source and credited as "
-                           "such. Windows is a trademark of Microsoft Corporation; Zorin OS and "
-                           "Winux are trademarks of their respective owners. RAPort OS is not "
-                           "affiliated with any of them."),
+        box.pack_start(sub("No code, artwork or packages copied from Zorin OS Pro or Winux "
+                           "Pro — only public capabilities were studied and re-implemented. "
+                           "MiniOS is GPL-2.0 source and credited as such. Not affiliated with "
+                           "Microsoft, Zorin Group or the Winux/MiniOS authors."),
                        False, False, 0)
         return box
 

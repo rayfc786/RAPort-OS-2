@@ -122,7 +122,7 @@ powertools() {
   if [[ -n "$bin" ]]; then "$bin" --page "$1" >>"$LOGF" 2>&1 &
   else python3 "$ROOT/apps/powertools/raport-powertools.py" --page "$1" >>"$LOGF" 2>&1 & fi
   wait_win "PowerTools"
-  place_win "PowerTools" 400 120 1120 730
+  place_win "PowerTools" 360 80 1180 800
 }
 
 wallpaper_pixel() { # sample background pixels so the log proves what is drawn
