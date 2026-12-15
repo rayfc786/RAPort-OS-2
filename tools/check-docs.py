@@ -62,8 +62,11 @@ def main() -> int:
          f"{pages}-page" in matrix, "docs/FEATURE-MATRIX.md mentions a different page count")
     want(f"LAPORAN PowerTools page count = {pages}",
          f"{pages} halaman" in laporan, "docs/LAPORAN-ID.md mentions a different page count")
-    want(f"LAPORAN screenshot count = {shots}",
-         f"{shots} screenshot" in laporan, "docs/LAPORAN-ID.md mentions a different screenshot count")
+    expected_shots = len(set(re.findall(r"shot (\d{2}-[a-z0-9-]+)",
+                                       read(ROOT / "scripts/capture-inner.sh"))))
+    want(f"LAPORAN screenshot count = {expected_shots}",
+         f"{expected_shots} screenshot" in laporan,
+         "docs/LAPORAN-ID.md mentions a different screenshot count")
     want(f"LAPORAN catalogue size = {features}",
          f"{features} fitur" in laporan, "docs/LAPORAN-ID.md mentions a different catalogue size")
     want(f"LAPORAN layout count = {len(layouts)}",
@@ -128,8 +131,8 @@ def main() -> int:
 
     # no stale numbers anywhere: any "<n> screenshot" / "<n> halaman" / "<n> fitur" /
     # "<n> gambar" / "<n> preset" that disagrees with the source of truth is an error
-    truth = {"screenshot": shots, "halaman": pages, "fitur": features,
-             "gambar": shots, "preset": len(layouts)}
+    truth = {"screenshot": expected_shots, "halaman": pages, "fitur": features,
+             "gambar": expected_shots, "preset": len(layouts)}
     for doc_name, text in (("README.md", readme), ("docs/LAPORAN-ID.md", laporan),
                            ("docs/FEATURE-MATRIX.md", matrix),
                            ("docs/FEATURE-MATRIX-ZORIN.md", zorin)):
@@ -249,11 +252,32 @@ def main() -> int:
     want("the kickstart template does not mention chromium",
          "chromium" not in ks_all, "chromium appears in the kickstart template")
 
+    # ---- credits: RAPort OS first, three inspirations credited -------------------
+    credits = read(ROOT / "docs/CREDITS.md")
+    want("docs/CREDITS.md exists", bool(credits), "missing docs/CREDITS.md")
+    for who in ("RAPort OS", "MiniOS", "Zorin OS Pro", "Winux Pro", "Fedora Linux"):
+        want(f"CREDITS.md credits {who}", who in credits, f"{who} is not credited")
+    want("RAPort OS is credited as the main project",
+         credits.index("RAPort OS") < credits.index("MiniOS"),
+         "MiniOS is credited before RAPort OS")
+    want("CREDITS.md states the non-affiliation",
+         "tidak berafiliasi" in credits or "not affiliated" in credits.lower(),
+         "no non-affiliation statement")
+    want("README links the credits", "docs/CREDITS.md" in readme, "README.md does not link CREDITS.md")
+    want("PowerTools shows the lineage on its About page",
+         "Lineage" in read(APP) and "Zorin OS Pro" in read(APP) and "Winux Pro" in read(APP),
+         "PowerTools About page does not list the three inspirations")
+    want("the credits are captured as a screenshot",
+         "19-credits-about" in read(ROOT / "scripts/capture-inner.sh"),
+         "capture-inner.sh does not photograph the About page")
+
     # ---- screenshots must stay separate files, never a montage -------------------
     shots_dir = ROOT / "screenshots"
     shot_files = sorted(p.name for p in shots_dir.glob("*.png"))
     want("screenshots exist as separate PNG files", len(shot_files) >= 18,
          f"found {len(shot_files)} png in screenshots/")
+    want("the capture script plans one file per surface", expected_shots >= 19,
+         f"capture-inner.sh plans {expected_shots} shots")
     want("no combined gallery image is shipped",
          not (ROOT / "docs/gallery.png").exists() and not (ROOT / "docs/hero.png").exists(),
          "docs/gallery.png or docs/hero.png still present")

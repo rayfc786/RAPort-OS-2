@@ -438,4 +438,10 @@ sleep 2
 
 # ---------------------------------------------------------------- 18. final
 shot 18-desktop-final 2
+
+# ---------------------------------------------------------------- 19. lineage
+# The About page carries the credits (RAPort OS first, then MiniOS / Zorin Pro /
+# Winux Pro as inspiration) — captured last so the gallery ends on the credits.
+close_all
+powertools "about"; shot 19-credits-about 3; close_all
 echo "TOTAL-SHOTS $N"

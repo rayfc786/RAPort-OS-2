@@ -180,7 +180,7 @@ Setiap push menjalankan urutan berikut pada container **Fedora 45** sungguhan:
    resolver menghasilkan rencana yang benar (paket dnf vs Flatpak terpisah tepat).
 3. `installer/install.sh --list` — katalog tier tetap konsisten.
 4. Instal shell + `verify-profile.sh` (**32 PASS · 0 FAIL · 2 WARN**).
-5. Boot XFCE di Xvfb → **18 screenshot** → galeri + laporan ikut ter-commit.
+5. Boot XFCE di Xvfb → **19 screenshot** → galeri + laporan ikut ter-commit.
 
 Artinya: skrip yang Anda klik di laptop adalah skrip yang sama yang dirender dan diuji
 di setiap build.

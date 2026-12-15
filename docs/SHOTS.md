@@ -5,7 +5,12 @@ Tidak ada kontak sheet / montase: galeri gabungan sengaja dihapus supaya tiap
 gambar bisa dibuka, dibandingkan, dan dipakai sendiri-sendiri.
 
 Total: **18** gambar, semuanya diambil otomatis di GitHub Actions
-(XFCE di atas Xvfb, bukan mockup).
+(XFCE di atas Xvfb, bukan mockup) — dari build RAPort OS terbaru, bukan gambar lama.
+
+**RAPort OS** — kredit utama. *Inspired by* **MiniOS** (RAM boot), **Zorin OS Pro**
+(layout & tampilan) dan **Winux Pro** (fitur & aplikasi Windows), di atas basis
+**Fedora**. Rincian: [CREDITS.md](CREDITS.md). Gambar terakhir memperlihatkan kredit
+itu di dalam sistem (PowerTools → About → Lineage).
 
 | # | Tampilan | Berkas |
 |---|---|---|

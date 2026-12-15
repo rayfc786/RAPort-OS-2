@@ -37,6 +37,7 @@ TITLES = {
     "16-layout-macos": "Layout — macOS (top bar + centred dock, buttons left)",
     "17-layout-ubuntu": "Layout — Ubuntu (top bar + left dock)",
     "18-desktop-final": "Desktop — final state of the captured session",
+    "19-credits-about": "PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration",
 }
 
 
@@ -53,7 +54,12 @@ def render(files: list[Path]) -> str:
         "gambar bisa dibuka, dibandingkan, dan dipakai sendiri-sendiri.",
         "",
         f"Total: **{len(files)}** gambar, semuanya diambil otomatis di GitHub Actions",
-        "(XFCE di atas Xvfb, bukan mockup).",
+        "(XFCE di atas Xvfb, bukan mockup) — dari build RAPort OS terbaru, bukan gambar lama.",
+        "",
+        "**RAPort OS** — kredit utama. *Inspired by* **MiniOS** (RAM boot), **Zorin OS Pro**",
+        "(layout & tampilan) dan **Winux Pro** (fitur & aplikasi Windows), di atas basis",
+        "**Fedora**. Rincian: [CREDITS.md](CREDITS.md). Gambar terakhir memperlihatkan kredit",
+        "itu di dalam sistem (PowerTools → About → Lineage).",
         "",
         "| # | Tampilan | Berkas |",
         "|---|---|---|",

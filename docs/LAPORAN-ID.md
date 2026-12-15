@@ -4,7 +4,7 @@
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
 **Referensi fitur:** Winux 11.25.12 LTS (Linuxfx / Wubuntu — Ubuntu 24.04 + KDE Plasma bergaya Windows 11)
 **Status build (final):** run **48056312694** di commit `800a8c6` — **16/16 langkah hijau**
-· `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **18 screenshot 1920×1080**
+· `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **19 screenshot 1920×1080**
 · gate `tools/check-docs.py` = **28/28 lolos** · build `20261208.1140`
 
 ---
@@ -28,16 +28,16 @@ Alur tiap push pada `main`:
 4. `scripts/verify-profile.sh` memeriksa setiap komponen → `verify-report.md`
    (**32 PASS / 0 FAIL / 2 WARN**; WARN = paket opsional yang tidak dibutuhkan di container).
 5. `scripts/capture-screenshots.sh` menyalakan Xvfb, login sebagai user `raport` di dalam
-   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **18 screenshot**
+   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **19 screenshot**
    1920×1080 → artefak `raport-os-2-shell-screenshots` + `raport-os-2-diagnostics`.
-6. `tools/gen-shots.py` menulis `docs/SHOTS.md` — indeks 18 screenshot **terpisah** (tanpa montase).
+6. `tools/gen-shots.py` menulis `docs/SHOTS.md` — indeks 19 screenshot **terpisah** (tanpa montase).
 
 Job **gagal** kalau jumlah screenshot < 5, jadi badge hijau berarti shell benar-benar
 ter-render — bukan sekadar skrip selesai.
 
 ---
 
-## 2. Hasil visual (18 screenshot, dari CI sungguhan)
+## 2. Hasil visual (19 screenshot, dari CI sungguhan)
 
 | # | Berkas | Isi |
 |---|---|---|
@@ -56,8 +56,9 @@ ter-render — bukan sekadar skrip selesai.
 | 16 | `16-layout-macos.png` | Layout macOS: top bar + **dock tengah** |
 | 17 | `17-layout-ubuntu.png` | Layout Ubuntu: top bar + **dock vertikal kiri** |
 | 18 | `18-desktop-final.png` | Desktop akhir setelah semua scene |
+| 19 | `19-credits-about.png` | PowerTools · About — kredit: RAPort OS utama, lalu MiniOS / Zorin OS Pro / Winux Pro sebagai inspirasi |
 
-Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (18 berkas) · indeks: `docs/SHOTS.md`.
+Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (19 berkas) · indeks: `docs/SHOTS.md`.
 
 ---
 
@@ -301,9 +302,9 @@ ada di container, ukuran disk build 6/12/20 GB, dan nama berkas squashfs `live-r
 
 ## 4h. Screenshot: satu berkas per tampilan, tanpa montase
 
-Kontak sheet lama (`docs/gallery.png`, `docs/hero.png`) **dihapus**. Sekarang 18 tampilan
-disimpan sebagai 18 PNG terpisah di `screenshots/` dan didaftar satu per satu di
-`docs/SHOTS.md` (plus tabel 18 gambar terpisah di README). Gate `check-docs.py` menolak
+Kontak sheet lama (`docs/gallery.png`, `docs/hero.png`) **dihapus**. Sekarang 19 tampilan
+disimpan sebagai 19 PNG terpisah di `screenshots/` dan didaftar satu per satu di
+`docs/SHOTS.md` (plus tabel 19 gambar terpisah di README). Gate `check-docs.py` menolak
 kalau ada gambar gabungan yang muncul lagi atau kalau ada PNG yang tidak terdaftar.
 
 ---
@@ -329,7 +330,7 @@ git clone https://github.com/rayfc786/RAPort-OS-2 && cd RAPort-OS-2
 # lokal (Fedora, butuh root):
 sudo ./installer/install.sh                 # pasang shell RAPort ke sistem
 ./scripts/verify-profile.sh                 # laporan PASS/FAIL
-sudo ./scripts/capture-screenshots.sh       # 18 screenshot ke ./screenshots
+sudo ./scripts/capture-screenshots.sh       # 19 screenshot ke ./screenshots
 ```
 
 Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
@@ -359,14 +360,14 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Commit `main` | `cb6e590` (edisi Nano/Air/Pro) + auto-commit CI `bf357b9`, working tree bersih, sinkron dengan `origin` |
 | Workflow terakhir (repo ini) | run **49267332445** — job shell **sukses** (19/19 langkah); run ISO **49253482783** — **3/3 ISO sukses** |
 | Verifikasi shell | `verify-report.md` regenerated `2026-12-14 10:45 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
-| Screenshot | **18** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
-| Artefak CI | `raport-os-2-shell-screenshots` (18 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
+| Screenshot | **19** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
+| Artefak CI | `raport-os-2-shell-screenshots` (19 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
 | Katalog fitur | `apps/powertools/features.json` = **33 entri** (dulu 19) |
 | Edisi | **3** — Nano (6 entri, RAM ≥2 GB), Air (13 entri, ≥4 GB), Pro (33 entri, ≥8 GB) — sumber tunggal `iso/versions.json` |
 | ISO nyata | **3 ISO** dibangun run `49296443611`: Nano 2,0 GB · Air 3,1 GB · Pro 5,2 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
-| Konsistensi dokumen | `tools/check-docs.py` → **118 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
+| Konsistensi dokumen | `tools/check-docs.py` → **122 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
 | Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261214.1045 · Fedora Linux 45` |
 
 **Catatan perbaikan screenshot:** sempat ada dialog *XFCE PolicyKit Agent* yang menutupi

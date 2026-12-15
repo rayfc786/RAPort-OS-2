@@ -4,6 +4,7 @@
 ![base](https://img.shields.io/badge/base-Fedora%20XFCE-294172)
 ![shell](https://img.shields.io/badge/shell-XFCE%204.20-2284f2)
 ![editions](https://img.shields.io/badge/editions-Nano%20%C2%B7%20Air%20%C2%B7%20Pro-4f7cff)
+![lineage](https://img.shields.io/badge/inspired%20by-MiniOS%20%C2%B7%20Zorin%20OS%20Pro%20%C2%B7%20Winux%20Pro-8b5cf6)
 ![base](https://img.shields.io/badge/boot-RAM%20%C2%B7%20hybrid%20%C2%B7%20disk-2ea043)
 
 **RAPort OS** takes the feature set that makes [Winux](https://winux.is) feel like
@@ -12,6 +13,11 @@ settings app, Wine, OneDrive, the gaming stack — and rebuilds all of it for a
 **Fedora XFCE spin**, with original artwork and a fully automated
 **GitHub Actions + Xvfb** build that photographs the result on every push.
 
+> **Lineage (credits).** RAPort OS is its own product; its design is *inspired by three
+> distributions*: **MiniOS** (RAM boot), **Zorin OS Pro** (desktop layouts / Pro app set) and
+> **Winux Pro** (Windows-app support / feature catalogue), on a **Fedora** base. Nothing is
+> copied from them — no ISO, artwork or package set. Full attribution: **[docs/CREDITS.md](docs/CREDITS.md)**.
+>
 > Extracted feature-by-feature from Winux and cross-checked for XFCE feasibility:
 > see **[docs/FEATURE-MATRIX.md](docs/FEATURE-MATRIX.md)** (26 features, 20 ported
 > natively, 4 as one-click installs, 2 marked not-applicable with reasons).
@@ -80,7 +86,11 @@ captions: **[docs/SHOTS.md](docs/SHOTS.md)**.
 | ![win10](screenshots/15-layout-win10.png) **15 · Windows-like layout** | ![macos](screenshots/16-layout-macos.png) **16 · macOS layout** — top bar + dock, buttons left |
 | ![ubuntu](screenshots/17-layout-ubuntu.png) **17 · Ubuntu layout** — top bar + left dock | ![final](screenshots/18-desktop-final.png) **18 · Desktop, final state** |
 
-*(Images are produced by the pipeline itself — no mockups, no stitched overview image.)*
+| ![credits](screenshots/19-credits-about.png) **19 · About — credits** | the same credits shown inside the OS: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration |
+
+*(Images are produced by the pipeline itself on every push — no mockups, no stitched
+overview image, and the set is re-shot from the current build, so what you see is the
+Firefox-only, three-edition RAPort OS in this commit. Full list: [docs/SHOTS.md](docs/SHOTS.md).)*
 
 ---
 
@@ -171,7 +181,7 @@ theme/      RAPort-Win11, RAPort-Win11-Dark (GTK3 CSS + xfwm4 assets)
 config/     full xfconf desktop profile (panel, xfwm4, xsettings, shortcuts…)
 apps/       PowerTools (GTK3) + features.json catalogue
 scripts/    apply-profile · verify-profile · capture-screenshots · raport-win
-tools/      gen-assets.py · gen-shots.py · build-iso.py · build-payload.sh
+tools/      gen-assets.py · gen-shots.py · build-iso.py · build-payload.sh · assemble-iso.sh
 iso/        raport-os.ks (Fedora respin kickstart)
 docs/       FEATURE-MATRIX · ARCHITECTURE · ISO-BUILD · VERIFY-REPORT
 ```
@@ -315,6 +325,22 @@ The pipeline also self-checks the parts that are easy to break silently:
   window frame needs per-theme title text colours (tracked as a follow-up).
 * **Container screenshots have a small app set.** The Start menu lists what the build
   container installs (20 feature packages, not the full workstation tier).
+
+## Credits — RAPort OS, inspired by three distributions
+
+| | |
+|---|---|
+| **RAPort OS** | **main credit** — name, shell, theme, PowerTools, three editions, ISO build pipeline |
+| **MiniOS** (GPL-2.0) | inspired the *RAM-boot* design: SquashFS + tmpfs overlay + `copy2ram` → `rd.live.ram=1` |
+| **Zorin OS Pro** | inspired the 12 desktop layouts, the Appearance workflow and the "Pro" app set |
+| **Winux Pro** | inspired Windows-app support, Office/OneDrive integration and the feature catalogue |
+| **Fedora Linux** | the actual base: kernel, anaconda, dnf, SELinux, live-media tooling |
+
+RAPort OS is **not affiliated with, sponsored by or endorsed by** Microsoft, Zorin Group,
+the Winux authors or the MiniOS project. Windows is a trademark of Microsoft Corporation.
+The credits are shipped *inside* the OS as well — PowerTools → About → *Lineage*, captured
+as `screenshots/19-credits-about.png`. Details and the "what was / was not taken" table:
+**[docs/CREDITS.md](docs/CREDITS.md)**.
 
 ## Legal
 

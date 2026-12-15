@@ -797,7 +797,9 @@ class PowerTools(Gtk.Window):
         box.pack_start(hero, False, False, 0)
         g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         g.set_border_width(10)
-        for k, v in (("Edition", "Professional Workstation"),
+        rel = dict(line.split("=", 1) for line in
+                   (read("/etc/raport-os-release") or "").splitlines() if "=" in line)
+        for k, v in (("Edition", rel.get("NAME", "RAPort OS").strip('"')),
                      ("Base", distro().get("PRETTY_NAME", "Fedora Linux")),
                      ("Desktop", "XFCE " + xfce_version()),
                      ("PowerTools", VERSION),
@@ -806,8 +808,29 @@ class PowerTools(Gtk.Window):
                      ("Build", read(SHARE / "build-info.txt") or "local checkout")):
             g.pack_start(kv_row(k, v), False, False, 0)
         box.pack_start(card(g), False, False, 0)
-        box.pack_start(sub("RAPort OS is not affiliated with Microsoft or Canonical. "
-                           "Windows is a trademark of Microsoft Corporation."),
+
+        # --- lineage: RAPort OS is the product, the other three are the inspiration
+        lin = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        lin.set_border_width(10)
+        lin.pack_start(title("Lineage — inspired by three distributions"), False, False, 0)
+        lin.pack_start(sub("RAPort OS is an independent Fedora respin. Its name, code, "
+                           "theme, PowerTools and build pipeline are its own; the three "
+                           "projects below only inspired what it tries to do."),
+                       False, False, 0)
+        for name, credit in (
+            ("RAPort OS", "the product: shell, theme, PowerTools, editions, CI — main credit"),
+            ("MiniOS (GPL-2.0)", "inspired the RAM-boot design: SquashFS + tmpfs overlay + copy2ram"),
+            ("Zorin OS Pro", "inspired the 12 layout presets, appearance switcher and the Pro app set"),
+            ("Winux Pro", "inspired the Windows-app support, Office/OneDrive and the feature catalogue"),
+        ):
+            lin.pack_start(kv_row(name, credit), False, False, 0)
+        box.pack_start(card(lin), False, False, 0)
+        box.pack_start(sub("No code, artwork or package set is copied from Zorin OS Pro or "
+                           "Winux Pro; only publicly documented capabilities were studied and "
+                           "re-implemented. MiniOS is studied as GPL-2.0 source and credited as "
+                           "such. Windows is a trademark of Microsoft Corporation; Zorin OS and "
+                           "Winux are trademarks of their respective owners. RAPort OS is not "
+                           "affiliated with any of them."),
                        False, False, 0)
         return box
 
