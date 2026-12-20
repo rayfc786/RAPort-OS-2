@@ -1,9 +1,9 @@
 # RAPort OS — verification report
 
-Generated: 2026-12-20 00:39 UTC · host: b80d97f37c85 · user: root
+Generated: 2026-12-20 00:46 UTC · host: ddc47a11744e · user: root
 Base: Fedora Linux 45 (Container Image)
 
-**Summary: 92 passed · 0 failed · 2 warnings**
+**Summary: 93 passed · 0 failed · 2 warnings**
 
 | Component | Detail | Result |
 |---|---|---|
@@ -40,6 +40,7 @@ Base: Fedora Linux 45 (Container Image)
 | `raport-bloom-dark.png` | /__w/RAPort-OS-2/RAPort-OS-2/assets/wallpapers/raport-bloom-dark.png | PASS |
 | `raport-bloom-light.png` | /__w/RAPort-OS-2/RAPort-OS-2/assets/wallpapers/raport-bloom-light.png | PASS |
 | `raport-bloom-red.png` | /__w/RAPort-OS-2/RAPort-OS-2/assets/wallpapers/raport-bloom-red.png | PASS |
+| `raport-dune.png` | /__w/RAPort-OS-2/RAPort-OS-2/assets/wallpapers/raport-dune.png | PASS |
 | `themerc` | /__w/RAPort-OS-2/RAPort-OS-2/theme/RAPort-Win11/xfwm4/themerc | PASS |
 | `title-1-active.png` | /__w/RAPort-OS-2/RAPort-OS-2/theme/RAPort-Win11/xfwm4/title-1-active.png | PASS |
 | `xfwm4-set RAPort-Desert` | 109 pieces | PASS |
