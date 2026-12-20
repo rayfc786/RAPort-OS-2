@@ -446,11 +446,8 @@ for T in desert sequoia; do
     *)      set_wallpaper "$BG/raport-bloom-dark.png" ;;
   esac
   demo_window
-  # re-run the fetch banner inside the new session so the shot also shows the
-  # shell theme name that xfconf now reports (proof, not a static caption)
-  ( xdotool search --name "RAPort Terminal" windowactivate --sync 2>/dev/null || true
-    xdotool type --delay 30 "clear; raport-fetch" 2>/dev/null || true
-    xdotool key Return 2>/dev/null || true ) >>"$LOGF" 2>&1 &
+  # the fetch banner reads xsettings/xfwm4 at start-up, so the shot proves the
+  # theme xfconf actually reports in this session (no static caption)
   sleep 2.5
   case "$T" in
     desert)  shot 18-theme-desert 2.5 ;;

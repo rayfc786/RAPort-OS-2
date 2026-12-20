@@ -14,22 +14,30 @@ sh=$(basename "${SHELL:-/bin/bash}")
 user=${USER:-$(id -un)}
 host=$(cat /proc/sys/kernel/hostname 2>/dev/null || echo raport-os)
 disk=$(df -h / 2>/dev/null | awk 'NR==2{print $3" / "$2" ("$5")"}')
+# read the shell theme from the live session instead of hard-coding a name
+theme=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)
+theme=${theme:-RAPort-Win11-Dark}
+wm=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)
+wm=${wm:-RAPort-Win11}
+accent=$(sed -n 's/.*raport_accent \(#[0-9A-Fa-f]\{6\}\).*/\1/p' \
+           "$HOME/.config/raport-os/accent.css" 2>/dev/null | head -1)
+accent=${accent:-#4F7CFF}
 
 echo
 echo -e "${C}  ╭──────────────────────────────────────────────────────────╮${D}"
 echo -e "${C}  │${D} ${B}RAPort OS${D} ${G}· Professional Workstation${D}                     ${C}│${D}"
 echo -e "${C}  ╰──────────────────────────────────────────────────────────╯${D}"
 echo
-echo -e "   ${A}${user}@${host}${D}   ${G}Win11-class shell on Fedora XFCE${D}"
+echo -e "   ${A}${user}@${host}${D}   ${G}RAPort shell on Fedora XFCE${D}"
 echo -e "   ${G}────────────────────────────────────────────────────────${D}"
 printf '   %s%-11s%s %s\n' "$Y" "OS"       "$D" "$os"
 printf '   %s%-11s%s %s\n' "$Y" "Kernel"   "$D" "$kern"
-printf '   %s%-11s%s %s\n' "$Y" "Desktop"  "$D" "$de · xfwm4 (RAPort-Win11)"
+printf '   %s%-11s%s %s\n' "$Y" "Desktop"  "$D" "$de · xfwm4 ($wm)"
 printf '   %s%-11s%s %s\n' "$Y" "Shell"    "$D" "$sh"
 printf '   %s%-11s%s %s\n' "$Y" "CPU"      "$D" "$cpu"
 printf '   %s%-11s%s %s\n' "$Y" "Memory"   "$D" "$mem · disk $disk"
 printf '   %s%-11s%s %s\n' "$Y" "Uptime"   "$D" "${up:-just booted}"
-printf '   %s%-11s%s %s\n' "$Y" "Theme"    "$D" "RAPort-Win11-Dark · accent #4F7CFF"
+printf '   %s%-11s%s %s\n' "$Y" "Theme"    "$D" "$theme · accent $accent"
 echo
 echo -e "   ${G}Super${D} Start   ${G}Super+E${D} files   ${G}Super+I${D} PowerTools   ${G}Super+←/→${D} snap"
 echo
