@@ -413,6 +413,14 @@ def main():
         [("#ffb37a", "#8c1f36"), ("#ff7ea8", "#4d1029"), ("#ffd9a8", "#6d1f30")],
         center_bias=(0.5, 0.5), petals=7, length=0.54, width=0.175, warmth=1.05)
 
+    # warm "dune" wallpaper that matches the RAPort Desert shell palette
+    bloom_wallpaper(
+        os.path.join(WP, "raport-dune.png"),
+        "#efdcbe", "#c39a6c",
+        [("#ffcf8a", "#c9781f"), ("#f0b25f", "#a35c12"), ("#ffe2ae", "#d18f30")],
+        center_bias=(0.60, 0.56), petals=6, length=0.62, width=0.23,
+        warmth=1.0, glow_color="#fff0d2", twist=0.6)
+
     xfwm4_assets()
     xfwm4_buttons()
     logo()

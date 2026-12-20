@@ -68,7 +68,7 @@ sudo raport-full --yes --notify     # tanpa konfirmasi, kirim notifikasi desktop
 | 12 layout desktop | Zorin Appearance — 4 Core + 8 Pro | `scripts/raport-layout.sh` |
 | PowerTools (Settings ala Win11) | Winux PowerTools (Pro $35) | `apps/powertools/raport-powertools.py` (8 halaman) |
 | Katalog 33 fitur + status terpasang | Winux feature list | `apps/powertools/features.json` |
-| Light/Dark + 6 aksen + 3 wallpaper | Zorin Appearance colours / Winux themes | `tools/gen-assets.py` |
+| 6 keluarga tema + 6 aksen + 4 wallpaper | Zorin Appearance colours / Winux themes | `tools/gen-assets.py` |
 
 ### 3.2 Aplikasi & kompatibilitas
 

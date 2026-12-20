@@ -440,8 +440,18 @@ for T in desert sequoia; do
   close_all
   raport-layout "$T" >>"$LOGF" 2>&1 || echo "THEME-FAIL $T" >>"$LOGF"
   sleep 4
+  # the Desert family gets its own warm wallpaper (rendered by tools/gen-assets.py)
+  case "$T" in
+    desert) set_wallpaper "$BG/raport-dune.png" ;;
+    *)      set_wallpaper "$BG/raport-bloom-dark.png" ;;
+  esac
   demo_window
-  sleep 1
+  # re-run the fetch banner inside the new session so the shot also shows the
+  # shell theme name that xfconf now reports (proof, not a static caption)
+  ( xdotool search --name "RAPort Terminal" windowactivate --sync 2>/dev/null || true
+    xdotool type --delay 30 "clear; raport-fetch" 2>/dev/null || true
+    xdotool key Return 2>/dev/null || true ) >>"$LOGF" 2>&1 &
+  sleep 2.5
   case "$T" in
     desert)  shot 18-theme-desert 2.5 ;;
     sequoia) shot 19-theme-sequoia 2.5 ;;

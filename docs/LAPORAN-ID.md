@@ -98,7 +98,7 @@ Ringkasan `docs/FEATURE-MATRIX.md` (26 baris: **20 ✅ ported**, **4 🔵 instal
 | Titlebar & sudut membulat Win11 | **Tema xfwm4 orisinal** `RAPort-Win11` (dibuat `tools/gen-assets.py`) | ✅ |
 | Wallpaper "bloom" | **Artwork orisinal** dirender prosedural (bukan aset Microsoft) | ✅ |
 | PowerTools (klon Settings Win11) | **RAPort PowerTools**: 8 halaman GTK3 yang benar-benar menggerakkan xfconf/dnf | ✅ |
-| Switch tema Win10/Win11, terang/gelap | PowerTools → Personalization (**6 keluarga tema** + 6 warna aksen + 3 wallpaper) | ✅ |
+| Switch tema Win10/Win11, terang/gelap | PowerTools → Personalization (**6 keluarga tema** + 6 warna aksen + 4 wallpaper) | ✅ |
 | Mission Center / Task Manager | `xfce4-taskmanager` bertema + Mission Center opsional | ✅ |
 | Wine untuk `.exe`/`.msi` | `wine` + aksi Thunar "Run with Wine" + `winetricks` | ✅ |
 | 7-Zip / arsip | `p7zip`, `unrar`, `file-roller` + aksi konteks Thunar | ✅ |
@@ -156,7 +156,7 @@ fungsinya** — dan sudah dikerjakan:
 | Control Panel/Settings ala Windows | Winux **Pro $35** | **PowerTools**: 8 halaman + katalog **33 fitur** (dari 19), backend xfconf/dnf asli |
 | 8 "premium layout" (macOS, Win11, ChromeOS, Ubuntu, elementary, Cinnamon, Compact, Windows Classic) | Zorin OS **Pro $49** | `raport-layout` + PowerTools → **Layouts**: **12 preset** direkonstruksi dari spesifikasi publik |
 | Paket aplikasi kreatif & produktivitas | Zorin OS Pro | instal sekali-klik aplikasi FOSS yang sama (Kdenlive, GIMP, Inkscape, Blender, Ardour, Planify, Xournal++, Deskflow, Network Displays) |
-| Wallpaper koleksi ekstra | Zorin OS Pro | 3 wallpaper bloom orisinal hasil render prosedural sendiri |
+| Wallpaper koleksi ekstra | Zorin OS Pro | 4 wallpaper orisinal (3 bloom + 1 dune) hasil render prosedural sendiri |
 
 **Yang tidak dilakukan (dan kenapa):** ISO berbayar Winux Pro / Zorin OS Pro — termasuk
 mirror pihak ketiga seperti `hclcdev12/Zorin-OS-Pro` — **tidak** diunduh, diekstrak, atau

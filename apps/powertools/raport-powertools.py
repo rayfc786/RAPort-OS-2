@@ -621,7 +621,7 @@ class PowerTools(Gtk.Window):
         if not wpdir.exists():
             wpdir = Path(__file__).resolve().parents[2] / "assets" / "wallpapers"
         wps = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        for f in sorted(wpdir.glob("*.png"))[:3]:
+        for f in sorted(wpdir.glob("*.png"))[:4]:
             img = Gtk.Image()
             try:
                 pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(f), 260, 146, False)

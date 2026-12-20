@@ -109,6 +109,12 @@ panel_bg() { # panel_bg <r> <g> <b> <a>   panel-1 background
     -s "$1" -s "$2" -s "$3" -s "$4" >/dev/null 2>&1 || true
 }
 
+panel_bg2() { # panel_bg2 <r> <g> <b> <a>   dock (panel-2) background
+  xfconf-query -c xfce4-panel -p /panels/panel-2/background-rgba \
+    -t double -t double -t double -t double \
+    -s "$1" -s "$2" -s "$3" -s "$4" >/dev/null 2>&1 || true
+}
+
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
 
 restart_wm() {
@@ -263,9 +269,11 @@ apply_layout() {
       shell_theme "$want"
       buttons "CMH|O"
       if [[ "$name" == desert-dark ]]; then
-        panel_bg 0.141 0.122 0.098 0.94              # warm charcoal
+        panel_bg  0.141 0.122 0.098 0.94             # warm charcoal bar
+        panel_bg2 0.169 0.145 0.117 0.88             # warm charcoal dock
       else
-        panel_bg 0.980 0.965 0.933 0.96              # warm sand
+        panel_bg  0.980 0.965 0.933 0.96             # warm sand bar
+        panel_bg2 0.949 0.925 0.878 0.84             # warm sand dock
       fi
       ;;
     sequoia|sequoia-light)
@@ -277,9 +285,11 @@ apply_layout() {
       shell_theme "$want"
       buttons "CMH|O"
       if [[ "$name" == sequoia-light ]]; then
-        panel_bg 0.965 0.969 0.984 0.92
+        panel_bg  0.965 0.969 0.984 0.92
+        panel_bg2 0.949 0.953 0.976 0.76             # light glass dock
       else
-        panel_bg 0.114 0.122 0.145 0.90
+        panel_bg  0.114 0.122 0.145 0.90
+        panel_bg2 0.145 0.153 0.180 0.72             # dark glass dock
       fi
       ;;
     *)

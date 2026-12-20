@@ -48,7 +48,7 @@ Total: **38 fitur** (Pro ditandai di kolom edisi).
 | W18 | **PowerTools Free + Pro key ($35)** | Control Panel/Settings ala Windows, Pro membuka panel tambahan | **PowerTools gratis penuh**: System, Personalization, Layouts, Device, Apps, Gaming, Enterprise, About + katalog 33 fitur | ✅ | screenshot 03–06, 14 |
 | W19 | Wine stable | menjalankan `.exe`/`.msi` | `wine` + `winetricks` + aksi Thunar "Run with Wine" | ✅ | fitur `wine` |
 | W20 | Microsoft Teams | klien rapat | Flatpak `com.github.IsmaelMartinez.teams_for_linux` | 🔵 | `flatpak install flathub com.github.IsmaelMartinez.teams_for_linux` |
-| W21 | Koleksi wallpaper Win11 | aset Microsoft | **3 wallpaper orisinal** "bloom" (teal/biru/merah) dirender prosedural | ✅ | `assets/wallpapers/*.png`, screenshot 04 |
+| W21 | Koleksi wallpaper Win11 | aset Microsoft | **4 wallpaper orisinal** "bloom" (teal/biru/merah) + **dune** (pasir hangat) dirender prosedural | ✅ | `assets/wallpapers/*.png`, screenshot 04 |
 | W22 | Google Chrome | browser kedua | **tidak dikirim**: hanya Firefox (paket `firefox`); Chromium sengaja dihapus | 🟡 | `features.json` → `browsers` = [`firefox`] |
 | W23 | 4K Video Downloader | unduh video | `yt-dlp` (+ GUI QDMagnet/Qt) | 🔵 | fitur `downloader` |
 | W24 | Oracle Java | runtime Java | `java-21-openjdk` / `java-latest-openjdk` | 🔵 | `sudo dnf install java-21-openjdk` |
@@ -103,7 +103,7 @@ Total: **30 fitur** (Pro ditandai di kolom edisi).
 | Z24 | Produktivitas: catatan tulisan tangan (Pro) | anotasi PDF/pen | `xournalpp` | 🔵 | fitur `notes` |
 | Z25 | Produktivitas: Deskflow (Pro) | satu keyboard/mouse lintas komputer | `deskflow` | 🔵 | fitur `deskflow` |
 | Z26 | Produktivitas: Network Displays (Pro) | layar nirkabel | `gnome-network-displays` | 🔵 | fitur `netdisplay` |
-| Z27 | Wallpaper abstrak eksklusif (Pro) | aset seni | 3 wallpaper bloom orisinal | 🟡 | `assets/wallpapers/` |
+| Z27 | Wallpaper abstrak eksklusif (Pro) | aset seni | 4 wallpaper orisinal (3 bloom + 1 dune) | 🟡 | `assets/wallpapers/` |
 | Z28 | Toko aplikasi (Ubuntu/Flatpak/Snap) | software center | Flatpak + Flathub + `dnf`/`dnfdragora` (padanan) | 🟡 | `installer/raport-full.sh` |
 | Z29 | Snap Assist / Tiling Shell (6 tata letak) | tiling bergaya Windows | snap `Super+←/→/↑` di xfwm4 + helper | ✅ | `screenshots/11-window-snapping.png` |
 | Z30 | Jelly animation · Desktop Cube · instalasi satu klik · dukungan instalasi | efek & jasa | ⛔ tidak portabel ke WM tanpa komposit / berupa jasa berbayar | ⛔ | `docs/FEATURE-MATRIX-ZORIN.md` |
