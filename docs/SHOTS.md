@@ -4,7 +4,7 @@ Setiap tampilan disimpan sebagai **berkas PNG terpisah** di `screenshots/`.
 Tidak ada kontak sheet / montase: galeri gabungan sengaja dihapus supaya tiap
 gambar bisa dibuka, dibandingkan, dan dipakai sendiri-sendiri.
 
-Total: **19** gambar, semuanya diambil otomatis di GitHub Actions
+Total: **21** gambar, semuanya diambil otomatis di GitHub Actions
 (XFCE di atas Xvfb, bukan mockup) — dari build RAPort OS terbaru, bukan gambar lama.
 
 **RAPort OS** — kredit utama. *Inspired by* **MiniOS** (RAM boot), **Zorin OS Pro**
@@ -31,8 +31,10 @@ itu di dalam sistem (PowerTools → About → Lineage).
 | 15 | Layout — Windows-like (bottom panel, buttons right) | [`screenshots/15-layout-win10.png`](../screenshots/15-layout-win10.png) |
 | 16 | Layout — macOS (top bar + centred dock, buttons left) | [`screenshots/16-layout-macos.png`](../screenshots/16-layout-macos.png) |
 | 17 | Layout — Ubuntu (top bar + left dock) | [`screenshots/17-layout-ubuntu.png`](../screenshots/17-layout-ubuntu.png) |
-| 18 | Desktop — final state of the captured session | [`screenshots/20-desktop-final.png`](../screenshots/20-desktop-final.png) |
-| 19 | PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration | [`screenshots/21-credits-about.png`](../screenshots/21-credits-about.png) |
+| 18 | Theme — RAPort Desert (warm sand, 12 px radius, amber accent) | [`screenshots/18-theme-desert.png`](../screenshots/18-theme-desert.png) |
+| 19 | Theme — RAPort Sequoia (dark glass, 16 px radius, traffic lights) | [`screenshots/19-theme-sequoia.png`](../screenshots/19-theme-sequoia.png) |
+| 20 | Desktop — final state of the captured session | [`screenshots/20-desktop-final.png`](../screenshots/20-desktop-final.png) |
+| 21 | PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration | [`screenshots/21-credits-about.png`](../screenshots/21-credits-about.png) |
 
 ---
 
@@ -104,10 +106,18 @@ itu di dalam sistem (PowerTools → About → Lineage).
 
 ![17-layout-ubuntu](../screenshots/17-layout-ubuntu.png)
 
-## 18. Desktop — final state of the captured session
+## 18. Theme — RAPort Desert (warm sand, 12 px radius, amber accent)
+
+![18-theme-desert](../screenshots/18-theme-desert.png)
+
+## 19. Theme — RAPort Sequoia (dark glass, 16 px radius, traffic lights)
+
+![19-theme-sequoia](../screenshots/19-theme-sequoia.png)
+
+## 20. Desktop — final state of the captured session
 
 ![20-desktop-final](../screenshots/20-desktop-final.png)
 
-## 19. PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration
+## 21. PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration
 
 ![21-credits-about](../screenshots/21-credits-about.png)
