@@ -105,13 +105,15 @@ jobs:
           # the theme files are committed; --check proves each family is complete
           python3 tools/gen-themes.py --check
           for t in theme/RAPort-*; do
+            themerc="$t/xfwm4/themerc"
+            [[ -f "$themerc" ]] || themerc=/dev/null   # Win11-Dark borrows Win11's xfwm4 art
             printf '%-28s %s files, themerc=%s\n' "$(basename "$t")" \
               "$(find "$t" -type f | wc -l)" \
-              "$(sed -n 's/^button_layout=//p' "$t/xfwm4/themerc")"
+              "$(sed -n 's/^button_layout=//p' "$themerc")"
           done
-          # xfwm4 only ever paints these from X11; nothing KDE/Wayland is involved
-          command -v xfwm4-4-x11 >/dev/null 2>&1 || true
-          xfwm4 --version
+          # these themes are painted by X11's xfwm4 only - nothing KDE/Wayland is involved
+          rpm -q xfwm4
+          xfwm4 --help 2>&1 | head -2 || true
 
       - name: Container inventory (diagnostics)
         run: |
