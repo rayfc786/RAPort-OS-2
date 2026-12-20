@@ -66,6 +66,11 @@ Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (21 berkas) · 
 
 ## 2b. Tema RAPort Desert & RAPort Sequoia (keduanya X11 / xfwm4)
 
+**Status bukti (run `50561700381`):** job shell sukses, `SHOT-OK 18-theme-desert` dan
+`SHOT-OK 19-theme-sequoia` ada di log, dan banner `raport-fetch` di kedua gambar
+menyebut tema yang benar-benar aktif (`Theme RAPort-Desert`, `xfwm4 (RAPort-Desert-LeftBtn)`
+/ `Theme RAPort-Sequoia`, `xfwm4 (RAPort-Sequoia-LeftBtn)`).
+
 Dua keluarga tema baru **menggabungkan** dua referensi desain yang Anda minta, lalu
 digambar ulang sebagai dekorasi xfwm4 asli — bukan port, bukan aset pihak ketiga:
 
@@ -383,7 +388,8 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | Yang diperiksa | Hasil |
 |---|---|
 | Commit `main` | `cb6e590` (edisi Nano/Air/Pro) + auto-commit CI `bf357b9`, working tree bersih, sinkron dengan `origin` |
-| Workflow terakhir (repo ini) | run **49625073560** — job shell **sukses** (19/19 langkah) + **3/3 ISO** sukses (membawa halaman kredit) |
+| Workflow terakhir (repo ini) | run **50561700381** — job shell **sukses**, 21 screenshot termasuk dua tema baru; ISO nyata tetap dari run **49625073560** |
+| Tema X11/xfwm4 | **6 keluarga** (`RAPort-Win11`, `-Dark`, `RAPort-Desert`, `-Dark`, `RAPort-Sequoia`, `-Light`) — 109 potongan xfwm4 per keluarga baru, `tools/gen-themes.py --check` lulus di CI |
 | Verifikasi shell | `verify-report.md` regenerated `2026-12-15 19:17 UTC` → **32 PASS · 0 FAIL · 2 WARN** |
 | Screenshot | **19** berkas di `screenshots/`, semuanya dari commit terakhir (bukan dari build lama) |
 | Artefak CI | `raport-os-2-shell-screenshots` (19 PNG + `_session.log`, 3,6 MB) + **`raport-os-2-reference`** (kickstart 3 edisi + hasil ekstraksi, 13,7 KB) |
@@ -392,7 +398,7 @@ Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`
 | ISO nyata | **3 ISO** dibangun run `49625073560` (dengan halaman kredit): Nano 2,0 GB · Air 3,1 GB · Pro 5,2 GB (hybrid BIOS+UEFI, ada `SHA256SUMS`) |
 | Halaman PowerTools | **8** (System, Personalization, **Layouts**, Device, Apps, Gaming, Enterprise, About) |
 | Preset layout | **12** (`raport-layout --list`) |
-| Konsistensi dokumen | `tools/check-docs.py` → **133 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
+| Konsistensi dokumen | `tools/check-docs.py` → **171 cek**: angka, katalog fitur, **matriks edisi** (3 edisi, RAM/boot/fitur naik bertahap, tidak ada aufs), keberadaan dokumen, dan langkah CI |
 | Build info | `docs/BUILD-INFO.txt` = `RAPort OS 1.0.0 · build 20261215.1917 · Fedora Linux 45` |
 
 **Catatan perbaikan screenshot:** sempat ada dialog *XFCE PolicyKit Agent* yang menutupi
