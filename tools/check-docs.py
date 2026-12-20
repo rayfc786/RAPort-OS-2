@@ -268,7 +268,7 @@ def main() -> int:
          "Lineage" in read(APP) and "Zorin OS Pro" in read(APP) and "Winux Pro" in read(APP),
          "PowerTools About page does not list the three inspirations")
     want("the credits are captured as a screenshot",
-         "19-credits-about" in read(ROOT / "scripts/capture-inner.sh"),
+         "21-credits-about" in read(ROOT / "scripts/capture-inner.sh"),
          "capture-inner.sh does not photograph the About page")
 
     # ---- screenshots must stay separate files, never a montage -------------------
@@ -290,6 +290,69 @@ def main() -> int:
     want("README embeds the screenshots individually",
          "docs/SHOTS.md" in readme and "docs/gallery.png" not in readme,
          "README still points at the montage")
+
+    # ---- the X11 / xfwm4 theme families -----------------------------------------
+    themes_md = read(ROOT / "docs/THEMES.md") if (ROOT / "docs/THEMES.md").exists() else ""
+    want("docs/THEMES.md documents the shell themes", bool(themes_md),
+         "missing docs/THEMES.md")
+    want("THEMES.md states the X11 / xfwm4 target",
+         "X11" in themes_md and "xfwm4" in themes_md,
+         "THEMES.md does not say these are X11/xfwm4 themes")
+    want("THEMES.md forbids KDE/Wayland/QML for the shipped theme path",
+         "no QML" in themes_md or "no KDE" in themes_md or "not need" in themes_md,
+         "THEMES.md does not rule out KDE/Wayland")
+    gen = read(ROOT / "tools/gen-themes.py")
+    want("tools/gen-themes.py exists and can self-check", "--check" in gen,
+         "gen-themes.py has no --check mode")
+    theme_root = ROOT / "theme"
+    families = ["RAPort-Desert", "RAPort-Desert-Dark",
+                "RAPort-Sequoia", "RAPort-Sequoia-Light"]
+    for fam in families:
+        d = theme_root / fam
+        want(f"theme {fam} is shipped", d.is_dir(), f"missing theme/{fam}")
+        themerc = read(d / "xfwm4/themerc") if (d / "xfwm4/themerc").exists() else ""
+        want(f"theme {fam} has a complete themerc",
+             "button_layout=" in themerc and "title_vertical_offset_active" in themerc,
+             f"{fam}: themerc incomplete")
+        pieces = len(list((d / "xfwm4").glob("*"))) if (d / "xfwm4").is_dir() else 0
+        want(f"theme {fam} ships >= 100 xfwm4 pieces", pieces >= 100,
+             f"{fam}: only {pieces} files in xfwm4/")
+        want(f"theme {fam} ships GTK3 and GTK4 CSS",
+             (d / "gtk-3.0/gtk.css").exists() and (d / "gtk-4.0/gtk.css").exists(),
+             f"{fam}: missing gtk-3.0/gtk.css or gtk-4.0/gtk.css")
+        want(f"theme {fam} is documented", fam in themes_md and fam in readme,
+             f"{fam} is not mentioned in THEMES.md / README")
+    stray = [p.name for p in theme_root.iterdir()
+             if p.is_dir() and not p.name.startswith("RAPort-")]
+    want("every shipped theme is branded RAPort-*", not stray,
+         f"unbranded theme directories: {stray}")
+    want("README links docs/THEMES.md", "docs/THEMES.md" in readme,
+         "README does not link the theme documentation")
+    want("apply-profile installs every theme directory",
+         'for t in "$ROOT"/theme/*/' in read(ROOT / "scripts/apply-profile.sh"),
+         "apply-profile.sh still hard-codes two themes")
+    raport_layout = read(LAYOUT)
+    want("raport-layout can switch shell themes",
+         "shell_theme()" in raport_layout and "--theme" in raport_layout,
+         "raport-layout.sh has no theme switching")
+    for preset in ("desert", "desert-dark", "sequoia", "sequoia-light"):
+        want(f"raport-layout has the {preset} preset",
+             f"{preset})" in raport_layout, f"no {preset} preset")
+    want("PowerTools offers all six theme families",
+         all(t in read(APP) for t in ("RAPort-Desert\"", "RAPort-Sequoia\"")),
+         "PowerTools personalization does not list the new themes")
+    capture = read(ROOT / "scripts/capture-inner.sh")
+    for shotname in ("18-theme-desert", "19-theme-sequoia"):
+        want(f"capture-inner.sh photographs {shotname}",
+             shotname in capture, f"{shotname} is never captured")
+    credits = read(ROOT / "docs/CREDITS.md")
+    want("CREDITS.md credits the DESERT OS design reference",
+         "DESERT OS" in credits, "DESERT OS is not credited")
+    want("CREDITS.md credits the Golden Gate design reference",
+         "Golden Gate" in credits, "Golden Gate is not credited")
+    want("CREDITS.md says both theme references are reference-only",
+         "tidak ada satu berkas pun" in credits or "tidak ada kode" in credits,
+         "CREDITS.md does not state that no theme files were copied")
 
     # ---- the ISO build is wired into CI ----------------------------------------
     want("CI has an iso-build job", "iso-build:" in wf, "no iso-build job in build.yml")

@@ -31,8 +31,8 @@ itu di dalam sistem (PowerTools → About → Lineage).
 | 15 | Layout — Windows-like (bottom panel, buttons right) | [`screenshots/15-layout-win10.png`](../screenshots/15-layout-win10.png) |
 | 16 | Layout — macOS (top bar + centred dock, buttons left) | [`screenshots/16-layout-macos.png`](../screenshots/16-layout-macos.png) |
 | 17 | Layout — Ubuntu (top bar + left dock) | [`screenshots/17-layout-ubuntu.png`](../screenshots/17-layout-ubuntu.png) |
-| 18 | Desktop — final state of the captured session | [`screenshots/18-desktop-final.png`](../screenshots/18-desktop-final.png) |
-| 19 | PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration | [`screenshots/19-credits-about.png`](../screenshots/19-credits-about.png) |
+| 18 | Desktop — final state of the captured session | [`screenshots/20-desktop-final.png`](../screenshots/20-desktop-final.png) |
+| 19 | PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration | [`screenshots/21-credits-about.png`](../screenshots/21-credits-about.png) |
 
 ---
 
@@ -106,8 +106,8 @@ itu di dalam sistem (PowerTools → About → Lineage).
 
 ## 18. Desktop — final state of the captured session
 
-![18-desktop-final](../screenshots/18-desktop-final.png)
+![20-desktop-final](../screenshots/20-desktop-final.png)
 
 ## 19. PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration
 
-![19-credits-about](../screenshots/19-credits-about.png)
+![21-credits-about](../screenshots/21-credits-about.png)

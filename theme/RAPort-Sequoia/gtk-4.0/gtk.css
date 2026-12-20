@@ -1,0 +1,7 @@
+/* RAPort OS - sequoia GTK4 (accent + radii to match the GTK3 shell) */
+@define-color accent_bg_color #3f8cff;
+@define-color accent_color #3f8cff;
+@define-color window_bg_color #1d1f25;
+@define-color window_fg_color #f2f4f8;
+window { border-radius: 10px; }
+headerbar { min-height: 36px; }

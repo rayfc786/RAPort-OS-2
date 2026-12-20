@@ -36,8 +36,14 @@ mkdir -p "$THEMES" "$BG" "$PIXMAPS" "$BIN" "$SHARE" "$APPS" "$XFCONF" \
 
 # --- 1. themes -------------------------------------------------------------
 log "installing shell themes -> $THEMES"
-rm -rf "$THEMES/RAPort-Win11" "$THEMES/RAPort-Win11-Dark"
-cp -a "$ROOT/theme/RAPort-Win11" "$ROOT/theme/RAPort-Win11-Dark" "$THEMES/"
+# every theme directory in theme/ is shipped (Win11 + the Desert / Sequoia families)
+for t in "$ROOT"/theme/*/; do
+  [[ -d "$t" ]] || continue
+  name="$(basename "$t")"
+  rm -rf "$THEMES/$name"
+  cp -a "$t" "$THEMES/$name"
+  log "  theme: $name"
+done
 
 build_xfwm4_theme() { # $1 = theme dir that should get an xfwm4 subdir
   local dst="$1/xfwm4" stock=""
@@ -60,6 +66,8 @@ build_xfwm4_theme() { # $1 = theme dir that should get an xfwm4 subdir
   rm -f "$dst/README"
   cat "$ROOT/theme/RAPort-Win11/xfwm4/themerc" >> "$dst/themerc"     # our values win
 }
+# The Win11 family is drawn on top of a stock decoration set; the Desert and
+# Sequoia families ship a complete xfwm4 set of their own (tools/gen-themes.py).
 build_xfwm4_theme "$THEMES/RAPort-Win11"
 build_xfwm4_theme "$THEMES/RAPort-Win11-Dark"
 
@@ -67,7 +75,7 @@ build_xfwm4_theme "$THEMES/RAPort-Win11-Dark"
 # button_layout from the THEME file (the xfconf key is overridden), and the
 # installed theme directory is read-only for the desktop user, so ship the
 # variant as its own theme and let `raport-layout` switch names.
-for base in RAPort-Win11 RAPort-Win11-Dark; do
+for base in $(cd "$THEMES" && ls -d RAPort-* | grep -v -- '-LeftBtn$'); do
   [[ -d "$THEMES/$base/xfwm4" ]] || continue
   rm -rf "$THEMES/$base-LeftBtn"
   cp -a "$THEMES/$base" "$THEMES/$base-LeftBtn"

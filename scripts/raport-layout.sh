@@ -3,6 +3,9 @@
 #
 #   raport-layout                 # list layouts, show the active one
 #   raport-layout macos           # apply a layout
+#   raport-layout desert          # RAPort Desert shell theme + layout
+#   raport-layout sequoia         # RAPort Sequoia shell theme + layout
+#   raport-layout --theme desert-dark   # swap only the shell theme
 #   raport-layout --reset         # back to the shipped Windows 11 arrangement
 #
 # Layout presets are re-created from published desktop-arrangement specs (panel
@@ -68,6 +71,44 @@ buttons() { # buttons <layout string>  -> window buttons left or right
   say "window manager theme: $target (buttons $([[ "$target" == *LeftBtn ]] && echo left || echo right))"
 }
 
+# ---------------------------------------------------------------------------
+# Shell themes (X11 / xfwm4 only)
+#
+#   RAPort-Win11[-Dark]         shipped default, Mica-like, 38 px titlebar
+#   RAPort-Desert[-Dark]        DESERT-OS-inspired warm sand, 12 px radius
+#   RAPort-Sequoia[-Light]      Golden-Gate-inspired dark glass, 16 px radius
+#
+# Every family also exists as "<name>-LeftBtn" (created by apply-profile.sh) for
+# the layouts that put the window buttons on the left.
+shell_theme() { # shell_theme <theme-name>  (without the -LeftBtn suffix)
+  local want="$1" raw cur left=0
+  raw="$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)"
+  cur="${raw%-LeftBtn}"
+  [[ "$raw" == *-LeftBtn ]] && left=1
+  [[ "$(xfconf-query -c xfwm4 -p /general/button_layout 2>/dev/null)" != O\|* ]] && left=1
+  if [[ ! -d "$REAL_HOME/.themes/$want" && ! -d "/usr/share/themes/$want" \
+        && ! -d "$REAL_HOME/.local/share/themes/$want" ]]; then
+    say "WARN theme $want is not installed; keeping ${cur:-unknown}"
+    return 1
+  fi
+  xfconf-query -c xsettings -p /Net/ThemeName -s "$want" >/dev/null 2>&1 || true
+  # keep the current button side, the family switch must not move the buttons
+  if [[ "$left" == 1 ]]; then
+    xfconf-query -c xfwm4 -p /general/theme -s "$want-LeftBtn" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/button_layout -s "CMH|O" >/dev/null 2>&1 || true
+  else
+    xfconf-query -c xfwm4 -p /general/theme -s "$want" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/button_layout -s "O|HMC" >/dev/null 2>&1 || true
+  fi
+  say "shell theme: $want (xfwm4, X11)"
+}
+
+panel_bg() { # panel_bg <r> <g> <b> <a>   panel-1 background
+  xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba \
+    -t double -t double -t double -t double \
+    -s "$1" -s "$2" -s "$3" -s "$4" >/dev/null 2>&1 || true
+}
+
 restart_panel() { xfce4-panel -r >/dev/null 2>&1 || true; }
 
 restart_wm() {
@@ -127,6 +168,10 @@ list_layouts() {
   elementary   elementary OS-like top bar + centred dock         (Pro)
   cinnamon     Cinnamon-like      dark full-width bottom panel   (Pro)
   compact      Compact panel      small floating panel, autohide (Pro)
+  desert       RAPort Desert      warm sand shell, top bar + dock      (theme)
+  desert-dark  RAPort Desert Dark dark sand shell, top bar + dock      (theme)
+  sequoia      RAPort Sequoia     dark glass shell, mac-style dock     (theme)
+  sequoia-light RAPort Sequoia L  light glass shell, mac-style dock    (theme)
 EOF
 }
 
@@ -209,14 +254,42 @@ apply_layout() {
       icons 20 false
       buttons "O|HMC"
       ;;
+    desert|desert-dark)
+      local want=RAPort-Desert
+      [[ "$name" == desert-dark ]] && want=RAPort-Desert-Dark
+      panel_1 "p=11;x=960;y=0" 0 100 true 34 0      # slim top bar
+      dock "p=12;x=960;y=0" 0 46 62 0                # floating bottom dock
+      icons 26 false
+      shell_theme "$want"
+      buttons "CMH|O"
+      if [[ "$name" == desert-dark ]]; then
+        panel_bg 0.141 0.122 0.098 0.94              # warm charcoal
+      else
+        panel_bg 0.980 0.965 0.933 0.96              # warm sand
+      fi
+      ;;
+    sequoia|sequoia-light)
+      local want=RAPort-Sequoia
+      [[ "$name" == sequoia-light ]] && want=RAPort-Sequoia-Light
+      panel_1 "p=11;x=960;y=0" 0 100 true 30 0       # menu bar
+      dock "p=12;x=960;y=0" 0 44 62 0                # translucent dock
+      icons 24 false
+      shell_theme "$want"
+      buttons "CMH|O"
+      if [[ "$name" == sequoia-light ]]; then
+        panel_bg 0.965 0.969 0.984 0.92
+      else
+        panel_bg 0.114 0.122 0.145 0.90
+      fi
+      ;;
     *)
       say "unknown layout: $name"
       return 1
       ;;
   esac
 
-  # every layout except cinnamon returns to the standard Mica-dark taskbar
-  if [[ "$name" != "cinnamon" ]]; then
+  # every layout except the themed ones returns to the standard Mica-dark taskbar
+  if [[ "$name" != "cinnamon" && "$name" != desert* && "$name" != sequoia* ]]; then
     xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba \
       -t double -t double -t double -t double \
       -s 0.070 -s 0.078 -s 0.110 -s 1.0 >/dev/null 2>&1 || true
@@ -234,6 +307,18 @@ apply_layout() {
 case "${1:---list}" in
   ""|--list|-l|list) list_layouts; printf '\nactive: %s\n' "$(cat "$STATE_FILE" 2>/dev/null || echo win11)" ;;
   --reset) apply_layout win11 ;;
+  --theme) # theme only, arrangement untouched
+    case "${2:-}" in
+      win11)        shell_theme RAPort-Win11 ;;
+      win11-dark)   shell_theme RAPort-Win11-Dark ;;
+      desert)       shell_theme RAPort-Desert ;;
+      desert-dark)  shell_theme RAPort-Desert-Dark ;;
+      sequoia)      shell_theme RAPort-Sequoia ;;
+      sequoia-light) shell_theme RAPort-Sequoia-Light ;;
+      *) say "unknown theme: ${2:-}"; say "one of: win11 win11-dark desert desert-dark sequoia sequoia-light"; exit 1 ;;
+    esac
+    restart_wm
+    ;;
   -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) apply_layout "$1" ;;
 esac

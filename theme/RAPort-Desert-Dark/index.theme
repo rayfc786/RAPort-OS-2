@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=RAPort-Desert-Dark
+Comment=RAPort OS shell theme (desert, dark) — original artwork
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=RAPort-Desert-Dark
+MetacityTheme=RAPort-Desert-Dark
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=icon:minimize,maximize,close

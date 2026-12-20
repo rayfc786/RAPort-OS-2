@@ -285,8 +285,13 @@ def layout_preview(key):
     return da
 
 
-def mode_preview(dark=True):
-    """Small drawn mock of the shell so the Dark/Light cards show what they do."""
+def mode_preview(dark=True, accent_rgb=(0.31, 0.49, 1.0), radius=9,
+                 traffic_lights=False):
+    """Small drawn mock of a shell theme: window chrome, sidebar, content rows.
+
+    Every shell family (Win11 / Desert / Sequoia) gets its own preview so the
+    personalization page shows what the card will actually apply.
+    """
     da = Gtk.DrawingArea()
     da.set_size_request(250, 104)
 
@@ -304,19 +309,26 @@ def mode_preview(dark=True):
         bar = (0.17, 0.17, 0.21) if dark else (0.90, 0.91, 0.945)
         panel = (0.14, 0.14, 0.18) if dark else (1.0, 1.0, 1.0)
         ink = (0.62, 0.64, 0.70) if dark else (0.55, 0.57, 0.62)
-        accent = (0.31, 0.49, 1.0)
+        accent = accent_rgb
+        rad_win = max(4, radius - 3)
 
-        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, 9)
+        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, rad_win)
         cr.set_source_rgb(*bg)
         cr.fill()
 
         # titlebar + caption buttons
-        rrect(cr, 0.5, 0.5, ww - 1, 24, 9)
+        rrect(cr, 0.5, 0.5, ww - 1, 24, rad_win)
         cr.set_source_rgb(*bar)
         cr.fill()
-        for i, rad in enumerate((2.6, 2.6, 2.6)):
-            cr.arc(ww - 15 - i * 13, 12.5, rad, 0, 6.2832)
-            cr.set_source_rgba(0.85, 0.86, 0.9, 0.85)
+        lights = ((1.0, 0.37, 0.34), (1.0, 0.74, 0.18), (0.16, 0.78, 0.25))
+        for i in range(3):
+            x = (11 + i * 13) if traffic_lights else (ww - 15 - i * 13)
+            if traffic_lights:
+                cr.arc(x, 12.5, 3.1, 0, 6.2832)
+                cr.set_source_rgb(*lights[i])
+            else:
+                rrect(cr, x - 4.2, 8.3, 8.4, 8.4, 2.2)
+                cr.set_source_rgba(0.85, 0.86, 0.9, 0.85)
             cr.fill()
 
         # sidebar
@@ -339,7 +351,7 @@ def mode_preview(dark=True):
 
         cr.set_source_rgba(*accent, 0.55)
         cr.set_line_width(1.0)
-        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, 9)
+        rrect(cr, 0.5, 0.5, ww - 1, hh - 1, rad_win)
         cr.stroke()
 
     da.connect("draw", draw)
@@ -556,21 +568,41 @@ class PowerTools(Gtk.Window):
         box.pack_start(sub("Shell theme, accent colour, wallpaper and taskbar behaviour."),
                        False, False, 0)
 
-        # theme mode
+        # shell families - every one is a real X11 / xfwm4 theme on disk
         box.pack_start(section("Choose your shell mode"), False, False, 0)
-        modes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        for label, theme, wm in (
-                ("Dark", "RAPort-Win11-Dark", "RAPort-Win11"),
-                ("Light", "RAPort-Win11", "RAPort-Win11")):
+        families = (
+            # label, xfconf theme, xfwm4 theme, dark?, accent rgb, radius, mac lights?
+            ("Win11 Dark", "RAPort-Win11-Dark", "RAPort-Win11",
+             True, (0.31, 0.49, 1.0), 9, False),
+            ("Win11 Light", "RAPort-Win11", "RAPort-Win11",
+             False, (0.31, 0.49, 1.0), 9, False),
+            ("Desert", "RAPort-Desert", "RAPort-Desert",
+             False, (0.788, 0.471, 0.122), 12, False),
+            ("Desert Dark", "RAPort-Desert-Dark", "RAPort-Desert-Dark",
+             True, (0.878, 0.604, 0.243), 12, False),
+            ("Sequoia", "RAPort-Sequoia", "RAPort-Sequoia",
+             True, (0.184, 0.420, 1.0), 16, True),
+            ("Sequoia Light", "RAPort-Sequoia-Light", "RAPort-Sequoia-Light",
+             False, (0.184, 0.420, 1.0), 16, True),
+        )
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        for label, theme, wm, dark, acc, rad, lights in families:
             btn = Gtk.Button()
             v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
             v.set_border_width(12)
-            v.pack_start(mode_preview(label == "Dark"), False, False, 0)
+            v.pack_start(mode_preview(dark, acc, rad, lights), False, False, 0)
             v.pack_start(Gtk.Label(label=label), False, False, 0)
             btn.add(v)
             btn.connect("clicked", self.apply_theme, theme, wm)
-            modes.pack_start(card(btn), True, True, 0)
-        box.pack_start(modes, False, False, 0)
+            row.pack_start(card(btn), True, True, 0)
+            if label == "Win11 Light":          # two rows of three
+                box.pack_start(row, False, False, 0)
+                row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        box.pack_start(row, False, False, 0)
+        hint = sub("Desert and Sequoia re-draw the DESERT OS and Golden Gate looks "
+                   "as original xfwm4 themes - no third-party artwork is shipped.")
+        hint.set_line_wrap(True)
+        box.pack_start(hint, False, False, 0)
 
         # accent colours
         box.pack_start(section("Accent colour"), False, False, 0)
@@ -834,8 +866,14 @@ class PowerTools(Gtk.Window):
 
     # ---------------- actions -----------------
     def apply_theme(self, _b, theme, wm):
+        # xfwm4 themes are shipped twice: base = buttons right, "-LeftBtn" =
+        # buttons left. Stay on whatever side the current layout uses.
+        cur = xfconf("xfwm4", "/general/theme") or ""
+        if cur.endswith("-LeftBtn") and not wm.endswith("-LeftBtn"):
+            wm += "-LeftBtn"
         xfconf("xsettings", "/Net/ThemeName", theme)
         xfconf("xfwm4", "/general/theme", wm)
+        run(["xfwm4", "--replace", "--daemon"])
         self.toast(f"Theme set to {theme}")
 
     def apply_accent(self, _b, name, hexv):

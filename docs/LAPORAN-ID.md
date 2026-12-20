@@ -4,7 +4,7 @@
 **Basis:** Fedora (spin XFCE), XFCE 4.20 + Xfwm4, Fedora 45 container untuk verifikasi
 **Referensi fitur:** Winux 11.25.12 LTS (Linuxfx / Wubuntu — Ubuntu 24.04 + KDE Plasma bergaya Windows 11)
 **Status build (final):** run **48056312694** di commit `800a8c6` — **16/16 langkah hijau**
-· `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **19 screenshot 1920×1080**
+· `verify-report.md` = **32 lolos · 0 gagal · 2 peringatan** · **21 screenshot 1920×1080**
 · gate `tools/check-docs.py` = **28/28 lolos** · build `20261208.1140`
 
 ---
@@ -28,16 +28,16 @@ Alur tiap push pada `main`:
 4. `scripts/verify-profile.sh` memeriksa setiap komponen → `verify-report.md`
    (**32 PASS / 0 FAIL / 2 WARN**; WARN = paket opsional yang tidak dibutuhkan di container).
 5. `scripts/capture-screenshots.sh` menyalakan Xvfb, login sebagai user `raport` di dalam
-   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **19 screenshot**
+   `dbus-run-session`, menjalankan `scripts/capture-inner.sh`, menghasilkan **21 screenshot**
    1920×1080 → artefak `raport-os-2-shell-screenshots` + `raport-os-2-diagnostics`.
-6. `tools/gen-shots.py` menulis `docs/SHOTS.md` — indeks 19 screenshot **terpisah** (tanpa montase).
+6. `tools/gen-shots.py` menulis `docs/SHOTS.md` — indeks 21 screenshot **terpisah** (tanpa montase).
 
 Job **gagal** kalau jumlah screenshot < 5, jadi badge hijau berarti shell benar-benar
 ter-render — bukan sekadar skrip selesai.
 
 ---
 
-## 2. Hasil visual (19 screenshot, dari CI sungguhan)
+## 2. Hasil visual (21 screenshot, dari CI sungguhan)
 
 | # | Berkas | Isi |
 |---|---|---|
@@ -55,12 +55,37 @@ ter-render — bukan sekadar skrip selesai.
 | 15 | `15-layout-win10.png` | Layout Windows-like (panel penuh di bawah) |
 | 16 | `16-layout-macos.png` | Layout macOS: top bar + **dock tengah** |
 | 17 | `17-layout-ubuntu.png` | Layout Ubuntu: top bar + **dock vertikal kiri** |
-| 18 | `18-desktop-final.png` | Desktop akhir setelah semua scene |
-| 19 | `19-credits-about.png` | PowerTools · About — kredit: RAPort OS utama, lalu MiniOS / Zorin OS Pro / Winux Pro sebagai inspirasi |
+| 18 | `18-theme-desert.png` | Tema **RAPort Desert**: dekorasi jendela xfwm4 pasir hangat, aksen amber, panel atas tipis + dock bawah |
+| 19 | `19-theme-sequoia.png` | Tema **RAPort Sequoia**: chrome kaca gelap, radius 16 px, *traffic lights* di kiri |
+| 20 | `20-desktop-final.png` | Desktop akhir setelah semua scene |
+| 21 | `21-credits-about.png` | PowerTools · About — kredit: RAPort OS utama, lalu MiniOS / Zorin OS Pro / Winux Pro sebagai inspirasi |
 
-Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (19 berkas) · indeks: `docs/SHOTS.md`.
+Setiap tampilan = satu berkas sendiri: `screenshots/NN-nama.png` (21 berkas) · indeks: `docs/SHOTS.md`.
 
 ---
+
+## 2b. Tema RAPort Desert & RAPort Sequoia (keduanya X11 / xfwm4)
+
+Dua keluarga tema baru **menggabungkan** dua referensi desain yang Anda minta, lalu
+digambar ulang sebagai dekorasi xfwm4 asli — bukan port, bukan aset pihak ketiga:
+
+| Tema | Referensi desain | Yang dipakai | Titlebar | Radius | Tombol |
+|---|---|---|---|---|---|
+| `RAPort-Desert` / `RAPort-Desert-Dark` | **DESERT OS** (distro XFCE 4.20) | palet pasir hangat, aksen amber, bilah atas tipis + dock bawah, permukaan membulat | 40 px | 12 px | kotak membulat |
+| `RAPort-Sequoia` / `RAPort-Sequoia-Light` | **Golden Gate mac mod shell** (KDE Plasma 6 / Wayland) | *traffic lights* tutup/sembunyi/maksimalkan, chrome kaca gelap, radius besar | 44 px | 16 px | lingkaran (close/hide/maximize) |
+
+* Generator: `tools/gen-themes.py` → **109 potongan xfwm4 per tema** (PNG **dan** XPM),
+  `themerc`, `gtk-3.0/gtk.css` + `gtk-dark.css`, `gtk-4.0/gtk.css`, `index.theme`.
+* Verifikasi: `python3 tools/gen-themes.py --check` (71 berkas wajib per tema) — dijalankan
+  di CI dan dijaga gate `check-docs.py`.
+* Ganti tema: `raport-layout desert` · `desert-dark` · `sequoia` · `sequoia-light`, atau
+  `raport-layout --theme sequoia-light` (hanya tema, tata letak tetap), atau
+  PowerTools → Personalization (6 kartu dengan pratinjau).
+* **Tidak ada** KDE/Plasma, Wayland, atau QML di jalur ini: `xfwm4` di X11 memuat
+  `~/.themes/<nama>/xfwm4`. Repo Golden Gate tidak berlisensi dan tidak punya aset xfwm4,
+  jadi hanya ide tampilannya yang dipakai; DESERT OS tidak punya repo tema publik, jadi
+  palet dan geometrinya ditulis sendiri. Nama tema tetap **RAPort**, bukan "DESERT".
+* Bukti: screenshot `18-theme-desert.png` dan `19-theme-sequoia.png` — sesi X11 sungguhan.
 
 ## 3. Fitur Winux yang berhasil dipindahkan ke Fedora XFCE
 
@@ -73,7 +98,7 @@ Ringkasan `docs/FEATURE-MATRIX.md` (26 baris: **20 ✅ ported**, **4 🔵 instal
 | Titlebar & sudut membulat Win11 | **Tema xfwm4 orisinal** `RAPort-Win11` (dibuat `tools/gen-assets.py`) | ✅ |
 | Wallpaper "bloom" | **Artwork orisinal** dirender prosedural (bukan aset Microsoft) | ✅ |
 | PowerTools (klon Settings Win11) | **RAPort PowerTools**: 8 halaman GTK3 yang benar-benar menggerakkan xfconf/dnf | ✅ |
-| Switch tema Win10/Win11, terang/gelap | PowerTools → Personalization (Dark/Light + 6 warna aksen + 3 wallpaper) | ✅ |
+| Switch tema Win10/Win11, terang/gelap | PowerTools → Personalization (**6 keluarga tema** + 6 warna aksen + 3 wallpaper) | ✅ |
 | Mission Center / Task Manager | `xfce4-taskmanager` bertema + Mission Center opsional | ✅ |
 | Wine untuk `.exe`/`.msi` | `wine` + aksi Thunar "Run with Wine" + `winetricks` | ✅ |
 | 7-Zip / arsip | `p7zip`, `unrar`, `file-roller` + aksi konteks Thunar | ✅ |
@@ -304,7 +329,7 @@ ada di container, ukuran disk build 6/12/20 GB, dan nama berkas squashfs `live-r
 
 Kontak sheet lama (`docs/gallery.png`, `docs/hero.png`) **dihapus**. Sekarang 19 tampilan
 disimpan sebagai 19 PNG terpisah di `screenshots/` dan didaftar satu per satu di
-`docs/SHOTS.md` (plus tabel 19 gambar terpisah di README). Gate `check-docs.py` menolak
+`docs/SHOTS.md` (plus tabel 21 gambar terpisah di README). Gate `check-docs.py` menolak
 kalau ada gambar gabungan yang muncul lagi atau kalau ada PNG yang tidak terdaftar.
 
 ---
@@ -330,7 +355,7 @@ git clone https://github.com/rayfc786/RAPort-OS-2 && cd RAPort-OS-2
 # lokal (Fedora, butuh root):
 sudo ./installer/install.sh                 # pasang shell RAPort ke sistem
 ./scripts/verify-profile.sh                 # laporan PASS/FAIL
-sudo ./scripts/capture-screenshots.sh       # 19 screenshot ke ./screenshots
+sudo ./scripts/capture-screenshots.sh       # 21 screenshot ke ./screenshots
 ```
 
 Di GitHub: tab **Actions → build** → artefak `raport-os-2-shell-screenshots`

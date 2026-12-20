@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=RAPort-Sequoia-Light
+Comment=RAPort OS shell theme (sequoia, light) — original artwork
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=RAPort-Sequoia-Light
+MetacityTheme=RAPort-Sequoia-Light
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=icon:minimize,maximize,close

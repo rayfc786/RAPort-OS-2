@@ -36,8 +36,10 @@ TITLES = {
     "15-layout-win10": "Layout — Windows-like (bottom panel, buttons right)",
     "16-layout-macos": "Layout — macOS (top bar + centred dock, buttons left)",
     "17-layout-ubuntu": "Layout — Ubuntu (top bar + left dock)",
-    "18-desktop-final": "Desktop — final state of the captured session",
-    "19-credits-about": "PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration",
+    "18-theme-desert": "Theme — RAPort Desert (warm sand, 12 px radius, amber accent)",
+    "19-theme-sequoia": "Theme — RAPort Sequoia (dark glass, 16 px radius, traffic lights)",
+    "20-desktop-final": "Desktop — final state of the captured session",
+    "21-credits-about": "PowerTools · About — credits: RAPort OS first, then MiniOS / Zorin OS Pro / Winux Pro as inspiration",
 }
 
 

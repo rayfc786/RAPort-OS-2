@@ -100,6 +100,19 @@ jobs:
       - name: Generate release assets (wallpapers · xfwm4 theme · branding)
         run: python3 tools/gen-assets.py
 
+      - name: Verify the X11 shell themes (Desert · Sequoia, xfwm4)
+        run: |
+          # the theme files are committed; --check proves each family is complete
+          python3 tools/gen-themes.py --check
+          for t in theme/RAPort-*; do
+            printf '%-28s %s files, themerc=%s\n' "$(basename "$t")" \
+              "$(find "$t" -type f | wc -l)" \
+              "$(sed -n 's/^button_layout=//p' "$t/xfwm4/themerc")"
+          done
+          # xfwm4 only ever paints these from X11; nothing KDE/Wayland is involved
+          command -v xfwm4-4-x11 >/dev/null 2>&1 || true
+          xfwm4 --version
+
       - name: Container inventory (diagnostics)
         run: |
           set +e

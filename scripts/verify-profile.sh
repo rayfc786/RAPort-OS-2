@@ -24,7 +24,8 @@ for b in Xvfb xfce4-session xfwm4 xfce4-panel xfce4-terminal thunar \
 done
 
 check_file() { if [[ -e "$1" ]]; then ok "$(basename "$1")" "$1"; else bad "$(basename "$1")" "missing: $1"; fi; }
-for t in RAPort-Win11 RAPort-Win11-Dark; do
+for t in RAPort-Win11 RAPort-Win11-Dark RAPort-Desert RAPort-Desert-Dark \
+         RAPort-Sequoia RAPort-Sequoia-Light; do
   for d in /usr/share/themes "$HOME/.themes"; do
     [[ -d "$d/$t" ]] && { ok "$t" "$d/$t"; break; }
   done
@@ -33,6 +34,27 @@ for f in "$ROOT"/config/xfce4/xfconf/xfce-perchannel-xml/*.xml; do check_file "$
 for f in "$ROOT"/assets/wallpapers/*.png; do check_file "$f"; done
 check_file "$ROOT/theme/RAPort-Win11/xfwm4/themerc"
 check_file "$ROOT/theme/RAPort-Win11/xfwm4/title-1-active.png"
+
+# the Desert / Sequoia families must be complete xfwm4 sets, not stubs
+for t in RAPort-Desert RAPort-Desert-Dark RAPort-Sequoia RAPort-Sequoia-Light; do
+  n=$(find "$ROOT/theme/$t/xfwm4" -type f 2>/dev/null | wc -l)
+  if [[ "$n" -ge 100 ]]; then ok "xfwm4-set $t" "$n pieces"
+  else bad "xfwm4-set $t" "only $n pieces in theme/$t/xfwm4"; fi
+  for f in xfwm4/themerc xfwm4/title-1-active.png xfwm4/title-2-active.png \
+           xfwm4/close-active.png xfwm4/close-inactive.png \
+           xfwm4/bottom-left-active.png xfwm4/menu-active-pressed.png \
+           xfwm4/shade-active.png xfwm4/stick-inactive.png \
+           xfwm4/maximize-toggled-active.png; do
+    check_file "$ROOT/theme/$t/$f"
+  done
+done
+
+# GTK3 + GTK4 stylesheets for the themed families
+for t in RAPort-Desert RAPort-Desert-Dark RAPort-Sequoia RAPort-Sequoia-Light; do
+  check_file "$ROOT/theme/$t/gtk-3.0/gtk.css"
+  check_file "$ROOT/theme/$t/gtk-4.0/gtk.css"
+  check_file "$ROOT/theme/$t/index.theme"
+done
 
 # xfwm4 theme load test (proves the PNG assets are usable)
 if command -v xfwm4 >/dev/null 2>&1; then
